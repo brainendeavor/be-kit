@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -16,6 +16,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./autoloader": {
+      "types": "./dist/autoloader.d.ts",
+      "import": "./dist/autoloader.js"
+    },
+    "./jsx": {
+      "types": "./dist/jsx.d.ts"
     },
     "./theme": {
       "types": "./dist/theme/index.d.ts",
@@ -154,18 +161,21 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "dev": "vite --config vite.playground.config.ts",
-    "build": "tsc --noEmit && vite build && npm run cem",
+    "build": "tsc --noEmit && vite build && npm run cem && node scripts/generate-jsx-types.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "build:playground": "vite build --config vite.playground.config.ts",
     "typecheck": "tsc --noEmit",
     "cem": "cem analyze --config custom-elements-manifest.config.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:all": "npm run typecheck && npm run test && npm run test:e2e"
+    "test:all": "npm run build && npm run check:bundle && npm run test && npm run test:e2e"
   },
   "dependencies": {
     "@tanstack/table-core": "^9.3.1",

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>be-kit — Vanilla HTML + Unidirectional Flux Store Example</title>
+    <!-- Load default design tokens once -->
+    <link rel="stylesheet" href="../dist/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        height: 100dvh;
+        font-family: var(--be-font-sans);
+      }
+    </style>
+  </head>
+  <body>
+    <be-app-shell id="shell" nav-label="Console navigation">
+      <div slot="topbar" style="display: flex; align-items: center; justify-content: space-between; width: 100%">
+        <strong>BrainEndeavor Ops Console (Vanilla + Flux)</strong>
+        <div style="display: flex; gap: 0.5rem; align-items: center">
+          <be-badge tone="success" dot pulse>Connected</be-badge>
+          <be-button id="theme-toggle" size="sm" variant="secondary">Toggle Theme</be-button>
+        </div>
+      </div>
+
+      <be-nav-group slot="nav" heading="Monitoring">
+        <be-nav-item value="overview" active>
+          <be-icon slot="icon" name="info"></be-icon>
+          Overview
+        </be-nav-item>
+        <be-nav-item value="logs">
+          <be-icon slot="icon" name="search"></be-icon>
+          Logs
+        </be-nav-item>
+      </be-nav-group>
+
+      <div style="display: grid; gap: 1rem">
+        <be-alert tone="info" heading="Controlled Flux Store">
+          Navigation, theme mode, and active row state are owned by a unidirectional store via
+          cancelable <code>be-*</code> events.
+        </be-alert>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
+          <be-stat label="Requests/sec" value="48.2k" delta="+6.1%" trend="up" tone="success"></be-stat>
+          <be-stat label="P99 Latency" value="14.2" unit="ms" delta="-9%" trend="down" tone="info"></be-stat>
+        </div>
+
+        <be-data-table id="tbl" label="Services table" selectable></be-data-table>
+      </div>
+    </be-app-shell>
+
+    <!-- Autoloader dynamically imports ONLY the be-* tags used on this page -->
+    <script type="module">
+      import '../dist/autoloader.js';
+      import { setThemeMode } from '../dist/theme/index.js';
+
+      // Minimal unidirectional Flux store
+      const store = {
+        state: { view: 'overview', theme: 'light', collapsed: false, activeRowId: '' },
+        dispatch(action) {
+          switch (action.type) {
+            case 'NAV_SELECT':
+              this.state = { ...this.state, view: action.value };
+              break;
+            case 'TOGGLE_COLLAPSE':
+              this.state = { ...this.state, collapsed: action.collapsed };
+              break;
+            case 'TOGGLE_THEME':
+              this.state = { ...this.state, theme: this.state.theme === 'light' ? 'dark' : 'light' };
+              break;
+            case 'SELECT_ROW':
+              this.state = { ...this.state, activeRowId: action.rowId };
+              break;
+          }
+          render(this.state);
+        },
+      };
+
+      const shell = document.getElementById('shell');
+      const tbl = document.getElementById('tbl');
+
+      // Controlled-state wiring: prevent internal mutation, dispatch to store
+      shell.addEventListener('be-collapse-change', (e) => {
+        e.preventDefault();
+        store.dispatch({ type: 'TOGGLE_COLLAPSE', collapsed: e.detail.collapsed });
+      });
+      shell.addEventListener('be-nav-select', (e) => {
+        e.preventDefault();
+        store.dispatch({ type: 'NAV_SELECT', value: e.detail.value });
+      });
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        store.dispatch({ type: 'TOGGLE_THEME' });
+      });
+
+      customElements.whenDefined('be-data-table').then(() => {
+        tbl.columns = [
+          { id: 'id', header: 'ID', accessorKey: 'id', mono: true, pin: 'left', width: 120 },
+          { id: 'service', header: 'Service', accessorKey: 'service', filterable: true },
+          { id: 'p99', header: 'P99 (ms)', accessorKey: 'p99', numeric: true, mono: true },
+        ];
+        tbl.data = [
+          { id: 'svc-1', service: 'api-gateway', p99: 11.4 },
+          { id: 'svc-2', service: 'query-engine', p99: 24.8 },
+        ];
+        tbl.addEventListener('be-row-click', (e) => {
+          store.dispatch({ type: 'SELECT_ROW', rowId: e.detail.rowId });
+        });
+      });
+
+      function render(s) {
+        setThemeMode(s.theme);
+        shell.collapsed = s.collapsed;
+        tbl.activeRowId = s.activeRowId;
+        shell.querySelectorAll('be-nav-item').forEach((item) => {
+          item.active = item.getAttribute('value') === s.view;
+        });
+      }
+
+      render(store.state);
+    </script>
+  </body>
+</html>

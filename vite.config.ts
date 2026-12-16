@@ -11,6 +11,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
+        autoloader: resolve(__dirname, 'src/autoloader.ts'),
         'theme/index': resolve(__dirname, 'src/theme/index.ts'),
         'components/icon/index': resolve(__dirname, 'src/components/icon/index.ts'),
         'components/app-shell/index': resolve(__dirname, 'src/components/app-shell/index.ts'),
