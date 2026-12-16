@@ -16,6 +16,14 @@
         </div>
       </div>
 
+      <nav class="pg-links" aria-label="Documentation and AI resources">
+        <a href="https://brainendeavor.com" target="_blank" rel="noopener">BrainEndeavor</a>
+        <a href="https://github.com/brainendeavor/be-kit" target="_blank" rel="noopener">GitHub</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./llms-full.txt">llms-full.txt</a>
+        <a href="./theme.schema.json">theme.schema.json</a>
+      </nav>
+
       <div class="pg-controls" role="group" aria-label="Theme mode and density controls">
         <label class="pg-inline-field">
           <span>Mode</span>
@@ -81,6 +89,8 @@
           <button type="button" class="pg-btn" data-preset="emerald">Emerald Ops</button>
           <button type="button" class="pg-btn" data-preset="amber">Amber Telemetry</button>
           <button type="button" class="pg-btn" data-preset="violet">Violet Console</button>
+          <button type="button" class="pg-btn" data-preset="spectra">Spectra Cut</button>
+          <button type="button" class="pg-btn" data-preset="crimson">Crimson Forge</button>
         </div>
       </section>
 
@@ -148,7 +158,9 @@
         <div class="pg-card-head">
           <h2 id="json-heading">AI-Ready Theme JSON &amp; CSS Export</h2>
           <div class="pg-actions">
+            <button type="button" id="copy-ai-context-btn" class="pg-btn">Copy AI Context</button>
             <button type="button" id="copy-prompt-btn" class="pg-btn">Copy LLM Prompt</button>
+            <button type="button" id="copy-json-btn" class="pg-btn">Copy Theme JSON</button>
             <button type="button" id="copy-css-btn" class="pg-btn pg-btn-primary">Copy CSS</button>
           </div>
         </div>

@@ -59,6 +59,24 @@ body {
   color: var(--be-text-muted);
 }
 
+.pg-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--be-space-3);
+  font-size: var(--be-text-xs);
+}
+
+.pg-links a {
+  color: var(--be-accent-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.pg-links a:hover {
+  text-decoration: underline;
+}
+
 .pg-controls {
   display: flex;
   align-items: center;

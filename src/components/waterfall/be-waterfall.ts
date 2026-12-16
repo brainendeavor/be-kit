@@ -32,8 +32,15 @@ export class BeWaterfall extends LitElement {
         display: block;
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        :host {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .header {

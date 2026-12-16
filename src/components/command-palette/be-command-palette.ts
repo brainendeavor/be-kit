@@ -55,10 +55,17 @@ export class BeCommandPalette extends LitElement {
         padding: 0;
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-lg, 0.75rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         color: var(--be-text-primary);
         box-shadow: var(--be-shadow-lg);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        dialog {
+          clip-path: var(--be-clip-lg, none);
+        }
       }
 
       dialog[open] {

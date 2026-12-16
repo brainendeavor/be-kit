@@ -10,7 +10,9 @@
 
 BrainEndeavor's framework-agnostic, standards-based Web Components UI suite (`be-*`) built with **Lit 3**, **Strict TypeScript**, **OKLCH + `light-dark()` theming**, and **WCAG 2.2 AA accessibility**.
 
-Designed for vanilla HTML, React 19 / Vue / Svelte apps, internal dashboards, and real-time admin/observability consoles (including Flux/Redux unidirectional stores).
+**Live Playground & Theme Studio**: [https://be-kit.brainendeavor.com](https://be-kit.brainendeavor.com) · **AI Reference**: [llms.txt](https://be-kit.brainendeavor.com/llms.txt) · [llms-full.txt](https://be-kit.brainendeavor.com/llms-full.txt) · [theme.schema.json](https://be-kit.brainendeavor.com/theme.schema.json)
+
+Designed for vanilla HTML, React 19 / Vue 3 / Svelte 5 apps, internal dashboards, and real-time admin/observability consoles (including Flux/Redux unidirectional stores).
 
 ## Features
 
@@ -45,24 +47,36 @@ import '@brainendeavor/be-kit/observability';
 import '@brainendeavor/be-kit/jsx';
 ```
 
-See [examples/vanilla-flux-dashboard.html](./examples/vanilla-flux-dashboard.html) and [examples/react-19-dashboard.tsx](./examples/react-19-dashboard.tsx).
+See [examples/vanilla-flux-dashboard.html](./examples/vanilla-flux-dashboard.html), [examples/react-19-dashboard.tsx](./examples/react-19-dashboard.tsx), [examples/vue-3-dashboard.vue](./examples/vue-3-dashboard.vue), [examples/svelte-5-dashboard.svelte](./examples/svelte-5-dashboard.svelte), and [examples/theme-brand-setup.ts](./examples/theme-brand-setup.ts).
 
 ### Theme Engine
 
 ```ts
 import '@brainendeavor/be-kit/tokens.css';
-import { applyTheme, setThemeMode, setThemeDensity } from '@brainendeavor/be-kit/theme';
+import { applyTheme, THEME_PRESETS, setThemeMode, setThemeDensity } from '@brainendeavor/be-kit/theme';
 
-applyTheme({
-  name: 'Ops Console',
-  accent: '#059669',
-  neutral: { hue: 165, chroma: 0.01 },
-  radius: 'md',
-});
+// Use a curated preset or pass a custom BeThemeSpec
+applyTheme(THEME_PRESETS.emerald);
 
 setThemeMode('dark');       // 'system' | 'light' | 'dark'
 setThemeDensity('compact'); // 'comfortable' | 'compact'
 ```
+
+## Using with AI Coding Agents
+
+`be-kit` ships first-class, zero-drift metadata for AI coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot):
+
+- **Compact & Full AI Docs**: `@brainendeavor/be-kit/llms.txt`, `@brainendeavor/be-kit/llms-full.txt`, and `@brainendeavor/be-kit/AGENTS.md` (also hosted at `https://be-kit.brainendeavor.com/llms.txt`).
+- **Portable Agent Skills**: Bundled in `skills/be-kit/SKILL.md` and `skills/be-kit-theming/SKILL.md`, or install into your repo with `npx @brainendeavor/be-kit init-ai`.
+- **Theme JSON Schema**: `@brainendeavor/be-kit/theme.schema.json` for IDE autocomplete and structured LLM theme generation.
+- **Prompt Cookbook**: Ready-to-paste prompts in [docs/AI_PROMPTS.md](./docs/AI_PROMPTS.md).
+- **Zero-Dep CLI**:
+  ```bash
+  npx @brainendeavor/be-kit docs be-data-table
+  npx @brainendeavor/be-kit theme validate be-theme.json
+  npx @brainendeavor/be-kit theme build be-theme.json --out src/be-theme.css
+  npx @brainendeavor/be-kit init-ai
+  ```
 
 ## Scripts
 

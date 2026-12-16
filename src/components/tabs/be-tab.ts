@@ -49,6 +49,7 @@ export class BeTab extends LitElement {
         outline: var(--be-focus-ring-width, 2px) solid var(--be-focus-ring, currentColor);
         outline-offset: -2px;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
       }
 
       @media (forced-colors: active) {

@@ -71,6 +71,7 @@ export class BeCheckbox extends LitElement {
         height: 1.125rem;
         border: 1.5px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-bg);
         color: var(--be-accent-on-solid);
         flex-shrink: 0;

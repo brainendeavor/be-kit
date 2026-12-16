@@ -28,6 +28,7 @@ export class BeTooltip extends LitElement {
         margin: 0;
         padding: 0.25rem 0.5rem;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-text-primary);
         color: var(--be-surface-bg);
         font-size: var(--be-text-xs, 0.75rem);
@@ -37,6 +38,12 @@ export class BeTooltip extends LitElement {
         border: 1px solid transparent;
         box-shadow: var(--be-shadow-sm);
         pointer-events: none;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .surface {
+          clip-path: var(--be-clip-sm, none);
+        }
       }
 
       @supports (position-anchor: --be-tooltip-anchor) {

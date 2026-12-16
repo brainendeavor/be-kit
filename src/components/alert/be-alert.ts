@@ -47,9 +47,16 @@ export class BeAlert extends LitElement {
         gap: var(--be-space-3, 0.75rem);
         padding: var(--be-space-3, 0.75rem) var(--be-space-4, 1rem);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         border: 1px solid currentColor;
         font-size: var(--be-text-sm, 0.875rem);
         line-height: var(--be-leading-normal, 1.5);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .alert {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       :host([tone='info']) .alert,

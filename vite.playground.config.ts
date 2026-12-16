@@ -6,7 +6,7 @@ const copyAiDocsPlugin = {
   name: 'be-kit-copy-ai-docs',
   closeBundle() {
     const outDir = resolve(__dirname, 'dist-playground');
-    for (const file of ['llms.txt', 'llms-full.txt', 'theme.schema.json']) {
+    for (const file of ['llms.txt', 'llms-full.txt', 'AGENTS.md', 'theme.schema.json']) {
       const src = resolve(__dirname, 'dist', file);
       if (existsSync(src)) {
         copyFileSync(src, resolve(outDir, file));

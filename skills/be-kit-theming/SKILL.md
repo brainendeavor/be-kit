@@ -42,7 +42,7 @@ Optional fields:
    }
 
    const compiled = compileTheme(check.spec);
-   const failing = compiled.audit.filter((entry) => !entry.pass);
+   const failing = compiled.audit.filter((entry) => !entry.passed);
    // Inspect `failing` if any pair fails WCAG 2.2 AA
    ```
 3. **Apply at runtime OR emit static CSS**:

@@ -30,7 +30,14 @@ export class BeKbd extends LitElement {
         border: 1px solid var(--be-border-strong);
         border-bottom-width: 2px;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         white-space: nowrap;
+      }
+
+      @supports not (corner-shape: bevel) {
+        kbd {
+          clip-path: var(--be-clip-sm, none);
+        }
       }
 
       @media (forced-colors: active) {

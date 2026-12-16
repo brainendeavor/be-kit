@@ -36,12 +36,23 @@ export class BeCopyButton extends LitElement {
         padding: 0 0.375rem;
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-bg);
         color: var(--be-text-secondary);
         font: inherit;
         font-size: var(--be-text-xs, 0.75rem);
         font-weight: 500;
         cursor: pointer;
+      }
+
+      @supports not (corner-shape: bevel) {
+        button {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        button:focus-visible {
+          box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
+        }
       }
 
       button:hover:not(:disabled) {

@@ -197,6 +197,11 @@ const llmsLines = [
   '',
   `> ${pkg.description}`,
   '',
+  `- Live Playground & Theme Studio: ${pkg.homepage}`,
+  `- Live AI Reference: ${pkg.homepage}/llms-full.txt`,
+  `- Theme JSON Schema: ${pkg.homepage}/theme.schema.json`,
+  `- Source: https://github.com/brainendeavor/be-kit`,
+  '',
   '## Quickstart',
   '',
   '```bash',
@@ -256,11 +261,15 @@ for (const cat of CATEGORY_ORDER) {
 }
 
 llmsLines.push(
-  '## Additional Machine-Readable Files in Package',
+  '## CLI & Machine-Readable Files',
   '',
-  `- \`${pkg.name}/llms-full.txt\`: Complete Markdown API reference for all ${components.length} components, events, slots, parts, and \`--be-*\` tokens`,
-  `- \`${pkg.name}/AGENTS.md\`: Detailed integration & framework playbook for AI coding agents`,
-  `- \`${pkg.name}/theme.schema.json\`: JSON Schema (Draft 2020-12) for \`BeThemeSpec\``,
+  `- \`npx @brainendeavor/be-kit docs [tag]\`: Print compact API docs for any \`be-*\` component`,
+  `- \`npx @brainendeavor/be-kit theme validate <spec.json>\`: Validate a \`BeThemeSpec\` and run WCAG 2.2 AA contrast audit`,
+  `- \`npx @brainendeavor/be-kit theme build <spec.json> --out theme.css\`: Compile static zero-FOUC theme CSS`,
+  `- \`npx @brainendeavor/be-kit init-ai\`: Install portable Agent Skills (\`SKILL.md\`) into your repository`,
+  `- \`${pkg.name}/llms-full.txt\` (${pkg.homepage}/llms-full.txt): Complete Markdown API reference for all ${components.length} components, events, slots, parts, and \`--be-*\` tokens`,
+  `- \`${pkg.name}/AGENTS.md\` (${pkg.homepage}/AGENTS.md): Detailed integration & framework playbook for AI coding agents`,
+  `- \`${pkg.name}/theme.schema.json\` (${pkg.homepage}/theme.schema.json): JSON Schema (Draft 2020-12) for \`BeThemeSpec\``,
   `- \`${pkg.name}/custom-elements.json\`: Standard Custom Elements Manifest for IDE tooling`,
   '',
 );

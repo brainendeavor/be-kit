@@ -60,10 +60,21 @@ export class BeTextarea extends LitElement {
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         font: inherit;
         font-size: var(--be-text-sm, 0.875rem);
         line-height: var(--be-leading-normal, 1.5);
         resize: vertical;
+      }
+
+      @supports not (corner-shape: bevel) {
+        textarea {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        textarea:focus-visible {
+          box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
+        }
       }
 
       :host([auto-resize]) textarea {

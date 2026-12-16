@@ -26,7 +26,14 @@ export class BeStat extends LitElement {
         padding: var(--be-space-3, 0.75rem) var(--be-space-4, 1rem);
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .stat {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .top {

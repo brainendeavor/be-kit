@@ -1,7 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { THEME_JSON_SCHEMA } from '../../src/theme/schema.js';
+import { compileTheme } from '../../src/theme/generator.js';
+import { THEME_PRESETS } from '../../src/theme/presets.js';
+import { THEME_JSON_SCHEMA, validateThemeSpec } from '../../src/theme/schema.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -77,5 +81,67 @@ describe('AI agent artifacts & type metadata', () => {
     expect(jsxDts).toContain('BeTableColumn<any>');
     expect(jsxDts).toContain('CustomEvent<BeRowClickDetail<any>>');
     expect(jsxDts).toContain('CustomEvent<BeCommandSelectDetail>');
+  });
+
+  it('validates all curated THEME_PRESETS and passes WCAG 2.2 AA contrast audits', () => {
+    const entries = Object.entries(THEME_PRESETS);
+    expect(entries.length).toBeGreaterThanOrEqual(6);
+
+    for (const [key, spec] of entries) {
+      const check = validateThemeSpec(spec);
+      expect(check.valid, `Preset ${key} should be valid`).toBe(true);
+      if (check.valid) {
+        const compiled = compileTheme(check.spec);
+        const failing = compiled.audit.filter((a) => !a.passed);
+        expect(failing, `Preset ${key} failed WCAG pairs`).toEqual([]);
+      }
+    }
+  });
+
+  it('runs zero-dep CLI commands (docs, theme presets/validate/build, init-ai)', () => {
+    const cli = resolve(ROOT, 'bin/be-kit.mjs');
+    const docsOut = execFileSync(process.execPath, [cli, 'docs', 'be-data-table'], {
+      encoding: 'utf8',
+    });
+    expect(docsOut).toContain('### `<be-data-table>`');
+    expect(docsOut).toContain('be-row-click');
+
+    const presetJson = execFileSync(
+      process.execPath,
+      [cli, 'theme', 'presets', '--json', 'emerald'],
+      { encoding: 'utf8' },
+    );
+    expect(JSON.parse(presetJson).accent).toBe('#059669');
+
+    const dir = mkdtempSync(join(tmpdir(), 'be-kit-cli-'));
+    try {
+      const specPath = join(dir, 'theme.json');
+      const cssOutPath = join(dir, 'theme.css');
+      writeFileSync(specPath, presetJson, 'utf8');
+
+      const valOut = execFileSync(process.execPath, [cli, 'theme', 'validate', specPath], {
+        encoding: 'utf8',
+      });
+      expect(valOut).toContain('is valid');
+
+      execFileSync(process.execPath, [cli, 'theme', 'build', specPath, '--out', cssOutPath], {
+        encoding: 'utf8',
+      });
+      expect(readFileSync(cssOutPath, 'utf8')).toContain('--be-accent-primary');
+
+      execFileSync(process.execPath, [cli, 'init-ai', '--dir', dir], { encoding: 'utf8' });
+      expect(existsSync(join(dir, '.agents/skills/be-kit/SKILL.md'))).toBe(true);
+      expect(existsSync(join(dir, '.agents/skills/be-kit-theming/SKILL.md'))).toBe(true);
+      expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toContain('be-kit-ai-guide');
+
+      // Invalid spec must exit non-zero
+      const badPath = join(dir, 'bad.json');
+      writeFileSync(badPath, JSON.stringify({ name: '', accent: 'not-a-hex' }), 'utf8');
+      expect(() =>
+        execFileSync(process.execPath, [cli, 'theme', 'validate', badPath], { stdio: 'pipe' }),
+      ).toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

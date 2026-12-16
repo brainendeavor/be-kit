@@ -41,12 +41,19 @@ export class BeToast extends LitElement {
         gap: var(--be-space-3, 0.75rem);
         padding: var(--be-space-3, 0.75rem) var(--be-space-4, 1rem);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
         border-left-width: 4px;
         box-shadow: var(--be-shadow-md);
         font-size: var(--be-text-sm, 0.875rem);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .toast {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       :host([tone='info']) .toast,

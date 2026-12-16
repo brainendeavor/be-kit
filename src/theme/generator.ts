@@ -45,12 +45,88 @@ const RAMP_CHROMA_SCALE: Record<RampStep, number> = {
   950: 0.42,
 };
 
-const RADIUS_PRESETS: Record<BeRadiusPreset, { sm: string; md: string; lg: string; full: string }> = {
-  none: { sm: '0rem', md: '0rem', lg: '0rem', full: '0rem' },
-  sm: { sm: '0.1875rem', md: '0.25rem', lg: '0.375rem', full: '9999px' },
-  md: { sm: '0.25rem', md: '0.5rem', lg: '0.75rem', full: '9999px' },
-  lg: { sm: '0.5rem', md: '0.75rem', lg: '1rem', full: '9999px' },
-  full: { sm: '0.75rem', md: '1rem', lg: '1.5rem', full: '9999px' },
+interface RadiusPresetTokens {
+  sm: string;
+  md: string;
+  lg: string;
+  full: string;
+  badge: string;
+  cornerShape: 'round' | 'bevel';
+  clipSm: string;
+  clipMd: string;
+  clipLg: string;
+}
+
+const cutPolygon = (size: string): string =>
+  `polygon(${size} 0, 100% 0, 100% calc(100% - ${size}), calc(100% - ${size}) 100%, 0 100%, 0 ${size})`;
+
+const RADIUS_PRESETS: Record<BeRadiusPreset, RadiusPresetTokens> = {
+  none: {
+    sm: '0rem',
+    md: '0rem',
+    lg: '0rem',
+    full: '0rem',
+    badge: '0rem',
+    cornerShape: 'round',
+    clipSm: 'none',
+    clipMd: 'none',
+    clipLg: 'none',
+  },
+  sm: {
+    sm: '0.1875rem',
+    md: '0.25rem',
+    lg: '0.375rem',
+    full: '9999px',
+    badge: '9999px',
+    cornerShape: 'round',
+    clipSm: 'none',
+    clipMd: 'none',
+    clipLg: 'none',
+  },
+  md: {
+    sm: '0.25rem',
+    md: '0.5rem',
+    lg: '0.75rem',
+    full: '9999px',
+    badge: '9999px',
+    cornerShape: 'round',
+    clipSm: 'none',
+    clipMd: 'none',
+    clipLg: 'none',
+  },
+  lg: {
+    sm: '0.5rem',
+    md: '0.75rem',
+    lg: '1rem',
+    full: '9999px',
+    badge: '9999px',
+    cornerShape: 'round',
+    clipSm: 'none',
+    clipMd: 'none',
+    clipLg: 'none',
+  },
+  full: {
+    sm: '0.75rem',
+    md: '1rem',
+    lg: '1.5rem',
+    full: '9999px',
+    badge: '9999px',
+    cornerShape: 'round',
+    clipSm: 'none',
+    clipMd: 'none',
+    clipLg: 'none',
+  },
+  cut: {
+    sm: '0.375rem 0',
+    md: '0.625rem 0',
+    lg: '0.875rem 0',
+    full: '9999px',
+    badge: '0.375rem 0',
+    cornerShape: 'bevel',
+    clipSm: cutPolygon('0.375rem'),
+    clipMd: cutPolygon('0.625rem'),
+    clipLg: cutPolygon('0.875rem'),
+  },
 };
 
 export interface ContrastAuditEntry {
@@ -365,6 +441,11 @@ export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): 
     '--be-radius-md': radii.md,
     '--be-radius-lg': radii.lg,
     '--be-radius-full': radii.full,
+    '--be-radius-badge': radii.badge,
+    '--be-corner-shape': radii.cornerShape,
+    '--be-clip-sm': radii.clipSm,
+    '--be-clip-md': radii.clipMd,
+    '--be-clip-lg': radii.clipLg,
   };
 
   for (const step of RAMP_STEPS) {

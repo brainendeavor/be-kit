@@ -1,4 +1,4 @@
-export type BeRadiusPreset = 'none' | 'sm' | 'md' | 'lg' | 'full';
+export type BeRadiusPreset = 'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut';
 export type BeDensityMode = 'comfortable' | 'compact';
 
 export interface BeThemeSpec {
@@ -51,7 +51,7 @@ export const DEFAULT_THEME_SPEC: BeThemeSpec = {
 };
 
 const HEX_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-const VALID_RADII: readonly BeRadiusPreset[] = ['none', 'sm', 'md', 'lg', 'full'];
+const VALID_RADII: readonly BeRadiusPreset[] = ['none', 'sm', 'md', 'lg', 'full', 'cut'];
 const VALID_DENSITIES: readonly BeDensityMode[] = ['comfortable', 'compact'];
 
 export type ThemeValidationResult =
@@ -216,7 +216,7 @@ export const THEME_JSON_SCHEMA = {
         info: { type: 'string', pattern: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$' },
       },
     },
-    radius: { type: 'string', enum: ['none', 'sm', 'md', 'lg', 'full'] },
+    radius: { type: 'string', enum: ['none', 'sm', 'md', 'lg', 'full', 'cut'] },
     fonts: {
       type: 'object',
       additionalProperties: false,

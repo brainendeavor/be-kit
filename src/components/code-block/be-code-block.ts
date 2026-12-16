@@ -27,8 +27,15 @@ export class BeCodeBlock extends LitElement {
       .frame {
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-sunken);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .frame {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .header {

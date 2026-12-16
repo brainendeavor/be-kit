@@ -42,7 +42,14 @@ export class BeMenu extends LitElement {
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         box-shadow: var(--be-shadow-md);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .surface {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       @supports (position-anchor: --be-menu-anchor) {

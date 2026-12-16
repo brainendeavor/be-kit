@@ -37,6 +37,7 @@ export class BeNavItem extends LitElement {
         padding: 0 var(--be-space-2, 0.5rem);
         border: 1px solid transparent;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: transparent;
         color: var(--be-text-secondary);
         font: inherit;
@@ -45,6 +46,16 @@ export class BeNavItem extends LitElement {
         text-decoration: none;
         text-align: left;
         cursor: pointer;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .control {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        .control:focus-visible {
+          box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
+        }
       }
 
       .control:hover:not([aria-disabled='true']) {

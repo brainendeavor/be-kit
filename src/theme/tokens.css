@@ -18,11 +18,16 @@
     --be-leading-tight: 1.25;
     --be-leading-normal: 1.5;
 
-    /* Radii */
+    /* Radii & Corner Geometry */
     --be-radius-sm: 0.25rem;
     --be-radius-md: 0.5rem;
     --be-radius-lg: 0.75rem;
     --be-radius-full: 9999px;
+    --be-radius-badge: var(--be-radius-full);
+    --be-corner-shape: round;
+    --be-clip-sm: none;
+    --be-clip-md: none;
+    --be-clip-lg: none;
 
     /* Spacing & Density (comfortable defaults, rem-based for 200% zoom) */
     --be-space-1: 0.25rem;

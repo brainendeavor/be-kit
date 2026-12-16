@@ -71,7 +71,18 @@ export class BeInput extends LitElement {
         background: var(--be-surface-bg);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         color: var(--be-text-primary);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .frame {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        .frame:focus-within {
+          box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
+        }
       }
 
       .frame:focus-within {

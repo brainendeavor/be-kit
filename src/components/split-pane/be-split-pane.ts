@@ -37,8 +37,15 @@ export class BeSplitPane extends LitElement {
         height: 100%;
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         overflow: hidden;
         background: var(--be-surface-bg);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .container {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .pane {

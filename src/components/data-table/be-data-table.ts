@@ -84,9 +84,16 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-lg, 0.75rem);
+        corner-shape: var(--be-corner-shape, round);
         overflow: hidden;
         color: var(--be-text-primary);
         --_row-h: var(--be-table-row-height, 2.5rem);
+      }
+
+      @supports not (corner-shape: bevel) {
+        :host {
+          clip-path: var(--be-clip-lg, none);
+        }
       }
 
       .toolbar {

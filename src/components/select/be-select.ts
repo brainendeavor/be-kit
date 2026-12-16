@@ -81,10 +81,21 @@ export class BeSelect extends LitElement {
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         font: inherit;
         font-size: var(--be-text-sm, 0.875rem);
         text-align: left;
         cursor: pointer;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .trigger {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        .trigger:focus-visible {
+          box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
+        }
       }
 
       .trigger:disabled {
@@ -116,6 +127,7 @@ export class BeSelect extends LitElement {
         gap: 0.25rem;
         padding: 0.0625rem 0.375rem;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-accent-subtle);
         color: var(--be-accent-text);
         font-size: var(--be-text-xs, 0.75rem);
@@ -142,8 +154,15 @@ export class BeSelect extends LitElement {
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         box-shadow: var(--be-shadow-md);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .panel {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .panel[hidden] {

@@ -27,6 +27,9 @@ export type {
   ThemeValidationResult,
 } from './schema.js';
 
+export { THEME_PRESETS, THEME_PRESET_IDS } from './presets.js';
+export type { BeThemePresetId } from './presets.js';
+
 export {
   RAMP_STEPS,
   compileTheme,

@@ -317,8 +317,15 @@ export class BeNotificationCenter extends LitElement {
         border: 1px solid var(--be-border-subtle);
         border-left-width: 3px;
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
+      }
+
+      @supports not (corner-shape: bevel) {
+        .item {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .item[data-unread='true'] {

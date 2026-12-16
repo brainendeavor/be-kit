@@ -12,6 +12,9 @@ export type BeBadgeSize = 'sm' | 'md';
  * @slot - Badge label text.
  * @csspart base - Pill container.
  * @csspart dot - Optional status indicator dot.
+ * @cssprop [--be-badge-radius=var(--be-radius-badge, var(--be-radius-full, 9999px))] - Corner radius override for badges.
+ * @cssprop [--be-badge-corner-shape=var(--be-corner-shape, round)] - Corner shape override (`round` or `bevel`).
+ * @cssprop [--be-badge-clip=var(--be-clip-sm, none)] - Fallback clip-path override when `corner-shape` is unsupported.
  */
 export class BeBadge extends LitElement {
   static override styles = [
@@ -27,13 +30,26 @@ export class BeBadge extends LitElement {
         align-items: center;
         gap: 0.375rem;
         padding: 0.1875rem 0.5rem;
-        border-radius: var(--be-radius-full, 9999px);
+        border-radius: var(--be-badge-radius, var(--be-radius-badge, var(--be-radius-full, 9999px)));
+        corner-shape: var(--be-badge-corner-shape, var(--be-corner-shape, round));
         font-size: var(--be-text-xs, 0.75rem);
         font-weight: 600;
         line-height: 1.25;
         white-space: nowrap;
         border: 1px solid transparent;
         font-variant-numeric: tabular-nums;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .badge {
+          clip-path: var(--be-badge-clip, var(--be-clip-sm, none));
+        }
+      }
+
+      :host([pill]) .badge {
+        border-radius: 9999px;
+        corner-shape: round;
+        clip-path: none;
       }
 
       :host([size='sm']) .badge {
@@ -132,6 +148,10 @@ export class BeBadge extends LitElement {
   /** Animates the status dot (honors `prefers-reduced-motion`). */
   @property({ type: Boolean, reflect: true })
   pulse = false;
+
+  /** Forces a rounded pill shape even when the active theme uses `cut` or `none` corners. */
+  @property({ type: Boolean, reflect: true })
+  pill = false;
 
   override render() {
     return html`

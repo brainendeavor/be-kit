@@ -43,6 +43,7 @@ export class BeButton extends LitElement {
         padding: 0 var(--be-control-pad-x, 0.75rem);
         border: 1px solid transparent;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         font: inherit;
         font-size: var(--be-text-sm, 0.875rem);
         font-weight: 500;
@@ -51,6 +52,17 @@ export class BeButton extends LitElement {
         cursor: pointer;
         user-select: none;
         transition: background-color 120ms ease, border-color 120ms ease;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .button {
+          clip-path: var(--be-clip-sm, none);
+        }
+
+        :host(:focus-visible) {
+          outline: var(--be-focus-ring-width, 2px) solid var(--be-focus-ring, currentColor);
+          outline-offset: var(--be-focus-ring-offset, 2px);
+        }
       }
 
       :host([size='sm']) .button {

@@ -33,8 +33,15 @@ export class BeLogViewer extends LitElement {
         flex-direction: column;
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-sunken);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        :host {
+          clip-path: var(--be-clip-md, none);
+        }
       }
 
       .toolbar {

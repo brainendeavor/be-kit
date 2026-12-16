@@ -9,6 +9,7 @@ import type {
   BeWaterfall,
 } from '@brainendeavor/be-kit/observability';
 import {
+  THEME_PRESETS,
   DEFAULT_THEME_SPEC,
   RAMP_STEPS,
   announce,
@@ -30,25 +31,13 @@ import {
 } from '@brainendeavor/be-kit';
 
 const PRESETS: Record<string, BeThemeSpec> = {
-  default: DEFAULT_THEME_SPEC,
-  emerald: {
-    ...DEFAULT_THEME_SPEC,
-    name: 'Emerald Ops',
-    accent: '#059669',
-    neutral: { hue: 165, chroma: 0.01 },
-  },
-  amber: {
-    ...DEFAULT_THEME_SPEC,
-    name: 'Amber Telemetry',
-    accent: '#d97706',
-    neutral: { hue: 55, chroma: 0.012 },
-  },
-  violet: {
-    ...DEFAULT_THEME_SPEC,
-    name: 'Violet Console',
-    accent: '#7c3aed',
-    neutral: { hue: 280, chroma: 0.014 },
-  },
+  default: THEME_PRESETS.cobalt,
+  cobalt: THEME_PRESETS.cobalt,
+  emerald: THEME_PRESETS.emerald,
+  amber: THEME_PRESETS.amber,
+  violet: THEME_PRESETS.violet,
+  spectra: THEME_PRESETS.spectra,
+  crimson: THEME_PRESETS.crimson,
 };
 
 let currentSpec: BeThemeSpec = { ...DEFAULT_THEME_SPEC };
@@ -206,9 +195,29 @@ document.querySelector<HTMLButtonElement>('#copy-css-btn')!.addEventListener('cl
   announce('Copied compiled CSS to clipboard');
 });
 
+document.querySelector<HTMLButtonElement>('#copy-json-btn')!.addEventListener('click', async () => {
+  await navigator.clipboard?.writeText(JSON.stringify(currentSpec, null, 2));
+  announce('Copied theme JSON to clipboard');
+});
+
 document.querySelector<HTMLButtonElement>('#copy-prompt-btn')!.addEventListener('click', async () => {
   await navigator.clipboard?.writeText(getThemePromptTemplate());
   announce('Copied LLM theme prompt to clipboard');
+});
+
+document.querySelector<HTMLButtonElement>('#copy-ai-context-btn')!.addEventListener('click', async () => {
+  const snippet = [
+    'Use @brainendeavor/be-kit Web Components (be-*).',
+    'Read node_modules/@brainendeavor/be-kit/dist/llms.txt (or https://be-kit.brainendeavor.com/llms.txt) and llms-full.txt before writing code.',
+    'Always import @brainendeavor/be-kit/tokens.css once, pass arrays/objects as JS properties, listen to be-* custom events, and style via --be-* tokens or ::part().',
+    '',
+    'Current BeThemeSpec:',
+    '```json',
+    JSON.stringify(currentSpec, null, 2),
+    '```',
+  ].join('\n');
+  await navigator.clipboard?.writeText(snippet);
+  announce('Copied AI coding agent context to clipboard');
 });
 
 const demoShell = document.querySelector('#demo-shell');

@@ -28,8 +28,15 @@ export class BeCard extends LitElement {
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-lg, 0.75rem);
+        corner-shape: var(--be-corner-shape, round);
         box-shadow: var(--be-shadow-sm);
         overflow: hidden;
+      }
+
+      @supports not (corner-shape: bevel) {
+        .card {
+          clip-path: var(--be-clip-lg, none);
+        }
       }
 
       :host([elevated]) .card {
