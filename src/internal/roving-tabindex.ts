@@ -71,7 +71,7 @@ export class RovingTabindexController implements ReactiveController {
   }
 
   /** Programmatically sets the active item and optionally moves DOM focus. */
-  setActive(index: number, focus = false): void {
+  setActive(index: number, focus = false, notify = false): void {
     const items = this.getFocusableItems();
     if (items.length === 0) return;
     const clamped = Math.max(0, Math.min(index, items.length - 1));
@@ -82,7 +82,9 @@ export class RovingTabindexController implements ReactiveController {
       if (focus) {
         target.focus();
       }
-      this.options.onActiveChange?.(target, clamped);
+      if (notify) {
+        this.options.onActiveChange?.(target, clamped);
+      }
     }
   }
 
@@ -173,7 +175,7 @@ export class RovingTabindexController implements ReactiveController {
       nextIndex = Math.max(0, Math.min(nextIndex, items.length - 1));
     }
 
-    this.setActive(nextIndex, true);
+    this.setActive(nextIndex, true, true);
   };
 
   private handleTypeahead(char: string, items: HTMLElement[]): void {
@@ -190,7 +192,7 @@ export class RovingTabindexController implements ReactiveController {
       const idx = (start + i) % items.length;
       const text = items[idx]?.textContent?.trim().toLowerCase() ?? '';
       if (text.startsWith(this.typeaheadBuffer)) {
-        this.setActive(idx, true);
+        this.setActive(idx, true, true);
         return;
       }
     }

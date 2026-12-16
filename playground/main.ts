@@ -197,4 +197,16 @@ document.querySelector<HTMLButtonElement>('#copy-prompt-btn')!.addEventListener(
   announce('Copied LLM theme prompt to clipboard');
 });
 
+const demoShell = document.querySelector('#demo-shell');
+const shellStatus = document.querySelector('#shell-status');
+demoShell?.addEventListener('be-nav-select', (event) => {
+  const detail = (event as CustomEvent<{ value: string }>).detail;
+  demoShell.querySelectorAll('be-nav-item').forEach((item) => {
+    item.toggleAttribute('active', item.getAttribute('value') === detail.value);
+  });
+  if (shellStatus) {
+    shellStatus.innerHTML = `Selected view: <strong>${detail.value}</strong>`;
+  }
+});
+
 renderTheme(currentSpec);

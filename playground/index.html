@@ -166,6 +166,101 @@
           <pre id="compiled-css" class="pg-code be-mono"></pre>
         </details>
       </section>
+
+      <section class="pg-card" aria-labelledby="batch1-heading">
+        <div class="pg-card-head">
+          <h2 id="batch1-heading">Phase 2 · Batch 1 — Icons, App Shell &amp; Display</h2>
+          <be-badge tone="success" dot pulse>Live</be-badge>
+        </div>
+
+        <be-tabs id="demo-tabs" active="overview" label="Batch 1 component demos">
+          <be-tab slot="tab" panel="overview">
+            <be-icon name="info"></be-icon>
+            Overview &amp; Alerts
+          </be-tab>
+          <be-tab slot="tab" panel="shell">
+            <be-icon name="panel-left"></be-icon>
+            App Shell
+          </be-tab>
+          <be-tab slot="tab" panel="empty">
+            <be-icon name="search"></be-icon>
+            Empty &amp; Loading
+          </be-tab>
+
+          <be-tab-panel name="overview">
+            <div class="pg-stack">
+              <div class="pg-status-row">
+                <be-badge tone="neutral">Neutral</be-badge>
+                <be-badge tone="accent">Accent</be-badge>
+                <be-badge tone="success" dot pulse>Healthy</be-badge>
+                <be-badge tone="warn" dot>Degraded</be-badge>
+                <be-badge tone="danger" dot>Offline</be-badge>
+                <be-badge tone="info">Syncing</be-badge>
+              </div>
+
+              <be-alert id="demo-alert" tone="warning" heading="Degraded ingest latency" dismissible>
+                US-East collector queue depth exceeded 80% threshold. Auto-scaling in progress.
+              </be-alert>
+
+              <be-card elevated>
+                <span slot="header"><strong>Cluster Summary</strong></span>
+                <p style="margin: 0">
+                  Cards support header, body, and footer slots with automatic slot visibility and
+                  Shadow DOM token inheritance.
+                </p>
+                <span slot="footer" class="be-mono" style="font-size: var(--be-text-xs)">
+                  Updated 2s ago
+                </span>
+              </be-card>
+            </div>
+          </be-tab-panel>
+
+          <be-tab-panel name="shell">
+            <div class="pg-shell-frame">
+              <be-app-shell id="demo-shell" nav-label="Demo console navigation">
+                <span slot="topbar"><strong>Console Preview</strong></span>
+                <be-nav-group slot="nav" heading="Observability">
+                  <be-nav-item value="overview" active>
+                    <be-icon slot="icon" name="info"></be-icon>
+                    Overview
+                  </be-nav-item>
+                  <be-nav-item value="logs">
+                    <be-icon slot="icon" name="search"></be-icon>
+                    Live Logs
+                    <be-badge slot="badge" tone="accent" size="sm">12</be-badge>
+                  </be-nav-item>
+                </be-nav-group>
+                <be-nav-group slot="nav" heading="System">
+                  <be-nav-item value="alerts">
+                    <be-icon slot="icon" name="alert-triangle"></be-icon>
+                    Alerts
+                    <be-badge slot="badge" tone="danger" size="sm">2</be-badge>
+                  </be-nav-item>
+                </be-nav-group>
+                <p id="shell-status" style="margin: 0">Selected view: <strong>overview</strong></p>
+              </be-app-shell>
+            </div>
+          </be-tab-panel>
+
+          <be-tab-panel name="empty">
+            <div class="pg-stack">
+              <div style="display: flex; align-items: center; gap: var(--be-space-4)">
+                <be-spinner size="sm" label="Small loading"></be-spinner>
+                <be-spinner size="md" label="Medium loading"></be-spinner>
+                <be-spinner size="lg" label="Large loading"></be-spinner>
+              </div>
+
+              <be-empty-state
+                heading="No matching traces"
+                description="Adjust your time range or clear active filters to inspect incoming spans."
+              >
+                <be-icon slot="icon" name="search" size="1.25rem"></be-icon>
+                <button slot="action" type="button" class="pg-btn pg-btn-primary">Reset filters</button>
+              </be-empty-state>
+            </div>
+          </be-tab-panel>
+        </be-tabs>
+      </section>
     </main>
 
     <script type="module" src="/main.ts"></script>

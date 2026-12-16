@@ -347,3 +347,16 @@ input[type='color'] {
   overflow-x: auto;
   font-size: var(--be-text-xs);
 }
+
+.pg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--be-space-4);
+}
+
+.pg-shell-frame {
+  height: 18rem;
+  border: 1px solid var(--be-border-subtle);
+  border-radius: var(--be-radius-md);
+  overflow: hidden;
+}
