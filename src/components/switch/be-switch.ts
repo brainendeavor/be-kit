@@ -14,7 +14,7 @@ export interface BeSwitchChangeDetail {
  * `ElementInternals` support and cancelable `be-change` for Flux interop.
  *
  * @slot - Switch label text.
- * @fires be-change - Cancelable event emitted when toggled (`{ checked, value }`).
+ * @fires {CustomEvent<BeSwitchChangeDetail>} be-change - Cancelable event emitted when toggled (`{ checked, value }`).
  * @csspart track - Switch pill track.
  * @csspart thumb - Sliding circular thumb.
  */

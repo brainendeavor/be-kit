@@ -14,7 +14,7 @@ export interface BeCopyDetail {
  * `<be-copy-button>` copies a string to the clipboard with built-in copied
  * visual feedback and screen-reader announcement.
  *
- * @fires be-copy - Emitted after copying (`{ value }`).
+ * @fires {CustomEvent<BeCopyDetail>} be-copy - Emitted after copying (`{ value }`).
  * @csspart button - Underlying `<button>` element.
  */
 export class BeCopyButton extends LitElement {

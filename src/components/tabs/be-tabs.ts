@@ -19,7 +19,7 @@ export interface BeTabChangeDetail {
  * @slot tab - `<be-tab>` elements.
  * @slot - `<be-tab-panel>` elements.
  *
- * @fires be-tab-change - Cancelable event emitted when the active tab changes.
+ * @fires {CustomEvent<BeTabChangeDetail>} be-tab-change - Cancelable event emitted when the active tab changes.
  *
  * @csspart tablist - The horizontal tab strip (`role="tablist"`).
  * @csspart panels - Container for `<be-tab-panel>` children.

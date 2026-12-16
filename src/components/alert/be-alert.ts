@@ -22,7 +22,7 @@ const TONE_ICON: Record<BeAlertTone, ChromeIconName> = {
  * @slot - Alert message body.
  * @slot action - Optional trailing action control(s).
  *
- * @fires be-dismiss - Cancelable event emitted when the dismiss button is clicked.
+ * @fires {CustomEvent<undefined>} be-dismiss - Cancelable event emitted when the dismiss button is clicked.
  *
  * @csspart base - Outer alert banner.
  * @csspart icon - Leading icon wrapper.

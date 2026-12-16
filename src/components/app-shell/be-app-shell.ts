@@ -19,7 +19,7 @@ export interface BeCollapseChangeDetail {
  * @slot nav-footer - Footer pinned to the bottom of the navigation rail.
  * @slot - Main scrollable workspace content.
  *
- * @fires be-collapse-change - Cancelable event emitted when the rail collapse state toggles.
+ * @fires {CustomEvent<BeCollapseChangeDetail>} be-collapse-change - Cancelable event emitted when the rail collapse state toggles.
  *
  * @csspart header - Sticky topbar container.
  * @csspart sidebar - Left navigation rail container.

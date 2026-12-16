@@ -14,6 +14,7 @@ export type BeCodeHighlighter = (code: string, language: string) => TemplateResu
  * @csspart base - Outer code container.
  * @csspart header - Language label & toolbar bar.
  * @csspart pre - Scrollable `<pre>` region.
+ * @cssprop --be-code-max-height - Maximum scrollable height of the code block (default `28rem`).
  */
 export class BeCodeBlock extends LitElement {
   static override styles = [

@@ -18,8 +18,8 @@ export interface BeMenuSelectDetail {
  * @slot trigger - Trigger button element.
  * @slot - `<be-menu-item>` and `<be-menu-divider>` children.
  *
- * @fires be-menu-select - Emitted when an enabled menu item is activated (`{ value }`).
- * @fires be-open-change - Cancelable event emitted when menu opens or closes (`{ open }`).
+ * @fires {CustomEvent<BeMenuSelectDetail>} be-menu-select - Emitted when an enabled menu item is activated (`{ value }`).
+ * @fires {CustomEvent<{ open: boolean }>} be-open-change - Cancelable event emitted when menu opens or closes (`{ open }`).
  */
 export class BeMenu extends LitElement {
   static override styles = [

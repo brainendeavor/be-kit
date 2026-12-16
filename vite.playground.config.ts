@@ -1,10 +1,25 @@
+import { copyFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+
+const copyAiDocsPlugin = {
+  name: 'be-kit-copy-ai-docs',
+  closeBundle() {
+    const outDir = resolve(__dirname, 'dist-playground');
+    for (const file of ['llms.txt', 'llms-full.txt', 'theme.schema.json']) {
+      const src = resolve(__dirname, 'dist', file);
+      if (existsSync(src)) {
+        copyFileSync(src, resolve(outDir, file));
+      }
+    }
+  },
+};
 
 export default defineConfig({
   base: './',
   root: resolve(__dirname, 'playground'),
   publicDir: resolve(__dirname, 'assets'),
+  plugins: [copyAiDocsPlugin],
   resolve: {
     alias: {
       '@brainendeavor/be-kit/observability': resolve(__dirname, 'src/observability/index.ts'),

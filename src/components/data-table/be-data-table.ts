@@ -68,10 +68,11 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  * @slot empty - Custom empty state when no rows match.
  * @slot error - Custom error state when `error` is set.
  *
- * @fires be-row-click - Emitted when a row is clicked (`{ row, rowId, rowIndex }`).
- * @fires be-selection-change - Emitted when row selection changes (`{ selectedIds }`).
- * @fires be-expand-change - Cancelable event emitted when a row expands/collapses.
- * @fires be-table-state-change - Emitted when sorting, filters, search, or pagination changes.
+ * @fires {CustomEvent<BeRowClickDetail<TData>>} be-row-click - Emitted when a row is clicked (`{ row, rowId, rowIndex }`).
+ * @fires {CustomEvent<BeSelectionChangeDetail>} be-selection-change - Emitted when row selection changes (`{ selectedIds }`).
+ * @fires {CustomEvent<BeExpandChangeDetail>} be-expand-change - Cancelable event emitted when a row expands/collapses.
+ * @fires {CustomEvent<BeTableStateChangeDetail>} be-table-state-change - Emitted when sorting, filters, search, or pagination changes.
+ * @cssprop --be-table-height - Scrollable viewport height of the virtualized table body (default `28rem`).
  */
 export class BeDataTable<TData extends RowData = Record<string, unknown>> extends LitElement {
   static override styles = [

@@ -164,17 +164,18 @@ export const notifications = {
  *
  * @slot trigger - Optional custom trigger button.
  *
- * @fires be-open-change - Cancelable event emitted when open state changes (`{ open }`).
- * @fires be-notification-read - Cancelable event emitted when an item's read state toggles (`{ id, read, item }`).
- * @fires be-notification-dismiss - Cancelable event emitted when an item is dismissed (`{ id, item }`).
- * @fires be-notification-action - Cancelable event emitted when an item's action button is clicked (`{ id, item }`).
- * @fires be-mark-all-read - Cancelable event emitted when "Mark all read" is clicked (`{ count }`).
- * @fires be-clear-all - Cancelable event emitted when "Clear all" is clicked (`{ count }`).
+ * @fires {CustomEvent<BeOpenChangeDetail>} be-open-change - Cancelable event emitted when open state changes (`{ open }`).
+ * @fires {CustomEvent<BeNotificationReadDetail>} be-notification-read - Cancelable event emitted when an item's read state toggles (`{ id, read, item }`).
+ * @fires {CustomEvent<BeNotificationItemDetail>} be-notification-dismiss - Cancelable event emitted when an item is dismissed (`{ id, item }`).
+ * @fires {CustomEvent<BeNotificationItemDetail>} be-notification-action - Cancelable event emitted when an item's action button is clicked (`{ id, item }`).
+ * @fires {CustomEvent<BeNotificationBulkDetail>} be-mark-all-read - Cancelable event emitted when "Mark all read" is clicked (`{ count }`).
+ * @fires {CustomEvent<BeNotificationBulkDetail>} be-clear-all - Cancelable event emitted when "Clear all" is clicked (`{ count }`).
  *
  * @csspart trigger - Default bell trigger button.
  * @csspart panel - Notification inbox container inside the drawer or popover.
  * @csspart list - Scrollable notification items list.
  * @csspart item - Individual notification card.
+ * @cssprop --be-notification-popover-width - Width of the notification inbox when `mode="popover"` (default `min(24rem, 92vw)`).
  */
 export class BeNotificationCenter extends LitElement {
   static override styles = [

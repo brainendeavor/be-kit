@@ -22,7 +22,7 @@ export interface BeSpanClickDetail {
  * `<be-waterfall>` is a lightweight, domain-agnostic timeline/span bar viewer
  * for profiling and distributed trace waterfalls.
  *
- * @fires be-span-click - Emitted when a span row is clicked (`{ span }`).
+ * @fires {CustomEvent<BeSpanClickDetail>} be-span-click - Emitted when a span row is clicked (`{ span }`).
  */
 export class BeWaterfall extends LitElement {
   static override styles = [

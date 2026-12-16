@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -185,17 +185,22 @@
       "import": "./dist/components/waterfall/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
-    "./custom-elements.json": "./dist/custom-elements.json"
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./llms.txt": "./dist/llms.txt",
+    "./llms-full.txt": "./dist/llms-full.txt",
+    "./AGENTS.md": "./dist/AGENTS.md",
+    "./theme.schema.json": "./dist/theme.schema.json"
   },
   "files": [
     "dist",
+    "skills",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "dev": "vite --config vite.playground.config.ts",
-    "build": "tsc --noEmit && vite build && npm run cem && node scripts/generate-jsx-types.mjs",
+    "build": "tsc --noEmit && vite build && npm run cem && node scripts/generate-jsx-types.mjs && node scripts/generate-ai-docs.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "build:playground": "vite build --config vite.playground.config.ts",
     "preview:playground": "vite preview --config vite.playground.config.ts",

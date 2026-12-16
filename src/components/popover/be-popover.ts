@@ -16,7 +16,7 @@ export interface BeOpenChangeDetail {
  * @slot trigger - Interactive element that toggles the popover.
  * @slot - Floating popover body content.
  *
- * @fires be-open-change - Cancelable event emitted when open state changes (`{ open }`).
+ * @fires {CustomEvent<BeOpenChangeDetail>} be-open-change - Cancelable event emitted when open state changes (`{ open }`).
  *
  * @csspart trigger - Trigger slot wrapper (CSS anchor source).
  * @csspart surface - Floating popover surface.

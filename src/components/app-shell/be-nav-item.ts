@@ -17,7 +17,7 @@ export interface BeNavSelectDetail {
  * @slot - Navigation item label text.
  * @slot badge - Trailing badge or counter (e.g., `<be-badge>`).
  *
- * @fires be-nav-select - Cancelable event emitted when the item is activated.
+ * @fires {CustomEvent<BeNavSelectDetail>} be-nav-select - Cancelable event emitted when the item is activated.
  * @csspart control - The underlying `<a>` or `<button>` element.
  */
 export class BeNavItem extends LitElement {

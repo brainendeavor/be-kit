@@ -21,8 +21,8 @@ export interface BeInputEventDetail {
  * @slot prefix - Leading icon or adornment inside the input frame.
  * @slot suffix - Trailing icon or adornment inside the input frame.
  *
- * @fires be-input - Emitted on every keystroke (`{ value }`).
- * @fires be-change - Emitted on commit/blur or clear (`{ value }`).
+ * @fires {CustomEvent<BeInputEventDetail>} be-input - Emitted on every keystroke (`{ value }`).
+ * @fires {CustomEvent<BeInputEventDetail>} be-change - Emitted on commit/blur or clear (`{ value }`).
  *
  * @csspart label - Internal label element.
  * @csspart frame - Bordered input wrapper.

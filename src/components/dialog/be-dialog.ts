@@ -21,8 +21,8 @@ export interface BeRequestCloseDetail {
  * @slot - Main dialog body content.
  * @slot footer - Action buttons row.
  *
- * @fires be-request-close - Cancelable event emitted before closing (`{ reason }`).
- * @fires be-close - Emitted after the dialog closes.
+ * @fires {CustomEvent<BeRequestCloseDetail>} be-request-close - Cancelable event emitted before closing (`{ reason }`).
+ * @fires {CustomEvent<undefined>} be-close - Emitted after the dialog closes.
  *
  * @csspart dialog - Native `<dialog>` element.
  * @csspart header - Header bar.

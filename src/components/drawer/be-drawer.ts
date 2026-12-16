@@ -17,8 +17,8 @@ export type BeDrawerPlacement = 'right' | 'left';
  * @slot - Scrollable drawer body content.
  * @slot footer - Optional sticky footer actions.
  *
- * @fires be-request-close - Cancelable event emitted before closing (`{ reason }`).
- * @fires be-close - Emitted after the drawer closes.
+ * @fires {CustomEvent<BeRequestCloseDetail>} be-request-close - Cancelable event emitted before closing (`{ reason }`).
+ * @fires {CustomEvent<undefined>} be-close - Emitted after the drawer closes.
  *
  * @csspart dialog - Native `<dialog>` panel.
  * @cssprop --be-drawer-width - Width of the drawer (default `min(28rem, 100vw)`).

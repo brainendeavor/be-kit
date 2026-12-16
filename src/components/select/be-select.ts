@@ -26,7 +26,7 @@ export interface BeSelectChangeDetail {
  * `be-change` events.
  *
  * @slot - Declarative `<be-option>` elements.
- * @fires be-change - Cancelable event emitted on selection change (`{ value, values }`).
+ * @fires {CustomEvent<BeSelectChangeDetail>} be-change - Cancelable event emitted on selection change (`{ value, values }`).
  *
  * @csspart trigger - Combobox trigger button.
  * @csspart panel - Floating dropdown panel.

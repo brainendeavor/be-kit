@@ -16,7 +16,7 @@ export interface BeSplitResizeDetail {
  * @slot start - First (left or top) pane.
  * @slot end - Second (right or bottom) pane.
  *
- * @fires be-resize - Cancelable event emitted when divider position changes (`{ position }`).
+ * @fires {CustomEvent<BeSplitResizeDetail>} be-resize - Cancelable event emitted when divider position changes (`{ position }`).
  *
  * @csspart divider - Interactive `role="separator"` resize handle.
  */

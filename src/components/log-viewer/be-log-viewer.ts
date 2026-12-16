@@ -21,7 +21,8 @@ export interface BeLogEntry {
  * pill), severity filtering, search, and pause/clear controls.
  *
  * @slot toolbar - Extra controls placed in the toolbar.
- * @fires be-log-clear - Emitted when the Clear button is clicked.
+ * @fires {CustomEvent<undefined>} be-log-clear - Emitted when the Clear button is clicked.
+ * @cssprop --be-log-height - Scrollable viewport height of the log stream (default `24rem`).
  */
 export class BeLogViewer extends LitElement {
   static override styles = [

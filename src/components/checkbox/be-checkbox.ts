@@ -17,7 +17,7 @@ export interface BeCheckboxChangeDetail {
  * Flux controlled-state interop.
  *
  * @slot - Checkbox label text.
- * @fires be-change - Cancelable event emitted when toggled (`{ checked, value }`).
+ * @fires {CustomEvent<BeCheckboxChangeDetail>} be-change - Cancelable event emitted when toggled (`{ checked, value }`).
  * @csspart box - Visual checkbox square.
  */
 export class BeCheckbox extends LitElement {

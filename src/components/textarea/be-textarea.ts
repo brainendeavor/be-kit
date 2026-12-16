@@ -13,8 +13,8 @@ export interface BeTextareaEventDetail {
  * `<be-textarea>` is a form-associated multi-line text input with optional
  * `auto-resize`, character counter (`show-count`), and `mono` styling.
  *
- * @fires be-input - Emitted on every keystroke (`{ value }`).
- * @fires be-change - Emitted on commit/blur (`{ value }`).
+ * @fires {CustomEvent<BeTextareaEventDetail>} be-input - Emitted on every keystroke (`{ value }`).
+ * @fires {CustomEvent<BeTextareaEventDetail>} be-change - Emitted on commit/blur (`{ value }`).
  *
  * @csspart label - Internal label element.
  * @csspart textarea - Native `<textarea>` element.

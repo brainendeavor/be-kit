@@ -42,8 +42,8 @@ export function fuzzyMatchCommand(query: string, item: BeCommandItem): boolean {
  * quick-switcher with grouped commands, fuzzy filtering, keyboard navigation,
  * and `<be-kbd>` shortcut hints.
  *
- * @fires be-command-select - Emitted when a command is chosen (`{ command }`).
- * @fires be-open-change - Cancelable event emitted when open state changes (`{ open }`).
+ * @fires {CustomEvent<BeCommandSelectDetail>} be-command-select - Emitted when a command is chosen (`{ command }`).
+ * @fires {CustomEvent<{ open: boolean }>} be-open-change - Cancelable event emitted when open state changes (`{ open }`).
  */
 export class BeCommandPalette extends LitElement {
   static override styles = [

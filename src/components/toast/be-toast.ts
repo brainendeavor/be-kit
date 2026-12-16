@@ -20,7 +20,7 @@ const TONE_ICONS: Record<BeToastTone, ChromeIconName> = {
  * `<be-toast>` renders a notification toast item (usable declaratively or via
  * the imperative `toast.show()` helper).
  *
- * @fires be-dismiss - Cancelable event emitted when dismissed.
+ * @fires {CustomEvent<undefined>} be-dismiss - Cancelable event emitted when dismissed.
  */
 export class BeToast extends LitElement {
   static override styles = [
