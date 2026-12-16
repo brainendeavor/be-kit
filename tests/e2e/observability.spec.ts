@@ -73,6 +73,7 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);
+      await page.waitForTimeout(200);
       const results = await new AxeBuilder({ page })
         .include('section[aria-labelledby="phase35-heading"]')
         .analyze();

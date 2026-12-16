@@ -34,6 +34,7 @@ const LOADERS: Record<string, Loader> = {
   'be-menu-item': () => import('./components/menu/index.js'),
   'be-menu-divider': () => import('./components/menu/index.js'),
   'be-toast': () => import('./components/toast/index.js'),
+  'be-notification-center': () => import('./components/notification-center/index.js'),
   'be-data-table': () => import('./components/data-table/index.js'),
   'be-copy-button': () => import('./components/copy-button/index.js'),
   'be-code-block': () => import('./components/code-block/index.js'),

@@ -16,6 +16,7 @@ import {
   confirmDialog,
   formatOklch,
   getThemePromptTemplate,
+  notifications,
   setThemeDensity,
   setThemeMode,
   toast,
@@ -293,6 +294,53 @@ document.querySelector('#show-toast-btn')?.addEventListener('click', () => {
     duration: 4000,
   });
 });
+
+// Seed initial persistent notifications for <be-notification-center>
+notifications.push({
+  tone: 'warning',
+  title: 'Elevated P99 latency in us-east-1',
+  message: 'Collector queue depth reached 82% for 2 minutes.',
+  source: 'ingest-monitor',
+  timestamp: '2m ago',
+  actionLabel: 'Inspect Spans',
+  announce: false,
+});
+notifications.push({
+  tone: 'success',
+  title: 'Rollout v2.4 completed',
+  message: 'All 12 replicas healthy across 4 regions.',
+  source: 'deploy-bot',
+  timestamp: '14m ago',
+  read: true,
+  announce: false,
+});
+
+let notifPushCount = 0;
+document.querySelector('#push-notification-btn')?.addEventListener('click', () => {
+  notifPushCount += 1;
+  const tones = ['info', 'success', 'warning', 'danger'] as const;
+  const tone = tones[notifPushCount % tones.length]!;
+  notifications.push({
+    tone,
+    title: `Alert #${notifPushCount}: ${tone.toUpperCase()} event`,
+    message: 'Persistent notification added to the shared inbox store.',
+    source: 'telemetry-engine',
+    timestamp: 'Just now',
+    actionLabel: 'View Details',
+  });
+  if (overlayStatus) {
+    overlayStatus.textContent = `Last overlay action: pushed notification #${notifPushCount}`;
+  }
+});
+
+for (const id of ['#demo-notif-drawer', '#demo-notif-popover']) {
+  document.querySelector(id)?.addEventListener('be-notification-action', (e) => {
+    const detail = (e as CustomEvent<{ id: string; item: { title: string } }>).detail;
+    if (overlayStatus) {
+      overlayStatus.textContent = `Last overlay action: notification action (${detail.item.title})`;
+    }
+  });
+}
 
 document.querySelector('#demo-menu')?.addEventListener('be-menu-select', (e) => {
   const value = (e as CustomEvent<{ value: string }>).detail.value;

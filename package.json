@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -132,6 +132,10 @@
       "types": "./dist/components/toast/index.d.ts",
       "import": "./dist/components/toast/index.js"
     },
+    "./components/notification-center": {
+      "types": "./dist/components/notification-center/index.d.ts",
+      "import": "./dist/components/notification-center/index.js"
+    },
     "./components/data-table": {
       "types": "./dist/components/data-table/index.d.ts",
       "import": "./dist/components/data-table/index.js"
@@ -194,6 +198,7 @@
     "build": "tsc --noEmit && vite build && npm run cem && node scripts/generate-jsx-types.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "build:playground": "vite build --config vite.playground.config.ts",
+    "preview:playground": "vite preview --config vite.playground.config.ts",
     "typecheck": "tsc --noEmit",
     "cem": "cem analyze --config custom-elements-manifest.config.mjs",
     "test": "vitest run",

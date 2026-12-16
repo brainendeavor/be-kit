@@ -106,6 +106,7 @@ test.describe('Phase 2 Batch 2 — Form Controls & ElementInternals Interop', ()
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);
+      await page.waitForTimeout(200);
       const results = await new AxeBuilder({ page }).include('#demo-form').analyze();
       const severe = results.violations.filter(
         (v) => v.impact === 'critical' || v.impact === 'serious',

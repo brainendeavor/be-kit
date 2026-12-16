@@ -100,10 +100,12 @@
     --be-z-toast: 400;
   }
 
+  :root[data-theme='light'],
   [data-theme='light'] {
     color-scheme: light;
   }
 
+  :root[data-theme='dark'],
   [data-theme='dark'] {
     color-scheme: dark;
   }

@@ -10,15 +10,32 @@ test.describe('be-kit Theme Studio & Accessibility Baseline', () => {
     await expect(page.getByRole('heading', { name: 'be-kit Theme Studio' })).toBeVisible();
     await expect(page.locator('#audit-summary')).toContainText('passing');
 
-    // Light mode axe audit
+    // Light mode axe audit (even when OS prefers dark)
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.selectOption('#mode-select', 'light');
+    await page.waitForTimeout(200);
+    const lightBg = await page.evaluate(() => ({
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+    }));
+    expect(lightBg.colorScheme).toBe('light');
+
     const lightResults = await new AxeBuilder({ page }).analyze();
     expect(
       lightResults.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),
     ).toEqual([]);
 
-    // Dark mode axe audit
+    // Dark mode axe audit (even when OS prefers light)
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.selectOption('#mode-select', 'dark');
+    await page.waitForTimeout(200);
+    const darkBg = await page.evaluate(() => ({
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+    }));
+    expect(darkBg.colorScheme).toBe('dark');
+    expect(darkBg.bodyBg).not.toBe(lightBg.bodyBg);
+
     const darkResults = await new AxeBuilder({ page }).analyze();
     expect(
       darkResults.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),

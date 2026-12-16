@@ -85,10 +85,53 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
 
     // Axe-core audit on open dialog in dark mode
     await page.selectOption('#mode-select', 'dark');
+    await page.waitForTimeout(200);
     await page.locator('#open-dialog-btn').click();
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),
     ).toEqual([]);
+  });
+
+  test('manages persistent notifications in <be-notification-center> drawer and popover modes', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    // Push a new persistent notification
+    await page.locator('#push-notification-btn').click();
+    await expect(page.locator('#overlay-status')).toContainText('pushed notification #1');
+
+    // Open drawer mode and verify items + unread filter + action + mark all read
+    const drawerCenter = page.locator('#demo-notif-drawer');
+    await drawerCenter.getByRole('button', { name: /Notifications drawer, 2 unread/i }).click();
+    await expect(drawerCenter.getByText('Alert #1: SUCCESS event')).toBeVisible();
+    await expect(drawerCenter.getByText('Elevated P99 latency in us-east-1')).toBeVisible();
+
+    // Filter to Unread
+    await drawerCenter.getByRole('button', { name: /Unread \(2\)/i }).click();
+    await expect(drawerCenter.getByText('Rollout v2.4 completed')).toBeHidden();
+
+    // Trigger item action
+    await drawerCenter.getByRole('button', { name: 'View Details' }).click();
+    await expect(page.locator('#overlay-status')).toContainText('Alert #1: SUCCESS event');
+
+    // Mark remaining unread as read
+    await drawerCenter.getByRole('button', { name: 'Mark all read' }).click();
+    await expect(drawerCenter.getByText('No unread notifications')).toBeVisible();
+
+    // Axe-core audit on open notification drawer
+    const drawerAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      drawerAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),
+    ).toEqual([]);
+
+    // Close drawer via Escape
+    await page.keyboard.press('Escape');
+
+    // Open popover mode and verify shared store state
+    const popoverCenter = page.locator('#demo-notif-popover');
+    await popoverCenter.getByRole('button', { name: 'Notifications dropdown' }).click();
+    await expect(popoverCenter.getByText('Alert #1: SUCCESS event')).toBeVisible();
   });
 });

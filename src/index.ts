@@ -27,6 +27,7 @@ export * from './components/popover/index.js';
 export * from './components/tooltip/index.js';
 export * from './components/menu/index.js';
 export * from './components/toast/index.js';
+export * from './components/notification-center/index.js';
 
 // Phase 3: The Killer Data Table (auto-registering)
 export * from './components/data-table/index.js';

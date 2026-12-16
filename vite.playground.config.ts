@@ -2,7 +2,9 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  base: './',
   root: resolve(__dirname, 'playground'),
+  publicDir: resolve(__dirname, 'assets'),
   resolve: {
     alias: {
       '@brainendeavor/be-kit/observability': resolve(__dirname, 'src/observability/index.ts'),

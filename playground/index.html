@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>be-kit — Theme Studio &amp; Playground</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./brand/favicon.svg" />
   </head>
   <body>
     <header class="pg-header">
       <div class="pg-brand">
-        <img class="pg-logo" src="../assets/brand/mark.svg" width="36" height="36" alt="" aria-hidden="true" />
+        <img class="pg-logo" src="./brand/mark.svg" width="36" height="36" alt="" aria-hidden="true" />
         <div>
           <h1>be-kit Theme Studio</h1>
           <p class="pg-subtitle">BrainEndeavor Web Components · OKLCH + WCAG 2.2 AA Engine</p>
@@ -363,6 +363,20 @@
           <be-button id="open-confirm-btn" variant="danger">Confirm Delete</be-button>
           <be-button id="open-drawer-btn" variant="secondary">Open Drawer</be-button>
           <be-button id="show-toast-btn" variant="secondary">Show Toast</be-button>
+          <be-button id="push-notification-btn" variant="secondary">Push Notification</be-button>
+
+          <be-notification-center
+            id="demo-notif-drawer"
+            mode="drawer"
+            label="Notifications drawer"
+          ></be-notification-center>
+
+          <be-notification-center
+            id="demo-notif-popover"
+            mode="popover"
+            popover-placement="bottom-end"
+            label="Notifications dropdown"
+          ></be-notification-center>
 
           <be-popover id="demo-popover" placement="bottom-start">
             <be-button slot="trigger" variant="secondary">Open Popover</be-button>

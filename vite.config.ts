@@ -33,6 +33,10 @@ export default defineConfig({
         'components/tooltip/index': resolve(__dirname, 'src/components/tooltip/index.ts'),
         'components/menu/index': resolve(__dirname, 'src/components/menu/index.ts'),
         'components/toast/index': resolve(__dirname, 'src/components/toast/index.ts'),
+        'components/notification-center/index': resolve(
+          __dirname,
+          'src/components/notification-center/index.ts',
+        ),
         'components/data-table/index': resolve(__dirname, 'src/components/data-table/index.ts'),
         'observability/index': resolve(__dirname, 'src/observability/index.ts'),
         'components/copy-button/index': resolve(__dirname, 'src/components/copy-button/index.ts'),

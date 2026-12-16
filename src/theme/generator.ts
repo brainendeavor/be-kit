@@ -386,7 +386,18 @@ export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): 
     lines.push(`    ${key}: light-dark(${light[key]}, ${dark[key]});`);
   }
 
-  lines.push('  }', '}');
+  lines.push(
+    '  }',
+    "  :root[data-theme='light'],",
+    "  [data-theme='light'] {",
+    '    color-scheme: light;',
+    '  }',
+    "  :root[data-theme='dark'],",
+    "  [data-theme='dark'] {",
+    '    color-scheme: dark;',
+    '  }',
+    '}',
+  );
 
   const audit = [
     ...buildAuditEntries('light', lightColors),
