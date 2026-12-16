@@ -9,9 +9,10 @@ import type {
   BeWaterfall,
 } from '@brainendeavor/be-kit/observability';
 import {
-  THEME_PRESETS,
   DEFAULT_THEME_SPEC,
   RAMP_STEPS,
+  THEME_PRESETS,
+  THEME_PRESET_IDS,
   announce,
   applyTheme,
   confirmDialog,
@@ -26,24 +27,68 @@ import {
   type BeRadiusPreset,
   type BeTableColumn,
   type BeThemeMode,
+  type BeThemePresetId,
   type BeThemeSpec,
   type BeDataTable,
 } from '@brainendeavor/be-kit';
 
-const PRESETS: Record<string, BeThemeSpec> = {
-  default: THEME_PRESETS.cobalt,
-  cobalt: THEME_PRESETS.cobalt,
-  emerald: THEME_PRESETS.emerald,
-  amber: THEME_PRESETS.amber,
-  violet: THEME_PRESETS.violet,
-  spectra: THEME_PRESETS.spectra,
-  crimson: THEME_PRESETS.crimson,
-};
-
 let currentSpec: BeThemeSpec = { ...DEFAULT_THEME_SPEC };
+let activePresetId: BeThemePresetId | 'custom' = 'cobalt';
 
+const themeSelect = document.querySelector<HTMLSelectElement>('#theme-select')!;
+const customThemeOption = themeSelect.querySelector<HTMLOptionElement>('option[value="custom"]')!;
 const modeSelect = document.querySelector<HTMLSelectElement>('#mode-select')!;
 const densitySelect = document.querySelector<HTMLSelectElement>('#density-select')!;
+const showcaseThemeGrid = document.querySelector<HTMLElement>('#showcase-theme-grid')!;
+const viewTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
+const viewShowcase = document.querySelector<HTMLElement>('#view-showcase')!;
+const viewStudio = document.querySelector<HTMLElement>('#view-studio')!;
+
+function setActiveView(view: 'showcase' | 'studio', updateHash = true): void {
+  const isStudio = view === 'studio';
+  viewShowcase.hidden = isStudio;
+  viewStudio.hidden = !isStudio;
+  for (const tab of viewTabs) {
+    tab.setAttribute('aria-selected', String(tab.dataset.view === view));
+  }
+  if (updateHash) {
+    const targetHash = isStudio ? '#studio' : '#showcase';
+    if (window.location.hash !== targetHash) {
+      history.replaceState(null, '', targetHash);
+    }
+  }
+}
+
+for (const tab of viewTabs) {
+  tab.addEventListener('click', () => {
+    const view = tab.dataset.view === 'studio' ? 'studio' : 'showcase';
+    setActiveView(view);
+    announce(`Switched to ${view === 'studio' ? 'Theme Studio' : 'Component Showcase'}`);
+  });
+}
+
+document.querySelector('#open-studio-btn')?.addEventListener('click', () => {
+  setActiveView('studio');
+});
+document.querySelector('#back-to-showcase-btn')?.addEventListener('click', () => {
+  setActiveView('showcase');
+});
+
+window.addEventListener('hashchange', () => {
+  setActiveView(window.location.hash === '#studio' ? 'studio' : 'showcase', false);
+});
+
+showcaseThemeGrid.innerHTML = THEME_PRESET_IDS.map((id) => {
+  const spec = THEME_PRESETS[id];
+  const radiusLabel = spec.radius === 'cut' ? 'cut corners' : `radius: ${spec.radius ?? 'md'}`;
+  return `<button type="button" class="pg-theme-card" data-preset="${id}" aria-pressed="${id === activePresetId}">
+    <span class="pg-theme-dot" style="background:${spec.accent}" aria-hidden="true"></span>
+    <span class="pg-theme-card-meta">
+      <span class="pg-theme-card-name">${spec.name}</span>
+      <span class="pg-theme-card-sub be-mono">${radiusLabel}</span>
+    </span>
+  </button>`;
+}).join('');
 const themeNameInput = document.querySelector<HTMLInputElement>('#theme-name')!;
 const accentPicker = document.querySelector<HTMLInputElement>('#accent-picker')!;
 const accentHex = document.querySelector<HTMLInputElement>('#accent-hex')!;
@@ -60,9 +105,23 @@ const themeJsonEl = document.querySelector<HTMLTextAreaElement>('#theme-json')!;
 const jsonErrorEl = document.querySelector<HTMLElement>('#json-error')!;
 const compiledCssEl = document.querySelector<HTMLElement>('#compiled-css')!;
 
-function renderTheme(spec: BeThemeSpec): void {
+function renderTheme(spec: BeThemeSpec, presetId: BeThemePresetId | 'custom' = 'custom'): void {
   currentSpec = spec;
+  activePresetId = presetId;
   const compiled = applyTheme(spec);
+
+  if (presetId === 'custom') {
+    customThemeOption.hidden = false;
+    customThemeOption.textContent = `Custom: ${spec.name}`;
+    themeSelect.value = 'custom';
+  } else {
+    customThemeOption.hidden = true;
+    themeSelect.value = presetId;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === presetId));
+  });
 
   themeNameInput.value = spec.name;
   accentPicker.value = spec.accent;
@@ -109,6 +168,16 @@ function renderTheme(spec: BeThemeSpec): void {
     )
     .join('');
 }
+
+themeSelect.addEventListener('change', () => {
+  const key = themeSelect.value as BeThemePresetId | 'custom';
+  if (key !== 'custom' && key in THEME_PRESETS) {
+    const preset = THEME_PRESETS[key];
+    jsonErrorEl.hidden = true;
+    renderTheme(preset, key);
+    announce(`Applied theme ${preset.name}`);
+  }
+});
 
 modeSelect.addEventListener('change', () => {
   const mode = modeSelect.value as BeThemeMode;
@@ -162,11 +231,11 @@ radiusSelect.addEventListener('change', () => {
 
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const key = btn.dataset.preset ?? 'default';
-    const preset = PRESETS[key];
+    const key = (btn.dataset.preset ?? 'cobalt') as BeThemePresetId;
+    const preset = THEME_PRESETS[key];
     if (preset) {
       jsonErrorEl.hidden = true;
-      renderTheme(preset);
+      renderTheme(preset, key);
       announce(`Applied preset theme ${preset.name}`);
     }
   });
@@ -589,4 +658,5 @@ if (demoPalette) {
   });
 }
 
-renderTheme(currentSpec);
+renderTheme(currentSpec, 'cobalt');
+setActiveView(window.location.hash === '#studio' ? 'studio' : 'showcase', false);

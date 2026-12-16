@@ -8,6 +8,8 @@ const tokensCss = readFileSync(resolve('src/theme/tokens.css'), 'utf8');
 
 const schemaModUrl = pathToFileURL(resolve('dist/theme/schema.js')).href;
 const { THEME_JSON_SCHEMA, DEFAULT_THEME_SPEC } = await import(schemaModUrl);
+const presetsModUrl = pathToFileURL(resolve('dist/theme/presets.js')).href;
+const { THEME_PRESETS } = await import(presetsModUrl);
 
 // 1. Emit dist/theme.schema.json
 const themeSchemaOut = resolve('dist/theme.schema.json');
@@ -380,6 +382,14 @@ fullLines.push(
   '',
   '```json',
   JSON.stringify(DEFAULT_THEME_SPEC, null, 2),
+  '```',
+  '',
+  '### Built-in Theme Presets (`THEME_PRESETS`)',
+  '',
+  'Available preset keys: ' + Object.keys(THEME_PRESETS).map((k) => `\`${k}\``).join(', ') + '.',
+  '',
+  '```json',
+  JSON.stringify(THEME_PRESETS, null, 2),
   '```',
   '',
 );

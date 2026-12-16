@@ -15,6 +15,12 @@ import '@brainendeavor/be-kit/jsx';
 import type { BeTableColumn } from '@brainendeavor/be-kit/components/data-table';
 import { confirmDialog } from '@brainendeavor/be-kit/components/dialog';
 import { toast } from '@brainendeavor/be-kit/components/toast';
+import { THEME_PRESETS, applyTheme } from '@brainendeavor/be-kit/theme';
+
+// Optional: apply any shipped theme preset (e.g. `THEME_PRESETS.spectra` for cut corners)
+// applyTheme(THEME_PRESETS.spectra);
+void THEME_PRESETS;
+void applyTheme;
 
 interface ServiceRow {
   id: string;

@@ -22,7 +22,7 @@ Required fields:
 Optional fields:
 - `neutral`: `{ hue?: 0..360, chroma?: 0..0.04 }` (keep `chroma` subtle, typically `0.004–0.018`)
 - `status`: `{ success?: hex, warn?: hex, danger?: hex, info?: hex }`
-- `radius`: `'none' | 'sm' | 'md' | 'lg' | 'full'` (default `'md'`)
+- `radius`: `'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut'` (default `'md'`; `'cut'` applies 45° diagonal chamfers to upper-left & lower-right corners)
 - `fonts`: `{ sans?: string, mono?: string }`
 - `density`: `'comfortable' | 'compact'` (default `'comfortable'`)
 
@@ -34,8 +34,12 @@ Optional fields:
    - Pure monochrome neutrals: `chroma: 0`.
 2. **Validate & compile** using `@brainendeavor/be-kit/theme`:
    ```ts
-   import { validateThemeSpec, compileTheme, applyTheme } from '@brainendeavor/be-kit/theme';
+   import { THEME_PRESETS, validateThemeSpec, compileTheme, applyTheme } from '@brainendeavor/be-kit/theme';
 
+   // Use a shipped preset directly (`cobalt`, `emerald`, `amber`, `violet`, `spectra`, `crimson`):
+   applyTheme(THEME_PRESETS.spectra);
+
+   // Or validate & compile a custom spec:
    const check = validateThemeSpec(spec);
    if (!check.valid) {
      throw new Error(check.errors.join('; '));

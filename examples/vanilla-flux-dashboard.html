@@ -20,6 +20,14 @@
         <strong>BrainEndeavor Ops Console (Vanilla + Flux)</strong>
         <div style="display: flex; gap: 0.5rem; align-items: center">
           <be-badge tone="success" dot pulse>Connected</be-badge>
+          <select id="preset-select" aria-label="Theme preset" style="font: inherit; padding: 0.25rem 0.5rem; border-radius: var(--be-radius-sm); background: var(--be-surface-bg); color: var(--be-text-primary); border: 1px solid var(--be-border-strong);">
+            <option value="cobalt">Cobalt (Default)</option>
+            <option value="emerald">Emerald Ops</option>
+            <option value="amber">Amber Telemetry</option>
+            <option value="violet">Violet Console</option>
+            <option value="spectra">Spectra Cut</option>
+            <option value="crimson">Crimson Forge</option>
+          </select>
           <be-button id="theme-toggle" size="sm" variant="secondary">Toggle Theme</be-button>
         </div>
       </div>
@@ -53,11 +61,11 @@
     <!-- Autoloader dynamically imports ONLY the be-* tags used on this page -->
     <script type="module">
       import '../dist/autoloader.js';
-      import { setThemeMode } from '../dist/theme/index.js';
+      import { THEME_PRESETS, applyTheme, setThemeMode } from '../dist/theme/index.js';
 
       // Minimal unidirectional Flux store
       const store = {
-        state: { view: 'overview', theme: 'light', collapsed: false, activeRowId: '' },
+        state: { view: 'overview', preset: 'cobalt', theme: 'light', collapsed: false, activeRowId: '' },
         dispatch(action) {
           switch (action.type) {
             case 'NAV_SELECT':
@@ -65,6 +73,9 @@
               break;
             case 'TOGGLE_COLLAPSE':
               this.state = { ...this.state, collapsed: action.collapsed };
+              break;
+            case 'SET_PRESET':
+              this.state = { ...this.state, preset: action.preset };
               break;
             case 'TOGGLE_THEME':
               this.state = { ...this.state, theme: this.state.theme === 'light' ? 'dark' : 'light' };
@@ -89,6 +100,9 @@
         e.preventDefault();
         store.dispatch({ type: 'NAV_SELECT', value: e.detail.value });
       });
+      document.getElementById('preset-select').addEventListener('change', (e) => {
+        store.dispatch({ type: 'SET_PRESET', preset: e.target.value });
+      });
       document.getElementById('theme-toggle').addEventListener('click', () => {
         store.dispatch({ type: 'TOGGLE_THEME' });
       });
@@ -109,6 +123,7 @@
       });
 
       function render(s) {
+        applyTheme(THEME_PRESETS[s.preset] ?? THEME_PRESETS.cobalt);
         setThemeMode(s.theme);
         shell.collapsed = s.collapsed;
         tbl.activeRowId = s.activeRowId;

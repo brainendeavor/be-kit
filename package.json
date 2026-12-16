@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",

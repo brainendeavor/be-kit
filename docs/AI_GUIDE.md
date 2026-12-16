@@ -111,6 +111,7 @@ if (ok) {
 ```ts
 import '@brainendeavor/be-kit/tokens.css';
 import {
+  THEME_PRESETS,
   applyTheme,
   compileTheme,
   validateThemeSpec,
@@ -118,11 +119,15 @@ import {
   setThemeDensity,
 } from '@brainendeavor/be-kit/theme';
 
+// Apply a shipped built-in preset (cobalt | emerald | amber | violet | spectra | crimson)
+applyTheme(THEME_PRESETS.spectra); // cyan + 45° angular cut corners
+
+// Or validate & apply a custom theme spec
 const result = validateThemeSpec({
   name: 'Ops Console',
   accent: '#059669',
   neutral: { hue: 165, chroma: 0.01 },
-  radius: 'md',
+  radius: 'cut', // 'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut'
   density: 'compact',
 });
 

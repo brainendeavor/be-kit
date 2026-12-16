@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_THEME_SPEC,
   RAMP_STEPS,
+  THEME_PRESETS,
+  THEME_PRESET_IDS,
   compileTheme,
   getThemePromptTemplate,
   validateThemeSpec,
@@ -51,5 +53,33 @@ describe('Theme schema & WCAG 2.2 AA generator', () => {
     const prompt = getThemePromptTemplate('Dark observability console');
     expect(prompt).toContain('BeThemeSpec');
     expect(prompt).toContain('Dark observability console');
+    expect(prompt).toContain('"cut"');
+  });
+
+  it('compiles the cut corner radius preset with bevel corner-shape and polygon clip fallbacks', () => {
+    const check = validateThemeSpec({ name: 'Cut Spec', accent: '#0891b2', radius: 'cut' });
+    expect(check.valid).toBe(true);
+
+    const compiled = compileTheme({ name: 'Cut Spec', accent: '#0891b2', radius: 'cut' });
+    expect(compiled.passed).toBe(true);
+    expect(compiled.shared['--be-corner-shape']).toBe('bevel');
+    expect(compiled.shared['--be-radius-md']).toBe('0.625rem 0');
+    expect(compiled.shared['--be-radius-badge']).toBe('0.375rem 0');
+    expect(compiled.shared['--be-clip-md']).toContain('polygon(');
+    expect(compiled.css).toContain('--be-corner-shape: bevel;');
+  });
+
+  it('compiles all built-in THEME_PRESETS with 100% WCAG 2.2 AA contrast pass rate', () => {
+    expect(THEME_PRESET_IDS).toEqual(
+      expect.arrayContaining(['cobalt', 'emerald', 'amber', 'violet', 'spectra', 'crimson']),
+    );
+
+    for (const id of THEME_PRESET_IDS) {
+      const spec = THEME_PRESETS[id];
+      const compiled = compileTheme(spec);
+      const failures = compiled.audit.filter((entry) => !entry.passed);
+      expect(failures, `Failures for preset ${id}: ${JSON.stringify(failures)}`).toEqual([]);
+      expect(compiled.passed).toBe(true);
+    }
   });
 });
