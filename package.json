@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -104,6 +104,50 @@
     "./components/data-table": {
       "types": "./dist/components/data-table/index.d.ts",
       "import": "./dist/components/data-table/index.js"
+    },
+    "./observability": {
+      "types": "./dist/observability/index.d.ts",
+      "import": "./dist/observability/index.js"
+    },
+    "./components/copy-button": {
+      "types": "./dist/components/copy-button/index.d.ts",
+      "import": "./dist/components/copy-button/index.js"
+    },
+    "./components/code-block": {
+      "types": "./dist/components/code-block/index.d.ts",
+      "import": "./dist/components/code-block/index.js"
+    },
+    "./components/kbd": {
+      "types": "./dist/components/kbd/index.d.ts",
+      "import": "./dist/components/kbd/index.js"
+    },
+    "./components/split-pane": {
+      "types": "./dist/components/split-pane/index.d.ts",
+      "import": "./dist/components/split-pane/index.js"
+    },
+    "./components/command-palette": {
+      "types": "./dist/components/command-palette/index.d.ts",
+      "import": "./dist/components/command-palette/index.js"
+    },
+    "./components/stat": {
+      "types": "./dist/components/stat/index.d.ts",
+      "import": "./dist/components/stat/index.js"
+    },
+    "./components/progress": {
+      "types": "./dist/components/progress/index.d.ts",
+      "import": "./dist/components/progress/index.js"
+    },
+    "./components/sparkline": {
+      "types": "./dist/components/sparkline/index.d.ts",
+      "import": "./dist/components/sparkline/index.js"
+    },
+    "./components/log-viewer": {
+      "types": "./dist/components/log-viewer/index.d.ts",
+      "import": "./dist/components/log-viewer/index.js"
+    },
+    "./components/waterfall": {
+      "types": "./dist/components/waterfall/index.d.ts",
+      "import": "./dist/components/waterfall/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json"

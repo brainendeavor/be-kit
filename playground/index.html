@@ -441,6 +441,49 @@
           Active row: none
         </p>
       </section>
+
+      <section class="pg-card" aria-labelledby="phase35-heading">
+        <div class="pg-card-head">
+          <h2 id="phase35-heading">Phase 3.5 — Developer &amp; Observability Pack (@brainendeavor/be-kit/observability)</h2>
+          <div class="pg-actions">
+            <be-button id="open-palette-btn" size="sm" variant="primary">
+              Command Palette <be-kbd slot="suffix">⌘K</be-kbd>
+            </be-button>
+            <be-button id="append-log-btn" size="sm" variant="secondary">Append Log Line</be-button>
+          </div>
+        </div>
+
+        <div class="pg-stack">
+          <div class="pg-kpi-row">
+            <be-stat label="Ingest Throughput" value="142.8k" unit="msg/s" delta="+8.4%" trend="up" tone="success">
+              <be-sparkline id="demo-sparkline-1" label="Throughput trend"></be-sparkline>
+            </be-stat>
+            <be-stat label="Query P99 Latency" value="18.4" unit="ms" delta="-12%" trend="down" tone="info">
+              <be-sparkline id="demo-sparkline-2" label="Latency trend" style="color: var(--be-chart-2)"></be-sparkline>
+            </be-stat>
+            <be-stat label="Queue Saturation" value="76" unit="%" delta="+4%" trend="up" tone="warn">
+              <be-progress value="76" tone="warn" label="Queue saturation" show-value></be-progress>
+            </be-stat>
+          </div>
+
+          <div style="height: 15rem">
+            <be-split-pane id="demo-split" position="48" collapsible>
+              <div slot="start" style="padding: var(--be-space-3)">
+                <be-code-block id="demo-code" language="sql" line-numbers></be-code-block>
+              </div>
+              <div slot="end" style="padding: var(--be-space-3)">
+                <be-waterfall id="demo-waterfall" label="Query execution waterfall"></be-waterfall>
+              </div>
+            </be-split-pane>
+          </div>
+
+          <be-log-viewer id="demo-logs" label="Cluster event stream"></be-log-viewer>
+
+          <p id="obs-status" class="pg-subtitle">Last observability action: none</p>
+        </div>
+
+        <be-command-palette id="demo-palette"></be-command-palette>
+      </section>
     </main>
 
     <script type="module" src="/main.ts"></script>

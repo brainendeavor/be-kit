@@ -5,9 +5,10 @@ export default defineConfig({
   root: resolve(__dirname, 'playground'),
   resolve: {
     alias: {
-      '@brainendeavor/be-kit': resolve(__dirname, 'src/index.ts'),
+      '@brainendeavor/be-kit/observability': resolve(__dirname, 'src/observability/index.ts'),
       '@brainendeavor/be-kit/theme': resolve(__dirname, 'src/theme/index.ts'),
       '@brainendeavor/be-kit/tokens.css': resolve(__dirname, 'src/theme/tokens.css'),
+      '@brainendeavor/be-kit': resolve(__dirname, 'src/index.ts'),
     },
   },
   server: {

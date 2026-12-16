@@ -1,0 +1,85 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.describe('Phase 3.5 — Developer & Observability Pack', () => {
+  test('opens <be-command-palette>, filters fuzzily, and executes via keyboard', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    await page.locator('#open-palette-btn').click();
+    const search = page.getByRole('combobox', { name: 'Search commands' });
+    await expect(search).toBeFocused();
+
+    await search.fill('csv');
+    await expect(page.getByRole('option', { name: /Export Table as CSV/i })).toBeVisible();
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('#obs-status')).toContainText('command=export-csv');
+  });
+
+  test('resizes <be-split-pane> via keyboard and interacts with <be-code-block> and <be-waterfall>', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const divider = page.locator('#demo-split').getByRole('separator');
+    await divider.focus();
+    await expect(divider).toHaveAttribute('aria-valuenow', '48');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(divider).toHaveAttribute('aria-valuenow', '53');
+
+    // Toggle word wrap & click copy in <be-code-block>
+    const codeBlock = page.locator('#demo-code');
+    const wrapBtn = codeBlock.getByRole('button', { name: 'Wrap' });
+    await wrapBtn.click();
+    await expect(wrapBtn).toHaveAttribute('aria-pressed', 'true');
+    await codeBlock.getByRole('button', { name: /Copy to clipboard/i }).click();
+    await expect(codeBlock.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+    // Click span in <be-waterfall>
+    await page.locator('#demo-waterfall').getByRole('button', { name: /pg\.query/i }).click();
+    await expect(page.locator('#obs-status')).toContainText('span=sp-3');
+  });
+
+  test('auto-pauses <be-log-viewer> on upward scroll and restores via Resume tail pill', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const logViewer = page.locator('#demo-logs');
+    const viewport = logViewer.locator('.viewport');
+
+    // Ensure initial tail scrolled down, then scroll upward to trigger auto-pause
+    await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await viewport.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    const resumePill = logViewer.getByRole('button', { name: 'Resume tail' });
+    await expect(resumePill).toBeVisible();
+
+    // Click Resume tail -> hides pill and scrolls to bottom
+    await resumePill.click();
+    await expect(resumePill).toBeHidden();
+
+    // Filter by error level
+    await logViewer.getByLabel('Log severity filter').selectOption('error');
+    await expect(logViewer.locator('.lvl').first()).toHaveText('error');
+  });
+
+  test('passes axe-core audit on Observability Pack in light and dark modes', async ({ page }) => {
+    await page.goto('/');
+
+    for (const mode of ['light', 'dark'] as const) {
+      await page.selectOption('#mode-select', mode);
+      const results = await new AxeBuilder({ page })
+        .include('section[aria-labelledby="phase35-heading"]')
+        .analyze();
+      const severe = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious',
+      );
+      expect(severe, `Observability violations in ${mode} mode`).toEqual([]);
+    }
+  });
+});

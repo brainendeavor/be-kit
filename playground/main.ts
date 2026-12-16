@@ -1,4 +1,13 @@
 import './styles.css';
+import '@brainendeavor/be-kit/observability';
+import type {
+  BeCodeBlock,
+  BeCommandPalette,
+  BeLogEntry,
+  BeLogViewer,
+  BeSparkline,
+  BeWaterfall,
+} from '@brainendeavor/be-kit/observability';
 import {
   DEFAULT_THEME_SPEC,
   RAMP_STEPS,
@@ -436,6 +445,90 @@ if (demoTable) {
 
   document.querySelector('#table-bulk-export')?.addEventListener('click', () => {
     demoTable.exportCsv('selected', 'selected-telemetry.csv');
+  });
+}
+
+// Phase 3.5: Observability Pack demo
+const obsStatus = document.querySelector<HTMLElement>('#obs-status');
+const spark1 = document.querySelector<BeSparkline>('#demo-sparkline-1');
+const spark2 = document.querySelector<BeSparkline>('#demo-sparkline-2');
+if (spark1) spark1.values = [82, 95, 110, 108, 125, 132, 129, 141, 143];
+if (spark2) spark2.values = [26, 24, 22, 25, 21, 19.5, 20, 18.8, 18.4];
+
+const demoCode = document.querySelector<BeCodeBlock>('#demo-code');
+if (demoCode) {
+  demoCode.code = [
+    'SELECT service, percentile_cont(0.99) WITHIN GROUP (ORDER BY duration_ms) AS p99',
+    'FROM telemetry_spans',
+    "WHERE region = 'eu-central-1' AND status = 'ok'",
+    'GROUP BY service',
+    'ORDER BY p99 DESC',
+    'LIMIT 25;',
+  ].join('\n');
+}
+
+const demoWaterfall = document.querySelector<BeWaterfall>('#demo-waterfall');
+if (demoWaterfall) {
+  demoWaterfall.spans = [
+    { id: 'sp-1', label: 'http.request /graphql', startMs: 0, durationMs: 42.5, depth: 0, tone: 'chart-1' },
+    { id: 'sp-2', label: 'auth.verify_jwt', startMs: 1.2, durationMs: 4.8, depth: 1, tone: 'chart-2' },
+    { id: 'sp-3', label: 'pg.query telemetry_spans', startMs: 7.0, durationMs: 28.4, depth: 1, tone: 'chart-3' },
+    { id: 'sp-4', label: 'cache.write_result', startMs: 36.0, durationMs: 4.9, depth: 1, tone: 'chart-4' },
+  ];
+  demoWaterfall.addEventListener('be-span-click', (e) => {
+    const span = (e as CustomEvent<{ span: { id: string; label: string } }>).detail.span;
+    demoWaterfall.activeSpanId = span.id;
+    if (obsStatus) obsStatus.textContent = `Last observability action: span=${span.id} (${span.label})`;
+  });
+}
+
+const demoLogs = document.querySelector<BeLogViewer>('#demo-logs');
+let logSeq = 1;
+const LEVELS = ['debug', 'info', 'warn', 'error'] as const;
+function makeLogEntries(count: number): BeLogEntry[] {
+  const out: BeLogEntry[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const id = logSeq++;
+    out.push({
+      id: `log-${id}`,
+      timestamp: `12:00:${String(id % 60).padStart(2, '0')}.${String((id * 37) % 1000).padStart(3, '0')}`,
+      level: LEVELS[id % 11 === 0 ? 3 : id % 5 === 0 ? 2 : id % 3 === 0 ? 0 : 1]!,
+      source: id % 2 === 0 ? 'ingest' : 'query',
+      message: `Processed batch #${id} (rows=${(id * 17) % 500}, latency=${(4 + (id % 20)).toFixed(1)}ms)`,
+    });
+  }
+  return out;
+}
+
+if (demoLogs) {
+  let logs = makeLogEntries(80);
+  demoLogs.entries = logs;
+
+  document.querySelector('#append-log-btn')?.addEventListener('click', () => {
+    logs = [...logs, ...makeLogEntries(1)];
+    demoLogs.entries = logs;
+  });
+
+  demoLogs.addEventListener('be-log-clear', () => {
+    logs = [];
+    demoLogs.entries = logs;
+  });
+}
+
+const demoPalette = document.querySelector<BeCommandPalette>('#demo-palette');
+if (demoPalette) {
+  demoPalette.commands = [
+    { id: 'nav-overview', label: 'Go to Overview', group: 'Navigation', shortcut: ['G', 'O'] },
+    { id: 'nav-logs', label: 'Open Live Logs', group: 'Navigation', shortcut: ['G', 'L'] },
+    { id: 'theme-dark', label: 'Switch to Dark Mode', group: 'Theme', keywords: ['night', 'color'] },
+    { id: 'export-csv', label: 'Export Table as CSV', group: 'Actions', shortcut: ['E'] },
+  ];
+  demoPalette.addEventListener('be-command-select', (e) => {
+    const cmd = (e as CustomEvent<{ command: { id: string; label: string } }>).detail.command;
+    if (obsStatus) obsStatus.textContent = `Last observability action: command=${cmd.id}`;
+  });
+  document.querySelector('#open-palette-btn')?.addEventListener('click', () => {
+    demoPalette.open = true;
   });
 }
 
