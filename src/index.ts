@@ -19,3 +19,11 @@ export * from './components/textarea/index.js';
 export * from './components/checkbox/index.js';
 export * from './components/switch/index.js';
 export * from './components/select/index.js';
+
+// Phase 2 — Batch 3: Overlays, Menus & Feedback (auto-registering)
+export * from './components/dialog/index.js';
+export * from './components/drawer/index.js';
+export * from './components/popover/index.js';
+export * from './components/tooltip/index.js';
+export * from './components/menu/index.js';
+export * from './components/toast/index.js';

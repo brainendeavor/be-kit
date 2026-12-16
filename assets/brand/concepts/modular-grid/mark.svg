@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="be-kit Modular Grid mark">
+  <title>be-kit — Modular Grid Mark</title>
+  <defs>
+    <linearGradient id="mg-cobalt" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="mg-sky" x1="27" y1="12" x2="43" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+  </defs>
+  <!-- Left stem: stacked UI modules -->
+  <rect x="8" y="6" width="15" height="22" rx="5" fill="url(#mg-cobalt)" />
+  <rect x="8" y="32" width="15" height="26" rx="5" fill="#1d4ed8" />
+  <!-- Top-right floating primitive badge -->
+  <rect x="27" y="12" width="16" height="16" rx="5" fill="url(#mg-sky)" />
+  <!-- Bottom-right modular bento panel forming the bowl of 'b' -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M32 32H51C53.7614 32 56 34.2386 56 37V53C56 55.7614 53.7614 58 51 58H32C29.2386 58 27 55.7614 27 53V37C27 34.2386 29.2386 32 32 32ZM37 40C35.8954 40 35 40.8954 35 42V48C35 49.1046 35.8954 50 37 50H46C47.1046 50 48 49.1046 48 48V42C48 40.8954 47.1046 40 46 40H37Z"
+    fill="url(#mg-cobalt)"
+  />
+</svg>

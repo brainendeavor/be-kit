@@ -4,10 +4,12 @@ import {
   RAMP_STEPS,
   announce,
   applyTheme,
+  confirmDialog,
   formatOklch,
   getThemePromptTemplate,
   setThemeDensity,
   setThemeMode,
+  toast,
   validateThemeSpec,
   type BeDensityMode,
   type BeRadiusPreset,
@@ -235,6 +237,55 @@ demoForm?.addEventListener('reset', () => {
     formOutput.textContent = 'Form reset.';
   }
   announce('Form reset');
+});
+
+const overlayStatus = document.querySelector<HTMLElement>('#overlay-status');
+const demoDialog = document.querySelector<HTMLElement & { open: boolean }>('#demo-dialog');
+const demoDrawer = document.querySelector<HTMLElement & { open: boolean }>('#demo-drawer');
+
+document.querySelector('#open-dialog-btn')?.addEventListener('click', () => {
+  if (demoDialog) demoDialog.open = true;
+});
+document.querySelector('#dialog-cancel-btn')?.addEventListener('click', () => {
+  if (demoDialog) demoDialog.open = false;
+});
+document.querySelector('#dialog-confirm-btn')?.addEventListener('click', () => {
+  if (demoDialog) demoDialog.open = false;
+  if (overlayStatus) overlayStatus.textContent = 'Last overlay action: dialog confirmed';
+});
+
+document.querySelector('#open-confirm-btn')?.addEventListener('click', async () => {
+  const confirmed = await confirmDialog({
+    heading: 'Delete Production Cluster',
+    message: 'This action permanently deletes the cluster and cannot be undone.',
+    confirmLabel: 'Delete Cluster',
+    variant: 'danger',
+    confirmText: 'DELETE',
+  });
+  if (overlayStatus) {
+    overlayStatus.textContent = `Last overlay action: confirmDialog=${confirmed}`;
+  }
+});
+
+document.querySelector('#open-drawer-btn')?.addEventListener('click', () => {
+  if (demoDrawer) demoDrawer.open = true;
+});
+document.querySelector('#drawer-close-btn')?.addEventListener('click', () => {
+  if (demoDrawer) demoDrawer.open = false;
+});
+
+document.querySelector('#show-toast-btn')?.addEventListener('click', () => {
+  toast.show({
+    tone: 'success',
+    heading: 'Deployment Complete',
+    message: 'Rollout v2.4 is live across 4 regions.',
+    duration: 4000,
+  });
+});
+
+document.querySelector('#demo-menu')?.addEventListener('be-menu-select', (e) => {
+  const value = (e as CustomEvent<{ value: string }>).detail.value;
+  if (overlayStatus) overlayStatus.textContent = `Last overlay action: menu=${value}`;
 });
 
 renderTheme(currentSpec);

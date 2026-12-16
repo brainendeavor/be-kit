@@ -350,6 +350,70 @@
           <pre id="form-output" class="pg-code be-mono" aria-live="polite">Submit form to inspect FormData...</pre>
         </form>
       </section>
+
+      <section class="pg-card" aria-labelledby="batch3-heading">
+        <div class="pg-card-head">
+          <h2 id="batch3-heading">Phase 2 · Batch 3 — Overlays, Menus &amp; Feedback</h2>
+          <be-badge tone="accent">Native Dialog &amp; Popover API</be-badge>
+        </div>
+
+        <div class="pg-actions">
+          <be-button id="open-dialog-btn" variant="primary">Open Dialog</be-button>
+          <be-button id="open-confirm-btn" variant="danger">Confirm Delete</be-button>
+          <be-button id="open-drawer-btn" variant="secondary">Open Drawer</be-button>
+          <be-button id="show-toast-btn" variant="secondary">Show Toast</be-button>
+
+          <be-popover id="demo-popover" placement="bottom-start">
+            <be-button slot="trigger" variant="secondary">Open Popover</be-button>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem">
+              <strong>Anchored Popover</strong>
+              <span>Positioned via CSS Anchor Positioning (with lazy fallback).</span>
+            </div>
+          </be-popover>
+
+          <be-tooltip content="Keyboard & hover accessible tooltip" placement="top">
+            <be-button variant="ghost">Hover or Focus Tooltip</be-button>
+          </be-tooltip>
+
+          <be-menu id="demo-menu" label="Row actions">
+            <be-button slot="trigger" variant="secondary">Actions Menu</be-button>
+            <be-menu-item value="inspect">
+              <be-icon slot="icon" name="search"></be-icon>
+              Inspect Details
+              <span slot="shortcut">I</span>
+            </be-menu-item>
+            <be-menu-item value="copy-id">
+              <be-icon slot="icon" name="copy"></be-icon>
+              Copy ID
+              <span slot="shortcut">C</span>
+            </be-menu-item>
+            <be-menu-divider></be-menu-divider>
+            <be-menu-item value="delete" variant="danger">
+              <be-icon slot="icon" name="x"></be-icon>
+              Delete Service
+            </be-menu-item>
+          </be-menu>
+        </div>
+
+        <p id="overlay-status" class="pg-subtitle" style="margin-top: var(--be-space-3)">
+          Last overlay action: none
+        </p>
+
+        <be-dialog id="demo-dialog" heading="Restart Cluster Service">
+          <p style="margin: 0">
+            Are you sure you want to perform a rolling restart of <code>api-gateway</code>?
+          </p>
+          <be-button slot="footer" id="dialog-cancel-btn" variant="secondary">Cancel</be-button>
+          <be-button slot="footer" id="dialog-confirm-btn" variant="primary">Restart</be-button>
+        </be-dialog>
+
+        <be-drawer id="demo-drawer" heading="Service Inspector">
+          <p style="margin: 0">
+            Slide-over detail drawer for inspecting payloads, SQL parameters, or active filters.
+          </p>
+          <be-button slot="footer" id="drawer-close-btn" variant="primary">Done</be-button>
+        </be-drawer>
+      </section>
     </main>
 
     <script type="module" src="/main.ts"></script>
