@@ -1,9 +1,33 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
+  "author": "BrainEndeavor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainendeavor/be-kit.git"
+  },
+  "homepage": "https://github.com/brainendeavor/be-kit#readme",
+  "bugs": {
+    "url": "https://github.com/brainendeavor/be-kit/issues"
+  },
+  "keywords": [
+    "web-components",
+    "lit",
+    "ui",
+    "design-system",
+    "oklch",
+    "data-table",
+    "accessibility",
+    "wcag",
+    "observability",
+    "dashboard"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "**/*.css",
     "**/index.js"

@@ -48,7 +48,7 @@ test.describe('Phase 2 Batch 2 — Form Controls & ElementInternals Interop', ()
     const submitted = JSON.parse((await output.textContent()) ?? '{}') as Record<string, unknown>;
     expect(submitted).toEqual({
       service: 'spectra-gql',
-      apiToken: 'sk_live_9481a2b',
+      apiToken: 'demo_tok_9481a2b',
       region: 'eu-central-1',
       tags: ['prod', 'edge'],
       notes: 'Rollout v2.4',
