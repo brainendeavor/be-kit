@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 64" fill="none" role="img" aria-label="be-kit logo">
+  <title>be-kit</title>
+  <defs>
+    <linearGradient id="bld-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="55%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <g>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bld-bg)" />
+    <path d="M13 15.5V45.5" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="21" cy="37.5" r="8" stroke="#ffffff" stroke-width="4.4" />
+    <path d="M35 37.5H51A8 8 0 1 0 48.66 43.16" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="43" cy="18.5" r="3.2" fill="#bae6fd" />
+  </g>
+  <text
+    x="74"
+    y="44"
+    font-family="'Inter', 'SF Pro Display', ui-sans-serif, system-ui, -apple-system, sans-serif"
+    font-size="36"
+    letter-spacing="-0.03em"
+  >
+    <tspan font-weight="700" fill="#f8fafc">be</tspan><tspan font-weight="600" fill="#60a5fa">-</tspan><tspan font-weight="500" fill="#cbd5e1">kit</tspan>
+  </text>
+</svg>

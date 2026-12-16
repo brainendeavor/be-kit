@@ -32,11 +32,12 @@ export default defineConfig({
         'components/tooltip/index': resolve(__dirname, 'src/components/tooltip/index.ts'),
         'components/menu/index': resolve(__dirname, 'src/components/menu/index.ts'),
         'components/toast/index': resolve(__dirname, 'src/components/toast/index.ts'),
+        'components/data-table/index': resolve(__dirname, 'src/components/data-table/index.ts'),
       },
       formats: ['es'],
     },
     rollupOptions: {
-      external: [/^lit(\/.*)?$/],
+      external: [/^lit(\/.*)?$/, /^@tanstack\/.*/, /^write-excel-file(\/.*)?$/],
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',

@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none" role="img" aria-label="be-kit logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 64" fill="none" role="img" aria-label="be-kit logo">
   <title>be-kit</title>
   <defs>
     <linearGradient id="mgl-cobalt" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#1d4ed8" />
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
     </linearGradient>
     <linearGradient id="mgl-sky" x1="27" y1="12" x2="43" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#0ea5e9" />
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
     </linearGradient>
   </defs>
   <g transform="translate(0, 0)">
     <rect x="8" y="6" width="15" height="22" rx="5" fill="url(#mgl-cobalt)" />
-    <rect x="8" y="32" width="15" height="26" rx="5" fill="#1d4ed8" />
+    <rect x="8" y="32" width="15" height="26" rx="5" fill="#1e40af" />
     <rect x="27" y="12" width="16" height="16" rx="5" fill="url(#mgl-sky)" />
     <path
       fill-rule="evenodd"
@@ -28,6 +28,6 @@
     font-size="36"
     letter-spacing="-0.03em"
   >
-    <tspan font-weight="700" fill="#0f172a">be</tspan><tspan font-weight="600" fill="#2563eb">-</tspan><tspan font-weight="500" fill="#334155">kit</tspan>
+    <tspan font-weight="700" fill="#0f172a">be</tspan><tspan dx="-1.5" font-weight="600" fill="#1d4ed8">-</tspan><tspan dx="2" font-weight="500" fill="#334155">kit</tspan>
   </text>
 </svg>

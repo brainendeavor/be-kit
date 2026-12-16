@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -101,6 +101,10 @@
       "types": "./dist/components/toast/index.d.ts",
       "import": "./dist/components/toast/index.js"
     },
+    "./components/data-table": {
+      "types": "./dist/components/data-table/index.d.ts",
+      "import": "./dist/components/data-table/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json"
   },
@@ -120,7 +124,10 @@
     "test:all": "npm run typecheck && npm run test && npm run test:e2e"
   },
   "dependencies": {
-    "lit": "^3.2.1"
+    "@tanstack/table-core": "^9.3.1",
+    "@tanstack/virtual-core": "^3.22.0",
+    "lit": "^3.2.1",
+    "write-excel-file": "^4.1.17"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",

@@ -1,0 +1,1455 @@
+import { LitElement, css, html, nothing } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import {
+  constructTable,
+  createExpandedRowModel,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFns,
+  sortFns,
+  stockFeatures,
+  tableFeatures,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type ExpandedState,
+  type PaginationState,
+  type Row,
+  type RowData,
+  type RowSelectionState,
+  type SortingState,
+  type Table,
+} from '@tanstack/table-core';
+import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
+import { emitCancelableEvent, emitEvent } from '../../internal/events.js';
+import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
+import { announce } from '../../internal/live-announcer.js';
+import { beBaseStyles } from '../../styles/reset.js';
+import { downloadCsv, downloadExcel, type ExportColumn } from './export.js';
+import type {
+  BeCellValue,
+  BeExpandChangeDetail,
+  BeExportScope,
+  BeRowClickDetail,
+  BeSelectionChangeDetail,
+  BeTableColumn,
+  BeTableStateChangeDetail,
+} from './types.js';
+import { VirtualizerController } from './virtual-controller.js';
+
+const SELECT_COL_WIDTH = 42;
+const EXPAND_COL_WIDTH = 36;
+
+const TABLE_FEATURES = tableFeatures({
+  ...stockFeatures,
+  filterFns,
+  sortFns,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  coreReactivityFeature: storeReactivityBindings(),
+});
+type BeTableFeatures = typeof TABLE_FEATURES;
+
+/**
+ * `<be-data-table>` is a high-performance, accessible ARIA `role="grid"` data
+ * table powered by `@tanstack/table-core` + `@tanstack/virtual-core`.
+ *
+ * Supports 100k+ virtualized rows, sticky left/right column pinning, drag-to-resize
+ * columns, column visibility menu, multi-column sorting, global + per-column
+ * filtering with active filter chips, expandable sub-rows, live streaming stability,
+ * client & server-side modes, row selection with bulk actions, and CSV / lazy `.xlsx` export.
+ *
+ * @slot bulk-actions - Contextual actions rendered when one or more rows are selected.
+ * @slot loading - Custom loading state overlay.
+ * @slot empty - Custom empty state when no rows match.
+ * @slot error - Custom error state when `error` is set.
+ *
+ * @fires be-row-click - Emitted when a row is clicked (`{ row, rowId, rowIndex }`).
+ * @fires be-selection-change - Emitted when row selection changes (`{ selectedIds }`).
+ * @fires be-expand-change - Cancelable event emitted when a row expands/collapses.
+ * @fires be-table-state-change - Emitted when sorting, filters, search, or pagination changes.
+ */
+export class BeDataTable<TData extends RowData = Record<string, unknown>> extends LitElement {
+  static override styles = [
+    beBaseStyles,
+    css`
+      :host {
+        display: flex;
+        flex-direction: column;
+        background: var(--be-surface-raised);
+        border: 1px solid var(--be-border-subtle);
+        border-radius: var(--be-radius-lg, 0.75rem);
+        overflow: hidden;
+        color: var(--be-text-primary);
+        --_row-h: var(--be-table-row-height, 2.5rem);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--be-space-2, 0.5rem);
+        padding: var(--be-space-3, 0.75rem) var(--be-space-4, 1rem);
+        border-bottom: 1px solid var(--be-border-subtle);
+        background: var(--be-surface-raised);
+      }
+
+      .toolbar-left,
+      .toolbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--be-space-2, 0.5rem);
+      }
+
+      .search-box {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--be-space-2, 0.5rem);
+        min-height: var(--be-control-height-sm, 1.75rem);
+        padding: 0 var(--be-space-2, 0.5rem);
+        background: var(--be-surface-bg);
+        border: 1px solid var(--be-border-strong);
+        border-radius: var(--be-radius-sm, 0.25rem);
+        color: var(--be-text-muted);
+      }
+
+      .search-box input {
+        border: 0;
+        background: transparent;
+        color: var(--be-text-primary);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+        min-width: 11rem;
+        outline: none;
+      }
+
+      .tb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: var(--be-control-height-sm, 1.75rem);
+        padding: 0 var(--be-space-2, 0.5rem);
+        border: 1px solid var(--be-border-strong);
+        border-radius: var(--be-radius-sm, 0.25rem);
+        background: var(--be-surface-bg);
+        color: var(--be-text-primary);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .tb-btn:hover:not(:disabled) {
+        background: var(--be-surface-hover);
+      }
+
+      .tb-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .col-menu-wrap {
+        position: relative;
+      }
+
+      .col-menu {
+        position: absolute;
+        top: calc(100% + 0.25rem);
+        right: 0;
+        z-index: var(--be-z-dropdown, 100);
+        min-width: 12rem;
+        padding: var(--be-space-2, 0.5rem);
+        background: var(--be-surface-raised);
+        border: 1px solid var(--be-border-strong);
+        border-radius: var(--be-radius-md, 0.5rem);
+        box-shadow: var(--be-shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .col-menu label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: var(--be-text-xs, 0.75rem);
+        cursor: pointer;
+      }
+
+      .bulk-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--be-space-2, 0.5rem);
+        padding: var(--be-space-2, 0.5rem) var(--be-space-4, 1rem);
+        background: var(--be-accent-subtle);
+        color: var(--be-accent-text);
+        border-bottom: 1px solid var(--be-border-subtle);
+        font-size: var(--be-text-xs, 0.75rem);
+        font-weight: 600;
+      }
+
+      .chips-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--be-space-2, 0.5rem);
+        padding: var(--be-space-2, 0.5rem) var(--be-space-4, 1rem);
+        border-bottom: 1px solid var(--be-border-subtle);
+        background: var(--be-surface-sunken);
+        font-size: var(--be-text-xs, 0.75rem);
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--be-radius-full, 9999px);
+        background: var(--be-surface-raised);
+        border: 1px solid var(--be-border-strong);
+        color: var(--be-text-primary);
+      }
+
+      .chip button {
+        border: 0;
+        background: transparent;
+        color: var(--be-text-muted);
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+      }
+
+      .viewport {
+        position: relative;
+        overflow: auto;
+        height: var(--be-table-height, 26rem);
+        width: 100%;
+        background: var(--be-surface-bg);
+      }
+
+      .grid-inner {
+        position: relative;
+        min-width: 100%;
+      }
+
+      .thead {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: var(--be-surface-sunken);
+        border-bottom: 1px solid var(--be-border-strong);
+      }
+
+      .tr {
+        display: flex;
+        align-items: stretch;
+        width: 100%;
+      }
+
+      .th,
+      .td {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 var(--be-space-3, 0.75rem);
+        font-size: var(--be-text-xs, 0.75rem);
+        flex-shrink: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        border-right: 1px solid var(--be-border-subtle);
+      }
+
+      .th {
+        min-height: 2.25rem;
+        font-weight: 600;
+        color: var(--be-text-secondary);
+        background: var(--be-surface-sunken);
+        user-select: none;
+      }
+
+      .th-content {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sort-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        max-width: 100%;
+        border: 0;
+        padding: 0.125rem 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .sort-btn:hover {
+        color: var(--be-text-primary);
+      }
+
+      .filter-row {
+        display: flex;
+        background: var(--be-surface-raised);
+        border-top: 1px solid var(--be-border-subtle);
+      }
+
+      .filter-cell {
+        display: flex;
+        align-items: center;
+        padding: 0.25rem var(--be-space-2, 0.5rem);
+        flex-shrink: 0;
+        border-right: 1px solid var(--be-border-subtle);
+        background: var(--be-surface-raised);
+      }
+
+      .filter-cell input,
+      .filter-cell select {
+        width: 100%;
+        min-height: 1.5rem;
+        padding: 0 0.375rem;
+        border: 1px solid var(--be-border-strong);
+        border-radius: var(--be-radius-sm, 0.25rem);
+        background: var(--be-surface-bg);
+        color: var(--be-text-primary);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+      }
+
+      .resizer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 6px;
+        height: 100%;
+        cursor: col-resize;
+        touch-action: none;
+      }
+
+      .resizer:hover,
+      .resizer[data-resizing='true'] {
+        background: var(--be-accent-primary);
+      }
+
+      .pinned-left {
+        position: sticky;
+        z-index: 3;
+        box-shadow: 2px 0 4px -2px oklch(10% 0.01 255 / 0.16);
+      }
+
+      .pinned-right {
+        position: sticky;
+        z-index: 3;
+        box-shadow: -2px 0 4px -2px oklch(10% 0.01 255 / 0.16);
+      }
+
+      .thead .pinned-left,
+      .thead .pinned-right {
+        z-index: 5;
+      }
+
+      .tbody {
+        position: relative;
+        width: 100%;
+      }
+
+      .vrow-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+      }
+
+      .body-row {
+        min-height: var(--_row-h);
+        border-bottom: 1px solid var(--be-border-subtle);
+        background: var(--be-surface-bg);
+        cursor: pointer;
+      }
+
+      .body-row:hover {
+        background: var(--be-surface-hover);
+      }
+
+      .body-row:hover .td {
+        background: var(--be-surface-hover);
+      }
+
+      .body-row[data-active='true'] {
+        background: var(--be-accent-subtle);
+      }
+
+      .body-row[data-active='true'] .td {
+        background: var(--be-accent-subtle);
+      }
+
+      .td {
+        background: var(--be-surface-bg);
+        color: var(--be-text-primary);
+        font-size: var(--be-text-sm, 0.875rem);
+      }
+
+      .align-right {
+        justify-content: flex-end;
+        text-align: right;
+      }
+
+      .align-center {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .sub-row {
+        padding: var(--be-space-3, 0.75rem) var(--be-space-5, 1.25rem);
+        background: var(--be-surface-sunken);
+        border-bottom: 1px solid var(--be-border-subtle);
+        font-size: var(--be-text-xs, 0.75rem);
+      }
+
+      .expand-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        border: 0;
+        padding: 0;
+        border-radius: var(--be-radius-sm, 0.25rem);
+        background: transparent;
+        color: var(--be-text-muted);
+        cursor: pointer;
+      }
+
+      .expand-btn:hover {
+        background: var(--be-surface-hover);
+        color: var(--be-text-primary);
+      }
+
+      .state-overlay {
+        position: sticky;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--be-space-2, 0.5rem);
+        padding: var(--be-space-8, 2rem);
+        text-align: center;
+        color: var(--be-text-muted);
+        font-size: var(--be-text-sm, 0.875rem);
+      }
+
+      .loading-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: color-mix(in oklch, var(--be-surface-bg) 70%, transparent);
+        font-size: var(--be-text-sm, 0.875rem);
+        font-weight: 500;
+      }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--be-space-3, 0.75rem);
+        padding: var(--be-space-2, 0.5rem) var(--be-space-4, 1rem);
+        border-top: 1px solid var(--be-border-subtle);
+        background: var(--be-surface-raised);
+        font-size: var(--be-text-xs, 0.75rem);
+        color: var(--be-text-secondary);
+      }
+
+      .pager {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--be-space-2, 0.5rem);
+      }
+    `,
+  ];
+
+  @query('.viewport')
+  private viewportEl?: HTMLElement;
+
+  /** Row data array (supports 100k+ items or high-frequency streaming replacements). */
+  @property({ attribute: false })
+  data: TData[] = [];
+
+  /** Column definitions. */
+  @property({ attribute: false })
+  columns: BeTableColumn<TData>[] = [];
+
+  /** Stable row ID extractor (crucial for streaming scroll/selection preservation). */
+  @property({ attribute: false })
+  getRowId?: (row: TData, index: number) => string;
+
+  /** Optional expandable sub-row detail renderer. */
+  @property({ attribute: false })
+  renderSubRow?: (row: TData) => BeCellValue;
+
+  /** Accessible label for the `role="grid"`. */
+  @property({ type: String })
+  label = 'Data table';
+
+  /** Highlighted active row ID for master-detail drawers or split panes. */
+  @property({ type: String, attribute: 'active-row-id' })
+  activeRowId = '';
+
+  /** Enables row selection checkboxes + bulk action bar. */
+  @property({ type: Boolean, reflect: true })
+  selectable = false;
+
+  /** Enables pagination controls (disable for continuous 100k-row virtual scroll). */
+  @property({ type: Boolean, reflect: true })
+  paginated = false;
+
+  /** Page size when `paginated` is true. */
+  @property({ type: Number, attribute: 'page-size' })
+  pageSize = 25;
+
+  /** Total row count on server when `manual-pagination` is enabled. */
+  @property({ type: Number, attribute: 'total-rows' })
+  totalRows?: number;
+
+  @property({ type: Boolean, attribute: 'manual-pagination' })
+  manualPagination = false;
+
+  @property({ type: Boolean, attribute: 'manual-sorting' })
+  manualSorting = false;
+
+  @property({ type: Boolean, attribute: 'manual-filtering' })
+  manualFiltering = false;
+
+  /** Displays a loading overlay (useful in server-side mode). */
+  @property({ type: Boolean, reflect: true })
+  loading = false;
+
+  /** Displays an error banner/slot when non-empty. */
+  @property({ type: String })
+  error = '';
+
+  /** Estimated row height in pixels for the virtualizer. */
+  @property({ type: Number, attribute: 'row-height' })
+  rowHeight = 40;
+
+  /** Hides the built-in search/columns/export toolbar. */
+  @property({ type: Boolean, attribute: 'hide-toolbar' })
+  hideToolbar = false;
+
+  /** Default export file prefix. */
+  @property({ type: String, attribute: 'export-filename' })
+  exportFilename = 'be-table-export';
+
+  @state() private sorting: SortingState = [];
+  @state() private columnFilters: ColumnFiltersState = [];
+  @state() private globalFilter = '';
+  @state() private pagination: PaginationState = { pageIndex: 0, pageSize: 25 };
+  @state() private rowSelection: RowSelectionState = {};
+  @state() private columnVisibility: ColumnVisibilityState = {};
+  @state() private columnWidths: Record<string, number> = {};
+  @state() private expanded: ExpandedState = {};
+  @state() private colMenuOpen = false;
+  @state() private resizingColId: string | null = null;
+  @state() private focusedCell: { row: number; col: number } = { row: 0, col: 0 };
+
+  private tableInstance: Table<BeTableFeatures, TData> | null = null;
+  private readonly virtualizer: VirtualizerController;
+
+  constructor() {
+    super();
+    this.virtualizer = new VirtualizerController(this, {
+      getCount: () => this.getRows().length,
+      getScrollElement: () => this.viewportEl ?? null,
+      estimateSize: (index) => {
+        const row = this.getRows()[index];
+        return row?.getIsExpanded() ? this.rowHeight + 84 : this.rowHeight;
+      },
+      overscan: 8,
+      getItemKey: (index) => this.getRows()[index]?.id ?? index,
+    });
+  }
+
+  override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has('pageSize')) {
+      this.pagination = { ...this.pagination, pageSize: this.pageSize };
+    }
+    if (changed.has('columns')) {
+      const nextVis: ColumnVisibilityState = { ...this.columnVisibility };
+      const nextWidths: Record<string, number> = { ...this.columnWidths };
+      for (const col of this.columns) {
+        if (col.hidden && !(col.id in nextVis)) {
+          nextVis[col.id] = false;
+        }
+        if (!(col.id in nextWidths)) {
+          nextWidths[col.id] = col.width ?? 160;
+        }
+      }
+      this.columnVisibility = nextVis;
+      this.columnWidths = nextWidths;
+    }
+
+    this.rebuildTable();
+  }
+
+  private getResolvedRowId(row: TData, index: number): string {
+    if (this.getRowId) return this.getRowId(row, index);
+    const maybeId = (row as Record<string, unknown> | null)?.id;
+    return maybeId !== undefined && maybeId !== null ? String(maybeId) : String(index);
+  }
+
+  private rebuildTable(): void {
+    const colDefs: ColumnDef<BeTableFeatures, TData, unknown>[] = this.columns.map((col) => ({
+      id: col.id,
+      header: col.header,
+      accessorFn: (row: TData) =>
+        col.accessorFn
+          ? col.accessorFn(row)
+          : col.accessorKey
+            ? (row as Record<string, unknown>)[col.accessorKey]
+            : undefined,
+      enableSorting: col.sortable ?? true,
+      enableColumnFilter: col.filterable ?? false,
+    }));
+
+    const pageCount =
+      this.manualPagination && this.totalRows !== undefined
+        ? Math.max(1, Math.ceil(this.totalRows / this.pagination.pageSize))
+        : undefined;
+
+    this.tableInstance = constructTable<BeTableFeatures, TData>({
+      features: TABLE_FEATURES,
+      data: this.data,
+      columns: colDefs,
+      getRowId: (row: TData, idx: number) => this.getResolvedRowId(row, idx),
+      state: {
+        sorting: this.sorting,
+        columnFilters: this.columnFilters,
+        globalFilter: this.globalFilter,
+        pagination: this.pagination,
+        rowSelection: this.rowSelection,
+        columnVisibility: this.columnVisibility,
+        expanded: this.expanded,
+      },
+      manualPagination: this.manualPagination || !this.paginated,
+      manualSorting: this.manualSorting,
+      manualFiltering: this.manualFiltering,
+      pageCount,
+      enableRowSelection: this.selectable,
+      enableExpanding: Boolean(this.renderSubRow),
+      getRowCanExpand: () => Boolean(this.renderSubRow),
+    });
+  }
+
+  private getRows(): Row<BeTableFeatures, TData>[] {
+    if (!this.tableInstance) return [];
+    return this.tableInstance.getRowModel().rows;
+  }
+
+  private getVisibleColumns(): BeTableColumn<TData>[] {
+    return this.columns.filter((c) => this.columnVisibility[c.id] !== false);
+  }
+
+  private getOrderedColumns(): BeTableColumn<TData>[] {
+    const vis = this.getVisibleColumns();
+    const left = vis.filter((c) => c.pin === 'left');
+    const center = vis.filter((c) => !c.pin);
+    const right = vis.filter((c) => c.pin === 'right');
+    return [...left, ...center, ...right];
+  }
+
+  private getColumnWidth(col: BeTableColumn<TData>): number {
+    return this.columnWidths[col.id] ?? col.width ?? 160;
+  }
+
+  private computePinOffsets(ordered: BeTableColumn<TData>[]): {
+    left: Record<string, number>;
+    right: Record<string, number>;
+  } {
+    const left: Record<string, number> = {};
+    const right: Record<string, number> = {};
+
+    let leftAcc = (this.selectable ? SELECT_COL_WIDTH : 0) + (this.renderSubRow ? EXPAND_COL_WIDTH : 0);
+    for (const col of ordered) {
+      if (col.pin === 'left') {
+        left[col.id] = leftAcc;
+        leftAcc += this.getColumnWidth(col);
+      }
+    }
+
+    let rightAcc = 0;
+    for (let i = ordered.length - 1; i >= 0; i -= 1) {
+      const col = ordered[i]!;
+      if (col.pin === 'right') {
+        right[col.id] = rightAcc;
+        rightAcc += this.getColumnWidth(col);
+      }
+    }
+
+    return { left, right };
+  }
+
+  private emitTableState(): void {
+    emitEvent<BeTableStateChangeDetail>(this, 'be-table-state-change', {
+      sorting: this.sorting,
+      columnFilters: this.columnFilters,
+      globalFilter: this.globalFilter,
+      pagination: this.pagination,
+    });
+  }
+
+  private toggleSort(col: BeTableColumn<TData>, multi: boolean): void {
+    if (col.sortable === false) return;
+    const existing = this.sorting.find((s) => s.id === col.id);
+    let next: SortingState;
+
+    if (!existing) {
+      next = multi ? [...this.sorting, { id: col.id, desc: false }] : [{ id: col.id, desc: false }];
+    } else if (!existing.desc) {
+      next = this.sorting.map((s) => (s.id === col.id ? { ...s, desc: true } : s));
+    } else {
+      next = this.sorting.filter((s) => s.id !== col.id);
+    }
+
+    this.sorting = next;
+    this.emitTableState();
+    const dir = next.find((s) => s.id === col.id);
+    announce(
+      dir
+        ? `Sorted by ${col.header} ${dir.desc ? 'descending' : 'ascending'}`
+        : `Cleared sort on ${col.header}`,
+    );
+  }
+
+  private setColumnFilter(colId: string, value: string): void {
+    const rest = this.columnFilters.filter((f) => f.id !== colId);
+    this.columnFilters = value ? [...rest, { id: colId, value }] : rest;
+    this.pagination = { ...this.pagination, pageIndex: 0 };
+    this.emitTableState();
+  }
+
+  private setGlobalSearch(value: string): void {
+    this.globalFilter = value;
+    this.pagination = { ...this.pagination, pageIndex: 0 };
+    this.emitTableState();
+  }
+
+  private toggleRowSelection(rowId: string): void {
+    const next = { ...this.rowSelection };
+    if (next[rowId]) {
+      delete next[rowId];
+    } else {
+      next[rowId] = true;
+    }
+    this.rowSelection = next;
+    emitEvent<BeSelectionChangeDetail>(this, 'be-selection-change', {
+      selectedIds: Object.keys(next).filter((k) => next[k]),
+    });
+  }
+
+  private toggleAllRows(): void {
+    const rows = this.getRows();
+    const allSelected = rows.length > 0 && rows.every((r) => this.rowSelection[r.id]);
+    const next: RowSelectionState = {};
+    if (!allSelected) {
+      for (const r of rows) next[r.id] = true;
+    }
+    this.rowSelection = next;
+    emitEvent<BeSelectionChangeDetail>(this, 'be-selection-change', {
+      selectedIds: Object.keys(next),
+    });
+  }
+
+  private toggleRowExpanded(rowId: string): void {
+    const currentMap =
+      typeof this.expanded === 'object' && this.expanded !== null ? { ...this.expanded } : {};
+    const nextExpanded = !currentMap[rowId];
+    if (nextExpanded) {
+      currentMap[rowId] = true;
+    } else {
+      delete currentMap[rowId];
+    }
+    const expandedIds = Object.keys(currentMap).filter((k) => currentMap[k]);
+    const allowed = emitCancelableEvent<BeExpandChangeDetail>(this, 'be-expand-change', {
+      expandedIds,
+      rowId,
+      expanded: nextExpanded,
+    });
+    if (allowed) {
+      this.expanded = currentMap;
+      void this.updateComplete.then(() => this.virtualizer.measure());
+    }
+  }
+
+  private startResize(event: PointerEvent, col: BeTableColumn<TData>): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const startX = event.clientX;
+    const startWidth = this.getColumnWidth(col);
+    const minW = col.minWidth ?? 72;
+    const maxW = col.maxWidth ?? 640;
+    this.resizingColId = col.id;
+
+    const onMove = (e: PointerEvent) => {
+      const nextWidth = Math.max(minW, Math.min(maxW, startWidth + (e.clientX - startX)));
+      this.columnWidths = { ...this.columnWidths, [col.id]: Math.round(nextWidth) };
+    };
+
+    const onUp = () => {
+      this.resizingColId = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  private getExportData(scope: BeExportScope): {
+    exportCols: ExportColumn<TData>[];
+    rows: TData[];
+  } {
+    const ordered = this.getOrderedColumns();
+    const exportCols: ExportColumn<TData>[] = ordered.map((col) => ({
+      id: col.id,
+      header: col.header,
+      getValue: (row) =>
+        col.accessorFn
+          ? col.accessorFn(row)
+          : col.accessorKey
+            ? (row as Record<string, unknown>)[col.accessorKey]
+            : '',
+    }));
+
+    let targetRows: Row<BeTableFeatures, TData>[];
+    if (scope === 'selected') {
+      const all = this.tableInstance?.getPrePaginatedRowModel().rows ?? [];
+      targetRows = all.filter((r) => this.rowSelection[r.id]);
+    } else if (scope === 'page') {
+      targetRows = this.getRows();
+    } else {
+      targetRows = this.tableInstance?.getPrePaginatedRowModel().rows ?? [];
+    }
+
+    return { exportCols, rows: targetRows.map((r) => r.original) };
+  }
+
+  /** Imperatively exports rows as RFC 4180 CSV (zero external dependencies). */
+  exportCsv(scope: BeExportScope = 'filtered', filename = `${this.exportFilename}.csv`): string {
+    const { exportCols, rows } = this.getExportData(scope);
+    const csv = downloadCsv(exportCols, rows, filename);
+    announce(`Exported ${rows.length} rows to CSV`);
+    return csv;
+  }
+
+  /** Imperatively exports rows as `.xlsx` (lazily imports `write-excel-file`). */
+  async exportExcel(
+    scope: BeExportScope = 'filtered',
+    filename = `${this.exportFilename}.xlsx`,
+  ): Promise<void> {
+    const { exportCols, rows } = this.getExportData(scope);
+    await downloadExcel(exportCols, rows, filename);
+    announce(`Exported ${rows.length} rows to Excel`);
+  }
+
+  private handleGridKeyDown(event: KeyboardEvent): void {
+    const rows = this.getRows();
+    const cols = this.getOrderedColumns();
+    if (rows.length === 0 || cols.length === 0) return;
+
+    const target = event.target as HTMLElement | null;
+    if (!target || target.tagName === 'INPUT' || target.tagName === 'SELECT') return;
+
+    let { row, col } = this.focusedCell;
+    let moved = false;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        row = Math.min(rows.length - 1, row + 1);
+        moved = true;
+        break;
+      case 'ArrowUp':
+        row = Math.max(0, row - 1);
+        moved = true;
+        break;
+      case 'ArrowRight':
+        col = Math.min(cols.length - 1, col + 1);
+        moved = true;
+        break;
+      case 'ArrowLeft':
+        col = Math.max(0, col - 1);
+        moved = true;
+        break;
+      case 'Home':
+        col = 0;
+        moved = true;
+        break;
+      case 'End':
+        col = cols.length - 1;
+        moved = true;
+        break;
+      case ' ':
+        if (this.selectable && rows[row]) {
+          event.preventDefault();
+          this.toggleRowSelection(rows[row]!.id);
+        }
+        return;
+      default:
+        return;
+    }
+
+    if (moved) {
+      event.preventDefault();
+      this.focusedCell = { row, col };
+      this.virtualizer.scrollToIndex(row, { align: 'auto' });
+      void this.updateComplete.then(() => {
+        const cellEl = this.renderRoot.querySelector<HTMLElement>(
+          `[data-cell="${row}-${col}"]`,
+        );
+        cellEl?.focus();
+      });
+    }
+  }
+
+  override render() {
+    const orderedCols = this.getOrderedColumns();
+    const pinOffsets = this.computePinOffsets(orderedCols);
+    const rows = this.getRows();
+    const vItems = this.virtualizer.getVirtualItems();
+    const totalHeight = this.virtualizer.getTotalSize();
+
+    const extraWidth =
+      (this.selectable ? SELECT_COL_WIDTH : 0) + (this.renderSubRow ? EXPAND_COL_WIDTH : 0);
+    const totalWidth =
+      extraWidth + orderedCols.reduce((sum, c) => sum + this.getColumnWidth(c), 0);
+
+    const selectedCount = Object.values(this.rowSelection).filter(Boolean).length;
+    const allVisibleSelected = rows.length > 0 && rows.every((r) => this.rowSelection[r.id]);
+    const hasFilterRow = orderedCols.some((c) => c.filterable);
+    const totalCount =
+      this.manualPagination && this.totalRows !== undefined
+        ? this.totalRows
+        : (this.tableInstance?.getPrePaginatedRowModel().rows.length ?? rows.length);
+    const pageCount = Math.max(1, Math.ceil(totalCount / this.pagination.pageSize));
+
+    return html`
+      ${this.hideToolbar
+        ? nothing
+        : html`
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <label class="search-box">
+                  ${unsafeSVG(getChromeIconSvgString('search', 14))}
+                  <input
+                    type="search"
+                    placeholder="Search table..."
+                    aria-label="Search table"
+                    .value=${this.globalFilter}
+                    @input=${(e: Event) =>
+                      this.setGlobalSearch((e.target as HTMLInputElement).value)}
+                  />
+                </label>
+              </div>
+              <div class="toolbar-right">
+                <div class="col-menu-wrap">
+                  <button
+                    class="tb-btn"
+                    type="button"
+                    aria-expanded=${this.colMenuOpen ? 'true' : 'false'}
+                    @click=${() => (this.colMenuOpen = !this.colMenuOpen)}
+                  >
+                    Columns
+                  </button>
+                  ${this.colMenuOpen
+                    ? html`
+                        <div class="col-menu" role="group" aria-label="Toggle columns">
+                          ${this.columns.map(
+                            (col) => html`
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  .checked=${this.columnVisibility[col.id] !== false}
+                                  @change=${(e: Event) => {
+                                    const checked = (e.target as HTMLInputElement).checked;
+                                    this.columnVisibility = {
+                                      ...this.columnVisibility,
+                                      [col.id]: checked,
+                                    };
+                                  }}
+                                />
+                                <span>${col.header}</span>
+                              </label>
+                            `,
+                          )}
+                        </div>
+                      `
+                    : nothing}
+                </div>
+                <button
+                  class="tb-btn"
+                  type="button"
+                  @click=${() => this.exportCsv(selectedCount > 0 ? 'selected' : 'filtered')}
+                >
+                  ${unsafeSVG(getChromeIconSvgString('download', 14))}
+                  Export CSV
+                </button>
+                <button
+                  class="tb-btn"
+                  type="button"
+                  @click=${() => void this.exportExcel(selectedCount > 0 ? 'selected' : 'filtered')}
+                >
+                  ${unsafeSVG(getChromeIconSvgString('download', 14))}
+                  Export Excel
+                </button>
+              </div>
+            </div>
+          `}
+
+      ${selectedCount > 0
+        ? html`
+            <div class="bulk-bar" role="region" aria-label="Bulk selection actions">
+              <span class="be-tabular">${selectedCount} selected</span>
+              <div style="display:flex;align-items:center;gap:0.5rem">
+                <slot name="bulk-actions"></slot>
+                <button
+                  class="tb-btn"
+                  type="button"
+                  @click=${() => {
+                    this.rowSelection = {};
+                    emitEvent<BeSelectionChangeDetail>(this, 'be-selection-change', {
+                      selectedIds: [],
+                    });
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          `
+        : nothing}
+
+      ${this.columnFilters.length > 0 || this.globalFilter
+        ? html`
+            <div class="chips-bar" aria-label="Active filters">
+              ${this.globalFilter
+                ? html`
+                    <span class="chip">
+                      Search: <strong>${this.globalFilter}</strong>
+                      <button
+                        type="button"
+                        aria-label="Clear search"
+                        @click=${() => this.setGlobalSearch('')}
+                      >
+                        ${unsafeSVG(getChromeIconSvgString('x', 12))}
+                      </button>
+                    </span>
+                  `
+                : nothing}
+              ${this.columnFilters.map((f) => {
+                const col = this.columns.find((c) => c.id === f.id);
+                return html`
+                  <span class="chip">
+                    ${col?.header ?? f.id}: <strong>${String(f.value)}</strong>
+                    <button
+                      type="button"
+                      aria-label="Clear filter ${col?.header ?? f.id}"
+                      @click=${() => this.setColumnFilter(f.id, '')}
+                    >
+                      ${unsafeSVG(getChromeIconSvgString('x', 12))}
+                    </button>
+                  </span>
+                `;
+              })}
+            </div>
+          `
+        : nothing}
+
+      <div
+        class="viewport"
+        role="grid"
+        aria-label=${this.label}
+        aria-rowcount=${totalCount}
+        aria-colcount=${orderedCols.length}
+        aria-busy=${this.loading ? 'true' : 'false'}
+        @keydown=${this.handleGridKeyDown}
+      >
+        ${this.loading
+          ? html`<div class="loading-scrim"><slot name="loading">Loading data...</slot></div>`
+          : nothing}
+
+        <div class="grid-inner" style="width:${totalWidth}px">
+          <div class="thead" role="rowgroup">
+            <div class="tr" role="row">
+              ${this.selectable
+                ? html`
+                    <div
+                      class="th pinned-left align-center"
+                      role="columnheader"
+                      style="width:${SELECT_COL_WIDTH}px;left:0px"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label="Select all visible rows"
+                        .checked=${allVisibleSelected}
+                        @change=${this.toggleAllRows}
+                      />
+                    </div>
+                  `
+                : nothing}
+              ${this.renderSubRow
+                ? html`
+                    <div
+                      class="th pinned-left"
+                      role="columnheader"
+                      aria-label="Expand row"
+                      style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"
+                    ></div>
+                  `
+                : nothing}
+              ${orderedCols.map((col) => {
+                const w = this.getColumnWidth(col);
+                const sortEntry = this.sorting.find((s) => s.id === col.id);
+                const ariaSort = sortEntry
+                  ? sortEntry.desc
+                    ? 'descending'
+                    : 'ascending'
+                  : 'none';
+                const pinClass =
+                  col.pin === 'left'
+                    ? 'pinned-left'
+                    : col.pin === 'right'
+                      ? 'pinned-right'
+                      : '';
+                const pinStyle =
+                  col.pin === 'left'
+                    ? `left:${pinOffsets.left[col.id]}px;`
+                    : col.pin === 'right'
+                      ? `right:${pinOffsets.right[col.id]}px;`
+                      : '';
+                const align = col.align ?? (col.numeric ? 'right' : 'left');
+
+                return html`
+                  <div
+                    class="th ${pinClass} ${align === 'right' ? 'align-right' : align === 'center' ? 'align-center' : ''}"
+                    role="columnheader"
+                    aria-sort=${ariaSort}
+                    style="width:${w}px;${pinStyle}"
+                  >
+                    <div class="th-content ${align === 'right' ? 'align-right' : ''}">
+                      ${col.sortable === false
+                        ? html`<span>${col.header}</span>`
+                        : html`
+                            <button
+                              class="sort-btn"
+                              type="button"
+                              @click=${(e: MouseEvent) => this.toggleSort(col, e.shiftKey)}
+                            >
+                              <span>${col.header}</span>
+                              ${unsafeSVG(
+                                getChromeIconSvgString(
+                                  sortEntry
+                                    ? sortEntry.desc
+                                      ? 'arrow-down'
+                                      : 'arrow-up'
+                                    : 'arrow-up-down',
+                                  13,
+                                ),
+                              )}
+                            </button>
+                          `}
+                    </div>
+                    ${col.resizable === false
+                      ? nothing
+                      : html`
+                          <div
+                            class="resizer"
+                            data-resizing=${this.resizingColId === col.id ? 'true' : 'false'}
+                            @pointerdown=${(e: PointerEvent) => this.startResize(e, col)}
+                          ></div>
+                        `}
+                  </div>
+                `;
+              })}
+            </div>
+
+            ${hasFilterRow
+              ? html`
+                  <div class="filter-row" role="row">
+                    ${this.selectable
+                      ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${SELECT_COL_WIDTH}px;left:0px"></div>`
+                      : nothing}
+                    ${this.renderSubRow
+                      ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"></div>`
+                      : nothing}
+                    ${orderedCols.map((col) => {
+                      const w = this.getColumnWidth(col);
+                      const curVal = String(
+                        this.columnFilters.find((f) => f.id === col.id)?.value ?? '',
+                      );
+                      const pinClass =
+                        col.pin === 'left'
+                          ? 'pinned-left'
+                          : col.pin === 'right'
+                            ? 'pinned-right'
+                            : '';
+                      const pinStyle =
+                        col.pin === 'left'
+                          ? `left:${pinOffsets.left[col.id]}px;`
+                          : col.pin === 'right'
+                            ? `right:${pinOffsets.right[col.id]}px;`
+                            : '';
+
+                      return html`
+                        <div class="filter-cell ${pinClass}" role="gridcell" style="width:${w}px;${pinStyle}">
+                          ${col.filterable
+                            ? col.filterType === 'select' && col.filterOptions
+                              ? html`
+                                  <select
+                                    aria-label="Filter ${col.header}"
+                                    .value=${curVal}
+                                    @change=${(e: Event) =>
+                                      this.setColumnFilter(
+                                        col.id,
+                                        (e.target as HTMLSelectElement).value,
+                                      )}
+                                  >
+                                    <option value="">All</option>
+                                    ${col.filterOptions.map(
+                                      (opt) => html`<option value=${opt}>${opt}</option>`,
+                                    )}
+                                  </select>
+                                `
+                              : html`
+                                  <input
+                                    type="search"
+                                    placeholder="Filter..."
+                                    aria-label="Filter ${col.header}"
+                                    .value=${curVal}
+                                    @input=${(e: Event) =>
+                                      this.setColumnFilter(
+                                        col.id,
+                                        (e.target as HTMLInputElement).value,
+                                      )}
+                                  />
+                                `
+                            : nothing}
+                        </div>
+                      `;
+                    })}
+                  </div>
+                `
+              : nothing}
+          </div>
+
+          ${this.error
+            ? html`
+                <div class="state-overlay" role="alert">
+                  <slot name="error">${this.error}</slot>
+                </div>
+              `
+            : rows.length === 0
+              ? html`
+                  <div class="state-overlay">
+                    <slot name="empty">No matching rows found.</slot>
+                  </div>
+                `
+              : html`
+                  <div class="tbody" role="rowgroup" style="height:${totalHeight}px">
+                    ${vItems.map((vItem) => {
+                      const row = rows[vItem.index];
+                      if (!row) return nothing;
+                      const isExpanded = row.getIsExpanded();
+                      const isSelected = Boolean(this.rowSelection[row.id]);
+                      const isActive = this.activeRowId !== '' && this.activeRowId === row.id;
+
+                      return html`
+                        <div
+                          class="vrow-wrap"
+                          data-index=${vItem.index}
+                          style="transform:translateY(${vItem.start}px)"
+                        >
+                          <div
+                            class="tr body-row"
+                            role="row"
+                            aria-rowindex=${vItem.index + 1}
+                            aria-selected=${isSelected ? 'true' : 'false'}
+                            data-active=${isActive ? 'true' : 'false'}
+                            @click=${() => {
+                              emitEvent<BeRowClickDetail<TData>>(this, 'be-row-click', {
+                                row: row.original,
+                                rowId: row.id,
+                                rowIndex: vItem.index,
+                              });
+                            }}
+                          >
+                            ${this.selectable
+                              ? html`
+                                  <div
+                                    class="td pinned-left align-center"
+                                    role="gridcell"
+                                    style="width:${SELECT_COL_WIDTH}px;left:0px"
+                                    @click=${(e: Event) => e.stopPropagation()}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      aria-label="Select row ${row.id}"
+                                      .checked=${isSelected}
+                                      @change=${() => this.toggleRowSelection(row.id)}
+                                    />
+                                  </div>
+                                `
+                              : nothing}
+
+                            ${this.renderSubRow
+                              ? html`
+                                  <div
+                                    class="td pinned-left align-center"
+                                    role="gridcell"
+                                    style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"
+                                    @click=${(e: Event) => e.stopPropagation()}
+                                  >
+                                    <button
+                                      class="expand-btn"
+                                      type="button"
+                                      aria-expanded=${isExpanded ? 'true' : 'false'}
+                                      aria-label=${isExpanded
+                                        ? `Collapse row ${row.id}`
+                                        : `Expand row ${row.id}`}
+                                      @click=${() => this.toggleRowExpanded(row.id)}
+                                    >
+                                      ${unsafeSVG(
+                                        getChromeIconSvgString(
+                                          isExpanded ? 'chevron-down' : 'chevron-right',
+                                          14,
+                                        ),
+                                      )}
+                                    </button>
+                                  </div>
+                                `
+                              : nothing}
+
+                            ${orderedCols.map((col, colIdx) => {
+                              const w = this.getColumnWidth(col);
+                              const rawVal = row.getValue(col.id);
+                              const rendered = col.cell
+                                ? col.cell({
+                                    row: row.original,
+                                    rowId: row.id,
+                                    rowIndex: vItem.index,
+                                    columnId: col.id,
+                                    value: rawVal,
+                                  })
+                                : (rawVal ?? '');
+                              const pinClass =
+                                col.pin === 'left'
+                                  ? 'pinned-left'
+                                  : col.pin === 'right'
+                                    ? 'pinned-right'
+                                    : '';
+                              const pinStyle =
+                                col.pin === 'left'
+                                  ? `left:${pinOffsets.left[col.id]}px;`
+                                  : col.pin === 'right'
+                                    ? `right:${pinOffsets.right[col.id]}px;`
+                                    : '';
+                              const align = col.align ?? (col.numeric ? 'right' : 'left');
+                              const isFocused =
+                                this.focusedCell.row === vItem.index &&
+                                this.focusedCell.col === colIdx;
+
+                              return html`
+                                <div
+                                  class="td ${pinClass} ${align === 'right' ? 'align-right' : align === 'center' ? 'align-center' : ''} ${col.numeric ? 'be-tabular' : ''} ${col.mono ? 'be-mono' : ''}"
+                                  role="gridcell"
+                                  data-cell="${vItem.index}-${colIdx}"
+                                  tabindex=${isFocused ? 0 : -1}
+                                  style="width:${w}px;${pinStyle}"
+                                  @focus=${() => {
+                                    this.focusedCell = { row: vItem.index, col: colIdx };
+                                  }}
+                                >
+                                  ${rendered}
+                                </div>
+                              `;
+                            })}
+                          </div>
+
+                          ${isExpanded && this.renderSubRow
+                            ? html`<div class="sub-row">${this.renderSubRow(row.original)}</div>`
+                            : nothing}
+                        </div>
+                      `;
+                    })}
+                  </div>
+                `}
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="be-tabular">
+          Showing ${rows.length.toLocaleString()} of ${totalCount.toLocaleString()} rows
+        </span>
+        ${this.paginated
+          ? html`
+              <div class="pager">
+                <button
+                  class="tb-btn"
+                  type="button"
+                  ?disabled=${this.pagination.pageIndex <= 0}
+                  @click=${() => {
+                    this.pagination = {
+                      ...this.pagination,
+                      pageIndex: Math.max(0, this.pagination.pageIndex - 1),
+                    };
+                    this.emitTableState();
+                  }}
+                >
+                  Previous
+                </button>
+                <span class="be-tabular">
+                  Page ${this.pagination.pageIndex + 1} of ${pageCount}
+                </span>
+                <button
+                  class="tb-btn"
+                  type="button"
+                  ?disabled=${this.pagination.pageIndex + 1 >= pageCount}
+                  @click=${() => {
+                    this.pagination = {
+                      ...this.pagination,
+                      pageIndex: Math.min(pageCount - 1, this.pagination.pageIndex + 1),
+                    };
+                    this.emitTableState();
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'be-data-table': BeDataTable;
+  }
+}

@@ -2,17 +2,17 @@
   <title>be-kit — Modular Grid Mark</title>
   <defs>
     <linearGradient id="mg-cobalt" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#1d4ed8" />
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
     </linearGradient>
     <linearGradient id="mg-sky" x1="27" y1="12" x2="43" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#0ea5e9" />
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
     </linearGradient>
   </defs>
   <!-- Left stem: stacked UI modules -->
   <rect x="8" y="6" width="15" height="22" rx="5" fill="url(#mg-cobalt)" />
-  <rect x="8" y="32" width="15" height="26" rx="5" fill="#1d4ed8" />
+  <rect x="8" y="32" width="15" height="26" rx="5" fill="#1e40af" />
   <!-- Top-right floating primitive badge -->
   <rect x="27" y="12" width="16" height="16" rx="5" fill="url(#mg-sky)" />
   <!-- Bottom-right modular bento panel forming the bowl of 'b' -->

@@ -13,8 +13,10 @@ import {
   validateThemeSpec,
   type BeDensityMode,
   type BeRadiusPreset,
+  type BeTableColumn,
   type BeThemeMode,
   type BeThemeSpec,
+  type BeDataTable,
 } from '@brainendeavor/be-kit';
 
 const PRESETS: Record<string, BeThemeSpec> = {
@@ -287,5 +289,154 @@ document.querySelector('#demo-menu')?.addEventListener('be-menu-select', (e) => 
   const value = (e as CustomEvent<{ value: string }>).detail.value;
   if (overlayStatus) overlayStatus.textContent = `Last overlay action: menu=${value}`;
 });
+
+// Phase 3: <be-data-table> demo
+interface TelemetryRow {
+  id: string;
+  service: string;
+  region: string;
+  status: 'healthy' | 'degraded' | 'error';
+  p99Ms: number;
+  rps: number;
+  payload: string;
+}
+
+const REGIONS = ['us-east-1', 'us-west-2', 'eu-central-1', 'ap-northeast-1'] as const;
+const STATUSES = ['healthy', 'degraded', 'error'] as const;
+const SERVICES = ['api-gateway', 'spectra-gql', 'spectra-flux', 'spectra-pg', 'auth-edge'] as const;
+
+function makeTelemetryRows(count: number): TelemetryRow[] {
+  const rows: TelemetryRow[] = new Array(count);
+  for (let i = 0; i < count; i += 1) {
+    rows[i] = {
+      id: `req-${String(i + 1).padStart(6, '0')}`,
+      service: SERVICES[i % SERVICES.length]!,
+      region: REGIONS[i % REGIONS.length]!,
+      status: STATUSES[i % 17 === 0 ? 2 : i % 7 === 0 ? 1 : 0]!,
+      p99Ms: Number((4.2 + ((i * 13) % 180) + (i % 9) * 0.1).toFixed(1)),
+      rps: 500 + ((i * 97) % 25000),
+      payload: JSON.stringify({ traceId: `tr_${i + 1}`, retries: i % 3, shard: i % 8 }),
+    };
+  }
+  return rows;
+}
+
+const tableColumns: BeTableColumn<TelemetryRow>[] = [
+  { id: 'id', header: 'Request ID', accessorKey: 'id', width: 140, pin: 'left', mono: true, filterable: true },
+  { id: 'service', header: 'Service', accessorKey: 'service', width: 150, filterable: true },
+  {
+    id: 'region',
+    header: 'Region',
+    accessorKey: 'region',
+    width: 140,
+    filterable: true,
+    filterType: 'select',
+    filterOptions: [...REGIONS],
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    accessorKey: 'status',
+    width: 120,
+    filterable: true,
+    filterType: 'select',
+    filterOptions: [...STATUSES],
+  },
+  {
+    id: 'p99Ms',
+    header: 'P99 (ms)',
+    accessorKey: 'p99Ms',
+    width: 120,
+    numeric: true,
+    mono: true,
+    cell: ({ value }) => `${value} ms`,
+  },
+  {
+    id: 'rps',
+    header: 'Req/s',
+    accessorKey: 'rps',
+    width: 120,
+    numeric: true,
+    pin: 'right',
+    cell: ({ value }) => Number(value).toLocaleString(),
+  },
+];
+
+const demoTable = document.querySelector<BeDataTable<TelemetryRow>>('#demo-table');
+const tableStatus = document.querySelector<HTMLElement>('#table-status');
+let currentTableRows = makeTelemetryRows(500);
+
+if (demoTable) {
+  demoTable.columns = tableColumns;
+  demoTable.getRowId = (row) => row.id;
+  demoTable.renderSubRow = (row) => `Trace payload (${row.service}): ${row.payload}`;
+  demoTable.data = currentTableRows;
+
+  demoTable.addEventListener('be-row-click', (e) => {
+    const detail = (e as CustomEvent<{ rowId: string; row: TelemetryRow }>).detail;
+    demoTable.activeRowId = detail.rowId;
+    if (tableStatus) {
+      tableStatus.textContent = `Active row: ${detail.rowId} (${detail.row.service})`;
+    }
+  });
+
+  document.querySelector('#table-mode-standard')?.addEventListener('click', () => {
+    demoTable.manualPagination = false;
+    demoTable.manualSorting = false;
+    demoTable.manualFiltering = false;
+    demoTable.paginated = false;
+    demoTable.loading = false;
+    currentTableRows = makeTelemetryRows(500);
+    demoTable.data = currentTableRows;
+  });
+
+  document.querySelector('#table-mode-100k')?.addEventListener('click', () => {
+    demoTable.manualPagination = false;
+    demoTable.manualSorting = false;
+    demoTable.manualFiltering = false;
+    demoTable.paginated = false;
+    demoTable.loading = false;
+    currentTableRows = makeTelemetryRows(100_000);
+    demoTable.data = currentTableRows;
+    if (tableStatus) tableStatus.textContent = 'Loaded 100,000 virtualized rows';
+  });
+
+  document.querySelector('#table-stream-tick')?.addEventListener('click', () => {
+    // Replace array immutably (Flux-style streaming tick) with updated latencies
+    currentTableRows = currentTableRows.map((r, i) =>
+      i % 5 === 0 ? { ...r, p99Ms: Number((r.p99Ms + 1.5).toFixed(1)), rps: r.rps + 42 } : r,
+    );
+    demoTable.data = currentTableRows;
+  });
+
+  document.querySelector('#table-mode-server')?.addEventListener('click', () => {
+    demoTable.manualPagination = true;
+    demoTable.manualSorting = true;
+    demoTable.manualFiltering = true;
+    demoTable.paginated = true;
+    demoTable.pageSize = 20;
+    demoTable.totalRows = 1000;
+    demoTable.data = makeTelemetryRows(20);
+    if (tableStatus) tableStatus.textContent = 'Server mode active (totalRows=1000)';
+  });
+
+  demoTable.addEventListener('be-table-state-change', (e) => {
+    if (!demoTable.manualPagination) return;
+    const state = (e as CustomEvent<{ pagination: { pageIndex: number; pageSize: number } }>).detail;
+    demoTable.loading = true;
+    setTimeout(() => {
+      const start = state.pagination.pageIndex * state.pagination.pageSize;
+      demoTable.data = makeTelemetryRows(state.pagination.pageSize).map((r, idx) => ({
+        ...r,
+        id: `srv-${String(start + idx + 1).padStart(5, '0')}`,
+      }));
+      demoTable.loading = false;
+    }, 60);
+  });
+
+  document.querySelector('#table-bulk-export')?.addEventListener('click', () => {
+    demoTable.exportCsv('selected', 'selected-telemetry.csv');
+  });
+}
 
 renderTheme(currentSpec);

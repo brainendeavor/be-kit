@@ -10,15 +10,15 @@
   <rect class="bg" x="1" y="1" width="30" height="30" rx="8" />
   <rect class="ring" x="1.5" y="1.5" width="29" height="29" rx="7.5" stroke-width="1" />
   <!-- Left stacked modules -->
-  <rect x="6" y="5" width="6.5" height="10" rx="2" fill="#3b82f6" />
-  <rect x="6" y="17" width="6.5" height="10" rx="2" fill="#2563eb" />
+  <rect x="6" y="5" width="6.5" height="10" rx="2" fill="#2563eb" />
+  <rect x="6" y="17" width="6.5" height="10" rx="2" fill="#1d4ed8" />
   <!-- Top-right accent primitive -->
-  <rect x="14.5" y="8" width="7" height="7" rx="2" fill="#38bdf8" />
+  <rect x="14.5" y="8" width="7" height="7" rx="2" fill="#0ea5e9" />
   <!-- Bottom-right bento bowl -->
   <path
     fill-rule="evenodd"
     clip-rule="evenodd"
     d="M16.5 17H24C25.1046 17 26 17.8954 26 19V25C26 26.1046 25.1046 27 24 27H16.5C15.3954 27 14.5 26.1046 14.5 25V19C14.5 17.8954 15.3954 17 16.5 17ZM19 20.5C18.4477 20.5 18 20.9477 18 21.5V22.5C18 23.0523 18.4477 23.5 19 23.5H21.5C22.0523 23.5 22.5 23.0523 22.5 22.5V21.5C22.5 20.9477 22.0523 20.5 21.5 20.5H19Z"
-    fill="#3b82f6"
+    fill="#2563eb"
   />
 </svg>

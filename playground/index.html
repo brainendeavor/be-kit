@@ -414,6 +414,33 @@
           <be-button slot="footer" id="drawer-close-btn" variant="primary">Done</be-button>
         </be-drawer>
       </section>
+
+      <section class="pg-card" aria-labelledby="phase3-heading">
+        <div class="pg-card-head">
+          <h2 id="phase3-heading">Phase 3 — Killer &lt;be-data-table&gt; (100k Virtualized + Streaming + Export)</h2>
+          <div class="pg-actions">
+            <be-button id="table-mode-standard" size="sm" variant="primary">500 Rows (Client)</be-button>
+            <be-button id="table-mode-100k" size="sm" variant="secondary">100,000 Rows Stress Test</be-button>
+            <be-button id="table-stream-tick" size="sm" variant="secondary">Simulate Stream Tick</be-button>
+            <be-button id="table-mode-server" size="sm" variant="secondary">Mock Server Mode</be-button>
+          </div>
+        </div>
+
+        <be-data-table
+          id="demo-table"
+          label="Telemetry services data table"
+          selectable
+          export-filename="be-kit-telemetry"
+        >
+          <be-button slot="bulk-actions" id="table-bulk-export" size="sm" variant="primary">
+            Export Selected CSV
+          </be-button>
+        </be-data-table>
+
+        <p id="table-status" class="pg-subtitle" style="margin-top: var(--be-space-3)">
+          Active row: none
+        </p>
+      </section>
     </main>
 
     <script type="module" src="/main.ts"></script>
