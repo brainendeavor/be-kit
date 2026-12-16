@@ -127,7 +127,7 @@ const result = validateThemeSpec({
   name: 'Ops Console',
   accent: '#059669',
   neutral: { hue: 165, chroma: 0.01 },
-  radius: 'cut', // 'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut'
+  radius: 'cut-lg', // 'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut-sm' | 'cut' | 'cut-lg' | 'cut-xl'
   density: 'compact',
 });
 

@@ -39,5 +39,11 @@ export default defineConfig({
   build: {
     outDir: resolve(__dirname, 'dist-playground'),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: resolve(__dirname, 'playground/index.html'),
+        playground: resolve(__dirname, 'playground/playground.html'),
+      },
+    },
   },
 });

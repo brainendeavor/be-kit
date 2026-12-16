@@ -5,7 +5,7 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
   test('opens <be-dialog>, honors cancelable be-request-close, and restores focus on Escape', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const openBtn = page.locator('#open-dialog-btn');
     await openBtn.click();
@@ -32,7 +32,7 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
   test('enforces typed confirmation in confirmDialog() before enabling confirm button', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     await page.locator('#open-confirm-btn').click();
     await expect(page.getByRole('heading', { name: 'Delete Production Cluster' })).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
   });
 
   test('supports keyboard roving tabindex & activation in <be-menu>', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     await page.locator('#demo-menu').getByRole('button', { name: 'Actions Menu' }).click();
     const firstItem = page.getByRole('menuitem', { name: /Inspect Details/i });
@@ -65,7 +65,7 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
   test('opens <be-drawer>, <be-popover>, <be-tooltip>, and imperative toast.show()', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     // Drawer
     await page.locator('#open-drawer-btn').click();
@@ -96,7 +96,7 @@ test.describe('Phase 2 Batch 3 — Overlays, Menus & Feedback', () => {
   test('manages persistent notifications in <be-notification-center> drawer and popover modes', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     // Push a new persistent notification
     await page.locator('#push-notification-btn').click();

@@ -80,7 +80,8 @@ window.addEventListener('hashchange', () => {
 
 showcaseThemeGrid.innerHTML = THEME_PRESET_IDS.map((id) => {
   const spec = THEME_PRESETS[id];
-  const radiusLabel = spec.radius === 'cut' ? 'cut corners' : `radius: ${spec.radius ?? 'md'}`;
+  const r = spec.radius ?? 'md';
+  const radiusLabel = r.startsWith('cut') ? `corners: ${r}` : `radius: ${r}`;
   return `<button type="button" class="pg-theme-card" data-preset="${id}" aria-pressed="${id === activePresetId}">
     <span class="pg-theme-dot" style="background:${spec.accent}" aria-hidden="true"></span>
     <span class="pg-theme-card-meta">
@@ -660,3 +661,15 @@ if (demoPalette) {
 
 renderTheme(currentSpec, 'cobalt');
 setActiveView(window.location.hash === '#studio' ? 'studio' : 'showcase', false);
+
+const usedTags = new Set(
+  [...document.querySelectorAll('*')]
+    .map((el) => el.tagName.toLowerCase())
+    .filter((tag) => tag.startsWith('be-')),
+);
+void Promise.race([
+  Promise.allSettled([...usedTags].map((tag) => customElements.whenDefined(tag))),
+  new Promise((resolve) => setTimeout(resolve, 400)),
+]).then(() => {
+  requestAnimationFrame(() => document.body.classList.add('be-ready'));
+});

@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>be-kit — Component Showcase &amp; Theme Studio</title>
+    <link rel="icon" type="image/svg+xml" href="./brand/favicon.svg" />
+    <style>
+      html {
+        color-scheme: light dark;
+        background: light-dark(oklch(99.2% 0.003 255), oklch(16% 0.0108 255));
+        color: light-dark(oklch(17.5% 0.005 255), oklch(97.5% 0.0017 255));
+      }
+      body {
+        margin: 0;
+        opacity: 0;
+        transition: opacity 160ms ease-out;
+      }
+      body.be-ready {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body {
+          transition: none;
+        }
+      }
+    </style>
+    <noscript><style>body { opacity: 1 !important; }</style></noscript>
+  </head>
+  <body>
+    <header class="pg-header">
+      <div class="pg-brand">
+        <img class="pg-logo" src="./brand/mark.svg" width="36" height="36" alt="" aria-hidden="true" />
+        <div>
+          <h1>be-kit Playground</h1>
+          <p class="pg-subtitle">BrainEndeavor Web Components · OKLCH + WCAG 2.2 AA</p>
+        </div>
+      </div>
+
+      <div class="pg-view-tabs" role="tablist" aria-label="Playground view">
+        <button
+          type="button"
+          id="view-tab-showcase"
+          class="pg-view-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="view-showcase"
+          data-view="showcase"
+        >
+          Component Showcase
+        </button>
+        <button
+          type="button"
+          id="view-tab-studio"
+          class="pg-view-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-studio"
+          data-view="studio"
+        >
+          Theme Studio
+        </button>
+      </div>
+
+      <nav class="pg-links" aria-label="Documentation and AI resources">
+        <a href="./">Overview</a>
+        <a href="https://brainendeavor.com" target="_blank" rel="noopener">BrainEndeavor</a>
+        <a href="https://github.com/brainendeavor/be-kit" target="_blank" rel="noopener">GitHub</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./llms-full.txt">llms-full.txt</a>
+        <a href="./theme.schema.json">theme.schema.json</a>
+      </nav>
+
+      <div class="pg-controls" role="group" aria-label="Theme mode and density controls">
+        <label class="pg-inline-field">
+          <span>Theme</span>
+          <select id="theme-select" aria-label="Theme preset">
+            <option value="cobalt">Cobalt (Default)</option>
+            <option value="emerald">Emerald Ops</option>
+            <option value="amber">Amber Telemetry</option>
+            <option value="violet">Violet Console</option>
+            <option value="spectra">Spectra Cut</option>
+            <option value="crimson">Crimson Forge</option>
+            <option value="custom" hidden>Custom Theme</option>
+          </select>
+        </label>
+
+        <label class="pg-inline-field">
+          <span>Mode</span>
+          <select id="mode-select" aria-label="Color mode">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+
+        <label class="pg-inline-field">
+          <span>Density</span>
+          <select id="density-select" aria-label="UI density">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="pg-main">
+      <div id="view-showcase" class="pg-view-panel" role="tabpanel" aria-labelledby="view-tab-showcase">
+        <section class="pg-card" aria-labelledby="shipped-themes-heading">
+          <div class="pg-card-head">
+            <div>
+              <h2 id="shipped-themes-heading">Shipped Themes</h2>
+              <p class="pg-subtitle">
+                Preview all 6 built-in WCAG 2.2 AA themes included in <code>@brainendeavor/be-kit</code>, or switch to Theme Studio to build your own.
+              </p>
+            </div>
+            <button type="button" id="open-studio-btn" class="pg-btn">Customize in Theme Studio</button>
+          </div>
+          <div id="showcase-theme-grid" class="pg-theme-grid" role="group" aria-label="Built-in themes"></div>
+        </section>
+
+      <section class="pg-card" aria-labelledby="batch1-heading">
+        <div class="pg-card-head">
+          <h2 id="batch1-heading">Icons, App Shell &amp; Display</h2>
+          <be-badge tone="success" dot pulse>Live</be-badge>
+        </div>
+
+        <be-tabs id="demo-tabs" active="overview" label="Batch 1 component demos">
+          <be-tab slot="tab" panel="overview">
+            <be-icon name="info"></be-icon>
+            Overview &amp; Alerts
+          </be-tab>
+          <be-tab slot="tab" panel="shell">
+            <be-icon name="panel-left"></be-icon>
+            App Shell
+          </be-tab>
+          <be-tab slot="tab" panel="empty">
+            <be-icon name="search"></be-icon>
+            Empty &amp; Loading
+          </be-tab>
+
+          <be-tab-panel name="overview">
+            <div class="pg-stack">
+              <div class="pg-status-row">
+                <be-badge tone="neutral">Neutral</be-badge>
+                <be-badge tone="accent">Accent</be-badge>
+                <be-badge tone="success" dot pulse>Healthy</be-badge>
+                <be-badge tone="warn" dot>Degraded</be-badge>
+                <be-badge tone="danger" dot>Offline</be-badge>
+                <be-badge tone="info">Syncing</be-badge>
+                <be-badge tone="accent" pill>Pill Opt-Out</be-badge>
+              </div>
+
+              <be-alert id="demo-alert" tone="warning" heading="Degraded ingest latency" dismissible>
+                US-East collector queue depth exceeded 80% threshold. Auto-scaling in progress.
+              </be-alert>
+
+              <be-card elevated>
+                <span slot="header"><strong>Cluster Summary</strong></span>
+                <p style="margin: 0">
+                  Cards support header, body, and footer slots with automatic slot visibility and
+                  Shadow DOM token inheritance.
+                </p>
+                <span slot="footer" class="be-mono" style="font-size: var(--be-text-xs)">
+                  Updated 2s ago
+                </span>
+              </be-card>
+            </div>
+          </be-tab-panel>
+
+          <be-tab-panel name="shell">
+            <div class="pg-shell-frame">
+              <be-app-shell id="demo-shell" nav-label="Demo console navigation">
+                <span slot="topbar"><strong>Console Preview</strong></span>
+                <be-nav-group slot="nav" heading="Observability">
+                  <be-nav-item value="overview" active>
+                    <be-icon slot="icon" name="info"></be-icon>
+                    Overview
+                  </be-nav-item>
+                  <be-nav-item value="logs">
+                    <be-icon slot="icon" name="search"></be-icon>
+                    Live Logs
+                    <be-badge slot="badge" tone="accent" size="sm">12</be-badge>
+                  </be-nav-item>
+                </be-nav-group>
+                <be-nav-group slot="nav" heading="System">
+                  <be-nav-item value="alerts">
+                    <be-icon slot="icon" name="alert-triangle"></be-icon>
+                    Alerts
+                    <be-badge slot="badge" tone="danger" size="sm">2</be-badge>
+                  </be-nav-item>
+                </be-nav-group>
+                <p id="shell-status" style="margin: 0">Selected view: <strong>overview</strong></p>
+              </be-app-shell>
+            </div>
+          </be-tab-panel>
+
+          <be-tab-panel name="empty">
+            <div class="pg-stack">
+              <div style="display: flex; align-items: center; gap: var(--be-space-4)">
+                <be-spinner size="sm" label="Small loading"></be-spinner>
+                <be-spinner size="md" label="Medium loading"></be-spinner>
+                <be-spinner size="lg" label="Large loading"></be-spinner>
+              </div>
+
+              <be-empty-state
+                heading="No matching traces"
+                description="Adjust your time range or clear active filters to inspect incoming spans."
+              >
+                <be-icon slot="icon" name="search" size="1.25rem"></be-icon>
+                <button slot="action" type="button" class="pg-btn pg-btn-primary">Reset filters</button>
+              </be-empty-state>
+            </div>
+          </be-tab-panel>
+        </be-tabs>
+      </section>
+
+      <section class="pg-card" aria-labelledby="batch2-heading">
+        <div class="pg-card-head">
+          <h2 id="batch2-heading">Form Controls (ElementInternals)</h2>
+          <be-badge tone="info">Native &lt;form&gt; Interop</be-badge>
+        </div>
+
+        <form id="demo-form" class="pg-stack">
+          <div class="pg-form-grid">
+            <be-input
+              id="form-service"
+              name="service"
+              label="Service Name"
+              placeholder="e.g. api-gateway"
+              required
+              clearable
+              hint="Participates natively in FormData & validation."
+            ></be-input>
+
+            <be-input
+              id="form-token"
+              name="apiToken"
+              type="password"
+              label="API Secret Token"
+              value="demo_tok_9481a2b"
+              password-toggle
+              mono
+            ></be-input>
+
+            <be-select
+              id="form-region"
+              name="region"
+              label="Primary Region"
+              required
+              filterable
+              placeholder="Choose a region"
+            >
+              <be-option value="us-east-1">US East (Virginia)</be-option>
+              <be-option value="us-west-2">US West (Oregon)</be-option>
+              <be-option value="eu-central-1">EU Central (Frankfurt)</be-option>
+              <be-option value="ap-northeast-1">Asia Pacific (Tokyo)</be-option>
+            </be-select>
+
+            <be-select
+              id="form-tags"
+              name="tags"
+              label="Target Tags (Multi)"
+              multiple
+              filterable
+              placeholder="Select tags"
+            >
+              <be-option value="prod">Production</be-option>
+              <be-option value="canary">Canary</be-option>
+              <be-option value="edge">Edge</be-option>
+              <be-option value="internal">Internal</be-option>
+            </be-select>
+          </div>
+
+          <be-textarea
+            id="form-notes"
+            name="notes"
+            label="Deployment Notes"
+            placeholder="Optional SQL or rollout notes..."
+            auto-resize
+            show-count
+            maxlength="240"
+            mono
+          ></be-textarea>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--be-space-5); align-items: center">
+            <be-checkbox id="form-confirm" name="confirm" value="yes" required>
+              Confirm rollout policy
+            </be-checkbox>
+            <be-switch id="form-autoscale" name="autoscale" value="enabled" checked>
+              Enable auto-scaling
+            </be-switch>
+          </div>
+
+          <div class="pg-actions">
+            <be-button type="submit" variant="primary">Submit Form</be-button>
+            <be-button type="reset" variant="secondary">Reset Form</be-button>
+            <be-button type="button" variant="ghost">Ghost</be-button>
+            <be-button type="button" variant="danger">Danger</be-button>
+            <be-button type="button" variant="primary" loading>Saving</be-button>
+          </div>
+
+          <pre id="form-output" class="pg-code be-mono" aria-live="polite">Submit form to inspect FormData...</pre>
+        </form>
+      </section>
+
+      <section class="pg-card" aria-labelledby="batch3-heading">
+        <div class="pg-card-head">
+          <h2 id="batch3-heading">Overlays, Menus &amp; Feedback</h2>
+          <be-badge tone="accent">Native Dialog &amp; Popover API</be-badge>
+        </div>
+
+        <div class="pg-actions">
+          <be-button id="open-dialog-btn" variant="primary">Open Dialog</be-button>
+          <be-button id="open-confirm-btn" variant="danger">Confirm Delete</be-button>
+          <be-button id="open-drawer-btn" variant="secondary">Open Drawer</be-button>
+          <be-button id="show-toast-btn" variant="secondary">Show Toast</be-button>
+          <be-button id="push-notification-btn" variant="secondary">Push Notification</be-button>
+
+          <be-notification-center
+            id="demo-notif-drawer"
+            mode="drawer"
+            label="Notifications drawer"
+          ></be-notification-center>
+
+          <be-notification-center
+            id="demo-notif-popover"
+            mode="popover"
+            popover-placement="bottom-end"
+            label="Notifications dropdown"
+          ></be-notification-center>
+
+          <be-popover id="demo-popover" placement="bottom-start">
+            <be-button slot="trigger" variant="secondary">Open Popover</be-button>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem">
+              <strong>Anchored Popover</strong>
+              <span>Positioned via CSS Anchor Positioning (with lazy fallback).</span>
+            </div>
+          </be-popover>
+
+          <be-tooltip content="Keyboard & hover accessible tooltip" placement="top">
+            <be-button variant="ghost">Hover or Focus Tooltip</be-button>
+          </be-tooltip>
+
+          <be-menu id="demo-menu" label="Row actions">
+            <be-button slot="trigger" variant="secondary">Actions Menu</be-button>
+            <be-menu-item value="inspect">
+              <be-icon slot="icon" name="search"></be-icon>
+              Inspect Details
+              <span slot="shortcut">I</span>
+            </be-menu-item>
+            <be-menu-item value="copy-id">
+              <be-icon slot="icon" name="copy"></be-icon>
+              Copy ID
+              <span slot="shortcut">C</span>
+            </be-menu-item>
+            <be-menu-divider></be-menu-divider>
+            <be-menu-item value="delete" variant="danger">
+              <be-icon slot="icon" name="x"></be-icon>
+              Delete Service
+            </be-menu-item>
+          </be-menu>
+        </div>
+
+        <p id="overlay-status" class="pg-subtitle" style="margin-top: var(--be-space-3)">
+          Last overlay action: none
+        </p>
+
+        <be-dialog id="demo-dialog" heading="Restart Cluster Service">
+          <p style="margin: 0">
+            Are you sure you want to perform a rolling restart of <code>api-gateway</code>?
+          </p>
+          <be-button slot="footer" id="dialog-cancel-btn" variant="secondary">Cancel</be-button>
+          <be-button slot="footer" id="dialog-confirm-btn" variant="primary">Restart</be-button>
+        </be-dialog>
+
+        <be-drawer id="demo-drawer" heading="Service Inspector">
+          <p style="margin: 0">
+            Slide-over detail drawer for inspecting payloads, SQL parameters, or active filters.
+          </p>
+          <be-button slot="footer" id="drawer-close-btn" variant="primary">Done</be-button>
+        </be-drawer>
+      </section>
+
+      <section class="pg-card" aria-labelledby="phase3-heading">
+        <div class="pg-card-head">
+          <h2 id="phase3-heading">Virtualized Data Table (&lt;be-data-table&gt;)</h2>
+          <div class="pg-actions">
+            <be-button id="table-mode-standard" size="sm" variant="primary">500 Rows (Client)</be-button>
+            <be-button id="table-mode-100k" size="sm" variant="secondary">100,000 Rows Stress Test</be-button>
+            <be-button id="table-stream-tick" size="sm" variant="secondary">Simulate Stream Tick</be-button>
+            <be-button id="table-mode-server" size="sm" variant="secondary">Mock Server Mode</be-button>
+          </div>
+        </div>
+
+        <be-data-table
+          id="demo-table"
+          label="Telemetry services data table"
+          selectable
+          export-filename="be-kit-telemetry"
+        >
+          <be-button slot="bulk-actions" id="table-bulk-export" size="sm" variant="primary">
+            Export Selected CSV
+          </be-button>
+        </be-data-table>
+
+        <p id="table-status" class="pg-subtitle" style="margin-top: var(--be-space-3)">
+          Active row: none
+        </p>
+      </section>
+
+      <section class="pg-card" aria-labelledby="phase35-heading">
+        <div class="pg-card-head">
+          <h2 id="phase35-heading">Developer &amp; Observability Pack (@brainendeavor/be-kit/observability)</h2>
+          <div class="pg-actions">
+            <be-button id="open-palette-btn" size="sm" variant="primary">
+              Command Palette <be-kbd slot="suffix">⌘K</be-kbd>
+            </be-button>
+            <be-button id="append-log-btn" size="sm" variant="secondary">Append Log Line</be-button>
+          </div>
+        </div>
+
+        <div class="pg-stack">
+          <div class="pg-kpi-row">
+            <be-stat label="Ingest Throughput" value="142.8k" unit="msg/s" delta="+8.4%" trend="up" tone="success">
+              <be-sparkline id="demo-sparkline-1" label="Throughput trend"></be-sparkline>
+            </be-stat>
+            <be-stat label="Query P99 Latency" value="18.4" unit="ms" delta="-12%" trend="down" tone="info">
+              <be-sparkline id="demo-sparkline-2" label="Latency trend" style="color: var(--be-chart-2)"></be-sparkline>
+            </be-stat>
+            <be-stat label="Queue Saturation" value="76" unit="%" delta="+4%" trend="up" tone="warn">
+              <be-progress value="76" tone="warn" label="Queue saturation" show-value></be-progress>
+            </be-stat>
+          </div>
+
+          <div style="height: 15rem">
+            <be-split-pane id="demo-split" position="48" collapsible>
+              <div slot="start" style="padding: var(--be-space-3)">
+                <be-code-block id="demo-code" language="sql" line-numbers></be-code-block>
+              </div>
+              <div slot="end" style="padding: var(--be-space-3)">
+                <be-waterfall id="demo-waterfall" label="Query execution waterfall"></be-waterfall>
+              </div>
+            </be-split-pane>
+          </div>
+
+          <be-log-viewer id="demo-logs" label="Cluster event stream"></be-log-viewer>
+
+          <p id="obs-status" class="pg-subtitle">Last observability action: none</p>
+        </div>
+
+        <be-command-palette id="demo-palette"></be-command-palette>
+      </section>
+      </div>
+
+      <div id="view-studio" class="pg-view-panel" role="tabpanel" aria-labelledby="view-tab-studio" hidden>
+        <section class="pg-card pg-studio" aria-labelledby="studio-heading">
+          <div class="pg-card-head">
+            <div>
+              <h2 id="studio-heading">Theme Studio</h2>
+              <p class="pg-subtitle">
+                Start from any shipped theme or customize accent, neutral tint, and corner geometry with live WCAG 2.2 AA auditing.
+              </p>
+            </div>
+            <button type="button" id="back-to-showcase-btn" class="pg-btn">Preview in Showcase</button>
+          </div>
+
+          <div class="pg-form-grid">
+            <label class="pg-field">
+              <span>Theme Name</span>
+              <input id="theme-name" type="text" value="BrainEndeavor Default" />
+            </label>
+
+            <label class="pg-field">
+              <span>Brand Accent Seed</span>
+              <div class="pg-color-row">
+                <input id="accent-picker" type="color" value="#2563eb" aria-label="Brand accent color picker" />
+                <input id="accent-hex" type="text" value="#2563eb" class="be-mono" aria-label="Brand accent hex value" />
+              </div>
+            </label>
+
+            <label class="pg-field">
+              <span>Neutral Hue (<span id="neutral-hue-val" class="be-tabular">255</span>°)</span>
+              <input id="neutral-hue" type="range" min="0" max="360" step="1" value="255" />
+            </label>
+
+            <label class="pg-field">
+              <span>Neutral Tint Chroma (<span id="neutral-chroma-val" class="be-tabular">0.012</span>)</span>
+              <input id="neutral-chroma" type="range" min="0" max="0.035" step="0.001" value="0.012" />
+            </label>
+
+            <label class="pg-field">
+              <span>Corner Radius</span>
+              <select id="radius-select">
+                <optgroup label="Rounded">
+                  <option value="none">None</option>
+                  <option value="sm">Small</option>
+                  <option value="md" selected>Medium</option>
+                  <option value="lg">Large</option>
+                  <option value="full">Full</option>
+                </optgroup>
+                <optgroup label="Angular Cut">
+                  <option value="cut-sm">Cut — Small (Subtle)</option>
+                  <option value="cut">Cut — Medium</option>
+                  <option value="cut-lg">Cut — Large (Dramatic)</option>
+                  <option value="cut-xl">Cut — XL (Bold)</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+
+          <div class="pg-presets" role="group" aria-label="Preset themes">
+            <button type="button" class="pg-btn" data-preset="cobalt">Cobalt (Default)</button>
+            <button type="button" class="pg-btn" data-preset="emerald">Emerald Ops</button>
+            <button type="button" class="pg-btn" data-preset="amber">Amber Telemetry</button>
+            <button type="button" class="pg-btn" data-preset="violet">Violet Console</button>
+            <button type="button" class="pg-btn" data-preset="spectra">Spectra Cut</button>
+            <button type="button" class="pg-btn" data-preset="crimson">Crimson Forge</button>
+          </div>
+        </section>
+
+        <section class="pg-card" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">Live Token &amp; Component Preview</h2>
+
+          <div class="pg-subsection">
+            <h3>Accent 50–950 OKLCH Ramp</h3>
+            <div id="accent-ramp" class="pg-ramp"></div>
+          </div>
+
+          <div class="pg-subsection">
+            <h3>Component Preview</h3>
+            <div class="pg-mini-preview">
+              <div class="pg-stack">
+                <div class="pg-actions">
+                  <be-button variant="primary">Primary</be-button>
+                  <be-button variant="secondary">Secondary</be-button>
+                  <be-button variant="danger">Danger</be-button>
+                </div>
+                <div class="pg-status-row" style="margin-bottom: 0">
+                  <be-badge tone="success" dot pulse>Healthy</be-badge>
+                  <be-badge tone="warn">Degraded</be-badge>
+                  <be-badge tone="danger">Error</be-badge>
+                  <be-badge tone="accent" pill>Pill Opt-Out</be-badge>
+                </div>
+                <be-input label="Query Filter" placeholder="service:spectra-pg p99:>25ms" mono></be-input>
+              </div>
+              <be-card elevated>
+                <span slot="header"><strong>Surface &amp; Corner Geometry</strong></span>
+                <p style="margin: 0">
+                  Cards, inputs, buttons, and badges automatically adapt to the selected corner radius—including 45° angular cuts.
+                </p>
+              </be-card>
+            </div>
+          </div>
+
+          <div class="pg-subsection">
+            <h3>Semantic Status &amp; Telemetry</h3>
+            <div class="pg-kpi-row">
+              <div class="pg-kpi">
+                <span class="pg-kpi-label">P99 Latency</span>
+                <strong class="pg-kpi-value be-tabular be-mono">18.4 ms</strong>
+              </div>
+              <div class="pg-kpi">
+                <span class="pg-kpi-label">Throughput</span>
+                <strong class="pg-kpi-value be-tabular be-mono">142,890 req/s</strong>
+              </div>
+              <div class="pg-kpi">
+                <span class="pg-kpi-label">Error Rate</span>
+                <strong class="pg-kpi-value be-tabular be-mono">0.02%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-subsection">
+            <h3>6-Color Data-Viz Palette (WCAG ≥ 3:1)</h3>
+            <div id="chart-palette" class="pg-chart-row"></div>
+          </div>
+        </section>
+
+        <section class="pg-card" aria-labelledby="audit-heading">
+          <div class="pg-card-head">
+            <h2 id="audit-heading">WCAG 2.2 AA Contrast Audit</h2>
+            <span id="audit-summary" class="pg-pill" data-tone="success">All pairs passing</span>
+          </div>
+          <div class="pg-table-wrap">
+            <table class="pg-audit-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Token Pair</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Ratio</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="pg-card" aria-labelledby="json-heading">
+          <div class="pg-card-head">
+            <h2 id="json-heading">AI-Ready Theme JSON &amp; CSS Export</h2>
+            <div class="pg-actions">
+              <button type="button" id="copy-ai-context-btn" class="pg-btn">Copy AI Context</button>
+              <button type="button" id="copy-prompt-btn" class="pg-btn">Copy LLM Prompt</button>
+              <button type="button" id="copy-json-btn" class="pg-btn">Copy Theme JSON</button>
+              <button type="button" id="copy-css-btn" class="pg-btn pg-btn-primary">Copy CSS</button>
+            </div>
+          </div>
+
+          <label class="pg-field">
+            <span>Theme Spec JSON (edit &amp; apply)</span>
+            <textarea id="theme-json" rows="10" class="be-mono"></textarea>
+          </label>
+          <div id="json-error" class="pg-error" role="alert" hidden></div>
+          <div class="pg-actions">
+            <button type="button" id="apply-json-btn" class="pg-btn">Apply JSON</button>
+          </div>
+
+          <details class="pg-details">
+            <summary>Compiled CSS Output</summary>
+            <pre id="compiled-css" class="pg-code be-mono"></pre>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

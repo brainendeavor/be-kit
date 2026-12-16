@@ -56,17 +56,26 @@ describe('Theme schema & WCAG 2.2 AA generator', () => {
     expect(prompt).toContain('"cut"');
   });
 
-  it('compiles the cut corner radius preset with bevel corner-shape and polygon clip fallbacks', () => {
-    const check = validateThemeSpec({ name: 'Cut Spec', accent: '#0891b2', radius: 'cut' });
-    expect(check.valid).toBe(true);
+  it('compiles all cut corner radius sizes with bevel corner-shape and polygon clip fallbacks', () => {
+    const cutPresets = [
+      { radius: 'cut-sm', md: '0.5rem 0', lg: '0.75rem 0' },
+      { radius: 'cut', md: '0.875rem 0', lg: '1.25rem 0' },
+      { radius: 'cut-lg', md: '1.125rem 0', lg: '1.75rem 0' },
+      { radius: 'cut-xl', md: '1.5rem 0', lg: '2.25rem 0' },
+    ] as const;
 
-    const compiled = compileTheme({ name: 'Cut Spec', accent: '#0891b2', radius: 'cut' });
-    expect(compiled.passed).toBe(true);
-    expect(compiled.shared['--be-corner-shape']).toBe('bevel');
-    expect(compiled.shared['--be-radius-md']).toBe('0.625rem 0');
-    expect(compiled.shared['--be-radius-badge']).toBe('0.375rem 0');
-    expect(compiled.shared['--be-clip-md']).toContain('polygon(');
-    expect(compiled.css).toContain('--be-corner-shape: bevel;');
+    for (const preset of cutPresets) {
+      const check = validateThemeSpec({ name: `Cut ${preset.radius}`, accent: '#0891b2', radius: preset.radius });
+      expect(check.valid).toBe(true);
+
+      const compiled = compileTheme({ name: `Cut ${preset.radius}`, accent: '#0891b2', radius: preset.radius });
+      expect(compiled.passed).toBe(true);
+      expect(compiled.shared['--be-corner-shape']).toBe('bevel');
+      expect(compiled.shared['--be-radius-md']).toBe(preset.md);
+      expect(compiled.shared['--be-radius-lg']).toBe(preset.lg);
+      expect(compiled.shared['--be-clip-md']).toContain('polygon(');
+      expect(compiled.css).toContain('--be-corner-shape: bevel;');
+    }
   });
 
   it('compiles all built-in THEME_PRESETS with 100% WCAG 2.2 AA contrast pass rate', () => {

@@ -5,7 +5,7 @@ test.describe('Phase 2 Batch 2 — Form Controls & ElementInternals Interop', ()
   test('participates natively in <form> validation, FormData submission, multi-select, and reset', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const form = page.locator('#demo-form');
     const output = page.locator('#form-output');
@@ -67,7 +67,7 @@ test.describe('Phase 2 Batch 2 — Form Controls & ElementInternals Interop', ()
   test('honors controlled-state preventDefault on <be-checkbox>, <be-switch>, and <be-select>', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     await page.evaluate(() => {
       document.querySelector('#form-confirm')!.addEventListener(
@@ -102,7 +102,7 @@ test.describe('Phase 2 Batch 2 — Form Controls & ElementInternals Interop', ()
   test('passes axe-core audit on all Batch 2 form controls in light and dark modes', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);

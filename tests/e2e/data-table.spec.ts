@@ -5,7 +5,7 @@ test.describe('Phase 3 — Killer <be-data-table>', () => {
   test('virtualizes 100,000 rows with constant DOM node count while scrolling', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const table = page.locator('#demo-table');
     await page.locator('#table-mode-100k').click();
@@ -32,7 +32,7 @@ test.describe('Phase 3 — Killer <be-data-table>', () => {
   test('supports sorting, filtering, expandable sub-rows, selection, and streaming scroll stability', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const table = page.locator('#demo-table');
 
@@ -78,7 +78,7 @@ test.describe('Phase 3 — Killer <be-data-table>', () => {
   test('supports server-side pagination events and CSV / lazy Excel downloads', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const table = page.locator('#demo-table');
 
@@ -103,7 +103,7 @@ test.describe('Phase 3 — Killer <be-data-table>', () => {
   });
 
   test('passes axe-core audit on <be-data-table> in light and dark modes', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);

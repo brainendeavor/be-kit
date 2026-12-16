@@ -22,7 +22,7 @@ Required fields:
 Optional fields:
 - `neutral`: `{ hue?: 0..360, chroma?: 0..0.04 }` (keep `chroma` subtle, typically `0.004–0.018`)
 - `status`: `{ success?: hex, warn?: hex, danger?: hex, info?: hex }`
-- `radius`: `'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut'` (default `'md'`; `'cut'` applies 45° diagonal chamfers to upper-left & lower-right corners)
+- `radius`: `'none' | 'sm' | 'md' | 'lg' | 'full' | 'cut-sm' | 'cut' | 'cut-lg' | 'cut-xl'` (default `'md'`; `cut*` applies 45° diagonal chamfers to upper-left & lower-right corners in 4 sizes from subtle to bold)
 - `fonts`: `{ sans?: string, mono?: string }`
 - `density`: `'comfortable' | 'compact'` (default `'comfortable'`)
 

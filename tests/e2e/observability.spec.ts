@@ -5,7 +5,7 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
   test('opens <be-command-palette>, filters fuzzily, and executes via keyboard', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     await page.locator('#open-palette-btn').click();
     const search = page.getByRole('combobox', { name: 'Search commands' });
@@ -21,7 +21,7 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
   test('resizes <be-split-pane> via keyboard and interacts with <be-code-block> and <be-waterfall>', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const divider = page.locator('#demo-split').getByRole('separator');
     await divider.focus();
@@ -46,7 +46,7 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
   test('auto-pauses <be-log-viewer> on upward scroll and restores via Resume tail pill', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const logViewer = page.locator('#demo-logs');
     const viewport = logViewer.locator('.viewport');
@@ -69,7 +69,7 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
   });
 
   test('passes axe-core audit on Observability Pack in light and dark modes', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);

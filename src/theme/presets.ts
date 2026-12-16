@@ -37,7 +37,7 @@ export const THEME_PRESETS: Record<BeThemePresetId, BeThemeSpec> = {
     name: 'Spectra Cut',
     accent: '#0891b2',
     neutral: { hue: 225, chroma: 0.015 },
-    radius: 'cut',
+    radius: 'cut-lg',
   },
   crimson: {
     ...DEFAULT_THEME_SPEC,

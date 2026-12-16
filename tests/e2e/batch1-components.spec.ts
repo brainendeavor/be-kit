@@ -5,7 +5,7 @@ test.describe('Phase 2 Batch 1 — Icons, App Shell & Display', () => {
   test('supports keyboard roving tabindex & controlled-state preventDefault on <be-tabs>', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const overviewTab = page.getByRole('tab', { name: /Overview & Alerts/i });
     const shellTab = page.getByRole('tab', { name: /App Shell/i });
@@ -41,7 +41,7 @@ test.describe('Phase 2 Batch 1 — Icons, App Shell & Display', () => {
   });
 
   test('toggles <be-app-shell> rail collapse and selects <be-nav-item>', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     await page.getByRole('tab', { name: /App Shell/i }).click();
 
@@ -62,7 +62,7 @@ test.describe('Phase 2 Batch 1 — Icons, App Shell & Display', () => {
   });
 
   test('dismisses <be-alert> and honors cancelable be-dismiss', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     const alert = page.locator('#demo-alert');
     await expect(alert).toBeVisible();
@@ -84,7 +84,7 @@ test.describe('Phase 2 Batch 1 — Icons, App Shell & Display', () => {
   });
 
   test('passes axe-core audit on all Batch 1 panels in light and dark modes', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/playground.html');
 
     for (const mode of ['light', 'dark'] as const) {
       await page.selectOption('#mode-select', mode);
