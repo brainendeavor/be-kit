@@ -1,6 +1,6 @@
 {
   "name": "@brainendeavor/be-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "BrainEndeavor framework-agnostic, standards-based Web Components UI suite for dashboards and real-time observability consoles.",
   "type": "module",
   "license": "MIT",
@@ -52,6 +52,30 @@
     "./components/empty-state": {
       "types": "./dist/components/empty-state/index.d.ts",
       "import": "./dist/components/empty-state/index.js"
+    },
+    "./components/button": {
+      "types": "./dist/components/button/index.d.ts",
+      "import": "./dist/components/button/index.js"
+    },
+    "./components/input": {
+      "types": "./dist/components/input/index.d.ts",
+      "import": "./dist/components/input/index.js"
+    },
+    "./components/textarea": {
+      "types": "./dist/components/textarea/index.d.ts",
+      "import": "./dist/components/textarea/index.js"
+    },
+    "./components/checkbox": {
+      "types": "./dist/components/checkbox/index.d.ts",
+      "import": "./dist/components/checkbox/index.js"
+    },
+    "./components/switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js"
+    },
+    "./components/select": {
+      "types": "./dist/components/select/index.d.ts",
+      "import": "./dist/components/select/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json"

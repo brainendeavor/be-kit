@@ -261,6 +261,95 @@
           </be-tab-panel>
         </be-tabs>
       </section>
+
+      <section class="pg-card" aria-labelledby="batch2-heading">
+        <div class="pg-card-head">
+          <h2 id="batch2-heading">Phase 2 · Batch 2 — Form Controls (ElementInternals)</h2>
+          <be-badge tone="info">Native &lt;form&gt; Interop</be-badge>
+        </div>
+
+        <form id="demo-form" class="pg-stack">
+          <div class="pg-form-grid">
+            <be-input
+              id="form-service"
+              name="service"
+              label="Service Name"
+              placeholder="e.g. api-gateway"
+              required
+              clearable
+              hint="Participates natively in FormData & validation."
+            ></be-input>
+
+            <be-input
+              id="form-token"
+              name="apiToken"
+              type="password"
+              label="API Secret Token"
+              value="sk_live_9481a2b"
+              password-toggle
+              mono
+            ></be-input>
+
+            <be-select
+              id="form-region"
+              name="region"
+              label="Primary Region"
+              required
+              filterable
+              placeholder="Choose a region"
+            >
+              <be-option value="us-east-1">US East (Virginia)</be-option>
+              <be-option value="us-west-2">US West (Oregon)</be-option>
+              <be-option value="eu-central-1">EU Central (Frankfurt)</be-option>
+              <be-option value="ap-northeast-1">Asia Pacific (Tokyo)</be-option>
+            </be-select>
+
+            <be-select
+              id="form-tags"
+              name="tags"
+              label="Target Tags (Multi)"
+              multiple
+              filterable
+              placeholder="Select tags"
+            >
+              <be-option value="prod">Production</be-option>
+              <be-option value="canary">Canary</be-option>
+              <be-option value="edge">Edge</be-option>
+              <be-option value="internal">Internal</be-option>
+            </be-select>
+          </div>
+
+          <be-textarea
+            id="form-notes"
+            name="notes"
+            label="Deployment Notes"
+            placeholder="Optional SQL or rollout notes..."
+            auto-resize
+            show-count
+            maxlength="240"
+            mono
+          ></be-textarea>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--be-space-5); align-items: center">
+            <be-checkbox id="form-confirm" name="confirm" value="yes" required>
+              Confirm rollout policy
+            </be-checkbox>
+            <be-switch id="form-autoscale" name="autoscale" value="enabled" checked>
+              Enable auto-scaling
+            </be-switch>
+          </div>
+
+          <div class="pg-actions">
+            <be-button type="submit" variant="primary">Submit Form</be-button>
+            <be-button type="reset" variant="secondary">Reset Form</be-button>
+            <be-button type="button" variant="ghost">Ghost</be-button>
+            <be-button type="button" variant="danger">Danger</be-button>
+            <be-button type="button" variant="primary" loading>Saving</be-button>
+          </div>
+
+          <pre id="form-output" class="pg-code be-mono" aria-live="polite">Submit form to inspect FormData...</pre>
+        </form>
+      </section>
     </main>
 
     <script type="module" src="/main.ts"></script>

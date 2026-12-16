@@ -209,4 +209,32 @@ demoShell?.addEventListener('be-nav-select', (event) => {
   }
 });
 
+const demoForm = document.querySelector<HTMLFormElement>('#demo-form');
+const formOutput = document.querySelector<HTMLElement>('#form-output');
+demoForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const fd = new FormData(demoForm);
+  const obj: Record<string, string | string[]> = {};
+  for (const [k, v] of fd.entries()) {
+    const val = String(v);
+    if (k in obj) {
+      const existing = obj[k]!;
+      obj[k] = Array.isArray(existing) ? [...existing, val] : [existing, val];
+    } else {
+      obj[k] = val;
+    }
+  }
+  if (formOutput) {
+    formOutput.textContent = JSON.stringify(obj, null, 2);
+  }
+  announce('Form submitted');
+});
+
+demoForm?.addEventListener('reset', () => {
+  if (formOutput) {
+    formOutput.textContent = 'Form reset.';
+  }
+  announce('Form reset');
+});
+
 renderTheme(currentSpec);

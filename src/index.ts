@@ -11,3 +11,11 @@ export * from './components/alert/index.js';
 export * from './components/spinner/index.js';
 export * from './components/tabs/index.js';
 export * from './components/empty-state/index.js';
+
+// Phase 2 — Batch 2: Form Controls (auto-registering)
+export * from './components/button/index.js';
+export * from './components/input/index.js';
+export * from './components/textarea/index.js';
+export * from './components/checkbox/index.js';
+export * from './components/switch/index.js';
+export * from './components/select/index.js';
