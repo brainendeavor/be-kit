@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>be-kit — Theme Studio &amp; Playground</title>
+  </head>
+  <body>
+    <header class="pg-header">
+      <div class="pg-brand">
+        <span class="pg-logo" aria-hidden="true">be</span>
+        <div>
+          <h1>be-kit Theme Studio</h1>
+          <p class="pg-subtitle">BrainEndeavor Web Components · OKLCH + WCAG 2.2 AA Engine</p>
+        </div>
+      </div>
+
+      <div class="pg-controls" role="group" aria-label="Theme mode and density controls">
+        <label class="pg-inline-field">
+          <span>Mode</span>
+          <select id="mode-select" aria-label="Color mode">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+
+        <label class="pg-inline-field">
+          <span>Density</span>
+          <select id="density-select" aria-label="UI density">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="pg-main">
+      <section class="pg-card pg-studio" aria-labelledby="studio-heading">
+        <h2 id="studio-heading">Theme Controls</h2>
+
+        <div class="pg-form-grid">
+          <label class="pg-field">
+            <span>Theme Name</span>
+            <input id="theme-name" type="text" value="BrainEndeavor Default" />
+          </label>
+
+          <label class="pg-field">
+            <span>Brand Accent Seed</span>
+            <div class="pg-color-row">
+              <input id="accent-picker" type="color" value="#2563eb" aria-label="Brand accent color picker" />
+              <input id="accent-hex" type="text" value="#2563eb" class="be-mono" aria-label="Brand accent hex value" />
+            </div>
+          </label>
+
+          <label class="pg-field">
+            <span>Neutral Hue (<span id="neutral-hue-val" class="be-tabular">255</span>°)</span>
+            <input id="neutral-hue" type="range" min="0" max="360" step="1" value="255" />
+          </label>
+
+          <label class="pg-field">
+            <span>Neutral Tint Chroma (<span id="neutral-chroma-val" class="be-tabular">0.012</span>)</span>
+            <input id="neutral-chroma" type="range" min="0" max="0.035" step="0.001" value="0.012" />
+          </label>
+
+          <label class="pg-field">
+            <span>Corner Radius</span>
+            <select id="radius-select">
+              <option value="none">None</option>
+              <option value="sm">Small</option>
+              <option value="md" selected>Medium</option>
+              <option value="lg">Large</option>
+              <option value="full">Full</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="pg-presets" role="group" aria-label="Preset themes">
+          <button type="button" class="pg-btn" data-preset="default">Cobalt (Default)</button>
+          <button type="button" class="pg-btn" data-preset="emerald">Emerald Ops</button>
+          <button type="button" class="pg-btn" data-preset="amber">Amber Telemetry</button>
+          <button type="button" class="pg-btn" data-preset="violet">Violet Console</button>
+        </div>
+      </section>
+
+      <section class="pg-card" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Live Token Preview</h2>
+
+        <div class="pg-subsection">
+          <h3>Accent 50–950 OKLCH Ramp</h3>
+          <div id="accent-ramp" class="pg-ramp"></div>
+        </div>
+
+        <div class="pg-subsection">
+          <h3>Semantic Status &amp; Telemetry</h3>
+          <div class="pg-status-row">
+            <span class="pg-pill" data-tone="success">Healthy · 99.98%</span>
+            <span class="pg-pill" data-tone="warn">Degraded · 142ms</span>
+            <span class="pg-pill" data-tone="danger">Error · 503</span>
+            <span class="pg-pill" data-tone="info">Syncing · 12k/s</span>
+            <span class="pg-pill" data-tone="neutral">Idle · 0 active</span>
+          </div>
+          <div class="pg-kpi-row">
+            <div class="pg-kpi">
+              <span class="pg-kpi-label">P99 Latency</span>
+              <strong class="pg-kpi-value be-tabular be-mono">18.4 ms</strong>
+            </div>
+            <div class="pg-kpi">
+              <span class="pg-kpi-label">Throughput</span>
+              <strong class="pg-kpi-value be-tabular be-mono">142,890 req/s</strong>
+            </div>
+            <div class="pg-kpi">
+              <span class="pg-kpi-label">Error Rate</span>
+              <strong class="pg-kpi-value be-tabular be-mono">0.02%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="pg-subsection">
+          <h3>6-Color Data-Viz Palette (WCAG ≥ 3:1)</h3>
+          <div id="chart-palette" class="pg-chart-row"></div>
+        </div>
+      </section>
+
+      <section class="pg-card" aria-labelledby="audit-heading">
+        <div class="pg-card-head">
+          <h2 id="audit-heading">WCAG 2.2 AA Contrast Audit</h2>
+          <span id="audit-summary" class="pg-pill" data-tone="success">All pairs passing</span>
+        </div>
+        <div class="pg-table-wrap">
+          <table class="pg-audit-table">
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">Token Pair</th>
+                <th scope="col">Type</th>
+                <th scope="col">Ratio</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pg-card" aria-labelledby="json-heading">
+        <div class="pg-card-head">
+          <h2 id="json-heading">AI-Ready Theme JSON &amp; CSS Export</h2>
+          <div class="pg-actions">
+            <button type="button" id="copy-prompt-btn" class="pg-btn">Copy LLM Prompt</button>
+            <button type="button" id="copy-css-btn" class="pg-btn pg-btn-primary">Copy CSS</button>
+          </div>
+        </div>
+
+        <label class="pg-field">
+          <span>Theme Spec JSON (edit &amp; apply)</span>
+          <textarea id="theme-json" rows="10" class="be-mono"></textarea>
+        </label>
+        <div id="json-error" class="pg-error" role="alert" hidden></div>
+        <div class="pg-actions">
+          <button type="button" id="apply-json-btn" class="pg-btn">Apply JSON</button>
+        </div>
+
+        <details class="pg-details">
+          <summary>Compiled CSS Output</summary>
+          <pre id="compiled-css" class="pg-code be-mono"></pre>
+        </details>
+      </section>
+    </main>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+/**
+ * @brainendeavor/be-kit — Default Semantic Design Tokens
+ * Uses @layer so consumer stylesheets can override any --be-* token cleanly.
+ */
+
+@layer be-tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Typography */
+    --be-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --be-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --be-text-xs: 0.75rem;
+    --be-text-sm: 0.875rem;
+    --be-text-md: 1rem;
+    --be-text-lg: 1.125rem;
+    --be-text-xl: 1.25rem;
+    --be-leading-tight: 1.25;
+    --be-leading-normal: 1.5;
+
+    /* Radii */
+    --be-radius-sm: 0.25rem;
+    --be-radius-md: 0.5rem;
+    --be-radius-lg: 0.75rem;
+    --be-radius-full: 9999px;
+
+    /* Spacing & Density (comfortable defaults, rem-based for 200% zoom) */
+    --be-space-1: 0.25rem;
+    --be-space-2: 0.5rem;
+    --be-space-3: 0.75rem;
+    --be-space-4: 1rem;
+    --be-space-5: 1.25rem;
+    --be-space-6: 1.5rem;
+    --be-space-8: 2rem;
+
+    /* Control sizing (WCAG 2.2 AA >= 24x24px hit targets even in compact) */
+    --be-control-height-sm: 1.75rem;
+    --be-control-height-md: 2.25rem;
+    --be-control-height-lg: 2.75rem;
+    --be-control-pad-x: 0.75rem;
+    --be-table-row-height: 2.5rem;
+
+    /* Focus Ring */
+    --be-focus-ring-width: 2px;
+    --be-focus-ring-offset: 2px;
+
+    /* Elevation Shadows */
+    --be-shadow-sm: 0 1px 2px 0 light-dark(oklch(20% 0.01 255 / 0.08), oklch(5% 0.01 255 / 0.35));
+    --be-shadow-md: 0 4px 12px -2px light-dark(oklch(20% 0.01 255 / 0.12), oklch(5% 0.01 255 / 0.5));
+    --be-shadow-lg: 0 12px 28px -4px light-dark(oklch(20% 0.01 255 / 0.18), oklch(5% 0.01 255 / 0.65));
+
+    /* Surfaces */
+    --be-surface-bg: light-dark(oklch(99.2% 0.003 255), oklch(16% 0.0108 255));
+    --be-surface-raised: light-dark(oklch(100% 0 255), oklch(21% 0.0114 255));
+    --be-surface-sunken: light-dark(oklch(94.5% 0.0031 255), oklch(12.5% 0.0096 255));
+    --be-surface-hover: light-dark(oklch(94.5% 0.0031 255), oklch(25.5% 0.012 255));
+
+    /* Text */
+    --be-text-primary: light-dark(oklch(17.5% 0.005 255), oklch(97.5% 0.0017 255));
+    --be-text-secondary: light-dark(oklch(41% 0.0103 255), oklch(80% 0.0086 255));
+    --be-text-muted: light-dark(oklch(49.5% 0.0115 255), oklch(69.5% 0.011 255));
+
+    /* Borders */
+    --be-border-subtle: light-dark(oklch(88.5% 0.0058 255), oklch(29% 0.012 255));
+    --be-border-strong: light-dark(oklch(58% 0.011 255), oklch(59% 0.012 255));
+
+    /* Brand Accent (Cobalt Indigo) */
+    --be-accent-primary: light-dark(oklch(49.5% 0.21 262), oklch(69.5% 0.17 262));
+    --be-accent-hover: light-dark(oklch(43% 0.19 262), oklch(78% 0.14 262));
+    --be-accent-subtle: light-dark(oklch(94.5% 0.035 262), oklch(26% 0.07 262));
+    --be-accent-text: light-dark(oklch(48% 0.21 262), oklch(76% 0.15 262));
+    --be-accent-on-solid: light-dark(oklch(100% 0 0), oklch(14% 0 0));
+    --be-focus-ring: light-dark(oklch(55% 0.21 262), oklch(72% 0.17 262));
+
+    /* Status Tokens */
+    --be-status-success: light-dark(oklch(49% 0.16 145), oklch(74% 0.16 145));
+    --be-status-success-bg: light-dark(oklch(95.5% 0.04 145), oklch(24% 0.055 145));
+    --be-status-warn: light-dark(oklch(50% 0.15 65), oklch(77% 0.15 65));
+    --be-status-warn-bg: light-dark(oklch(96% 0.05 65), oklch(24.5% 0.06 65));
+    --be-status-danger: light-dark(oklch(51% 0.2 27), oklch(71% 0.19 27));
+    --be-status-danger-bg: light-dark(oklch(95.5% 0.045 27), oklch(24% 0.06 27));
+    --be-status-info: light-dark(oklch(49% 0.15 235), oklch(74% 0.14 235));
+    --be-status-info-bg: light-dark(oklch(95.5% 0.04 235), oklch(24% 0.055 235));
+    --be-status-neutral: light-dark(oklch(49.5% 0.0115 255), oklch(76% 0.01 255));
+    --be-status-neutral-bg: light-dark(oklch(94.5% 0.0031 255), oklch(26% 0.012 255));
+
+    /* 6-Color Qualitative Data-Viz Palette (WCAG >= 3:1 against surface-bg) */
+    --be-chart-1: light-dark(oklch(52% 0.18 262), oklch(72% 0.16 262));
+    --be-chart-2: light-dark(oklch(50% 0.15 155), oklch(73% 0.15 155));
+    --be-chart-3: light-dark(oklch(53% 0.16 48), oklch(75% 0.16 48));
+    --be-chart-4: light-dark(oklch(52% 0.17 308), oklch(74% 0.16 308));
+    --be-chart-5: light-dark(oklch(50% 0.13 205), oklch(74% 0.13 205));
+    --be-chart-6: light-dark(oklch(53% 0.18 12), oklch(72% 0.17 12));
+
+    /* Z-Index Scale */
+    --be-z-sticky: 10;
+    --be-z-dropdown: 100;
+    --be-z-drawer: 200;
+    --be-z-modal: 300;
+    --be-z-toast: 400;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  [data-density='compact'] {
+    --be-control-height-sm: 1.5rem;
+    --be-control-height-md: 1.875rem;
+    --be-control-height-lg: 2.25rem;
+    --be-control-pad-x: 0.5rem;
+    --be-table-row-height: 2rem;
+  }
+
+  .be-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .be-mono {
+    font-family: var(--be-font-mono);
+  }
+}
