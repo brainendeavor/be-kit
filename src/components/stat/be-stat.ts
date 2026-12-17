@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeStatTone = 'neutral' | 'success' | 'warn' | 'danger' | 'info';
@@ -14,6 +15,7 @@ export type BeStatTrend = 'up' | 'down' | 'flat';
 export class BeStat extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.stat', 'md', { borderColor: 'var(--be-border-subtle)' }),
     css`
       :host {
         display: block;
@@ -28,12 +30,6 @@ export class BeStat extends LitElement {
         border-radius: var(--be-radius-md, 0.5rem);
         corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
-      }
-
-      @supports not (corner-shape: bevel) {
-        .stat {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .top {

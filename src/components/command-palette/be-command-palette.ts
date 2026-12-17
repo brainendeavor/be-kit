@@ -7,6 +7,7 @@ import { defineElement } from '../../internal/define.js';
 import { emitCancelableEvent, emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import { BeKbd } from '../kbd/be-kbd.js';
 
@@ -48,6 +49,12 @@ export function fuzzyMatchCommand(query: string, item: BeCommandItem): boolean {
 export class BeCommandPalette extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('dialog', 'lg', {
+      borderColor: 'var(--be-border-strong)',
+      mode: 'overlay',
+      setPositionRelative: false,
+    }),
+    cutCornerFallback('.item', 'sm'),
     css`
       dialog {
         width: min(36rem, calc(100vw - 2rem));
@@ -60,12 +67,6 @@ export class BeCommandPalette extends LitElement {
         color: var(--be-text-primary);
         box-shadow: var(--be-shadow-lg);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        dialog {
-          clip-path: var(--be-clip-lg, none);
-        }
       }
 
       dialog[open] {
@@ -121,6 +122,7 @@ export class BeCommandPalette extends LitElement {
         min-height: var(--be-control-height-md, 2.25rem);
         padding: 0 var(--be-space-3, 0.75rem);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         font-size: var(--be-text-sm, 0.875rem);
         cursor: pointer;
         user-select: none;

@@ -46,6 +46,7 @@ const RAMP_CHROMA_SCALE: Record<RampStep, number> = {
 };
 
 interface RadiusPresetTokens {
+  subtle: string;
   sm: string;
   md: string;
   lg: string;
@@ -55,111 +56,99 @@ interface RadiusPresetTokens {
   clipSm: string;
   clipMd: string;
   clipLg: string;
+  clipBadge: string;
+  cutSm: string;
+  cutMd: string;
+  cutLg: string;
+  cutBadge: string;
+  cutStroke: string;
 }
 
 const cutPolygon = (size: string): string =>
   `polygon(${size} 0, 100% 0, 100% calc(100% - ${size}), calc(100% - ${size}) 100%, 0 100%, 0 ${size})`;
 
+const ROUND_CUT_DEFAULTS = {
+  cornerShape: 'round' as const,
+  clipSm: 'none',
+  clipMd: 'none',
+  clipLg: 'none',
+  clipBadge: 'none',
+  cutSm: '0px',
+  cutMd: '0px',
+  cutLg: '0px',
+  cutBadge: '0px',
+  cutStroke: '0px',
+};
+
+const makeCutPreset = (sm: string, md: string, lg: string, badge: string): RadiusPresetTokens => ({
+  subtle: '0rem',
+  sm: `${sm} 0`,
+  md: `${md} 0`,
+  lg: `${lg} 0`,
+  full: '9999px',
+  badge: `${badge} 0`,
+  cornerShape: 'bevel',
+  clipSm: cutPolygon(sm),
+  clipMd: cutPolygon(md),
+  clipLg: cutPolygon(lg),
+  clipBadge: cutPolygon(badge),
+  cutSm: sm,
+  cutMd: md,
+  cutLg: lg,
+  cutBadge: badge,
+  cutStroke: '1.5px',
+});
+
 const RADIUS_PRESETS: Record<BeRadiusPreset, RadiusPresetTokens> = {
   none: {
+    subtle: '0rem',
     sm: '0rem',
     md: '0rem',
     lg: '0rem',
     full: '0rem',
     badge: '0rem',
-    cornerShape: 'round',
-    clipSm: 'none',
-    clipMd: 'none',
-    clipLg: 'none',
+    ...ROUND_CUT_DEFAULTS,
   },
   sm: {
+    subtle: '0.1875rem',
     sm: '0.1875rem',
     md: '0.25rem',
     lg: '0.375rem',
     full: '9999px',
     badge: '9999px',
-    cornerShape: 'round',
-    clipSm: 'none',
-    clipMd: 'none',
-    clipLg: 'none',
+    ...ROUND_CUT_DEFAULTS,
   },
   md: {
+    subtle: '0.25rem',
     sm: '0.25rem',
     md: '0.5rem',
     lg: '0.75rem',
     full: '9999px',
     badge: '9999px',
-    cornerShape: 'round',
-    clipSm: 'none',
-    clipMd: 'none',
-    clipLg: 'none',
+    ...ROUND_CUT_DEFAULTS,
   },
   lg: {
+    subtle: '0.25rem',
     sm: '0.5rem',
     md: '0.75rem',
     lg: '1rem',
     full: '9999px',
     badge: '9999px',
-    cornerShape: 'round',
-    clipSm: 'none',
-    clipMd: 'none',
-    clipLg: 'none',
+    ...ROUND_CUT_DEFAULTS,
   },
   full: {
+    subtle: '0.25rem',
     sm: '0.75rem',
     md: '1rem',
     lg: '1.5rem',
     full: '9999px',
     badge: '9999px',
-    cornerShape: 'round',
-    clipSm: 'none',
-    clipMd: 'none',
-    clipLg: 'none',
+    ...ROUND_CUT_DEFAULTS,
   },
-  'cut-sm': {
-    sm: '0.3125rem 0',
-    md: '0.5rem 0',
-    lg: '0.75rem 0',
-    full: '9999px',
-    badge: '0.25rem 0',
-    cornerShape: 'bevel',
-    clipSm: cutPolygon('0.3125rem'),
-    clipMd: cutPolygon('0.5rem'),
-    clipLg: cutPolygon('0.75rem'),
-  },
-  cut: {
-    sm: '0.5rem 0',
-    md: '0.875rem 0',
-    lg: '1.25rem 0',
-    full: '9999px',
-    badge: '0.375rem 0',
-    cornerShape: 'bevel',
-    clipSm: cutPolygon('0.5rem'),
-    clipMd: cutPolygon('0.875rem'),
-    clipLg: cutPolygon('1.25rem'),
-  },
-  'cut-lg': {
-    sm: '0.625rem 0',
-    md: '1.125rem 0',
-    lg: '1.75rem 0',
-    full: '9999px',
-    badge: '0.4375rem 0',
-    cornerShape: 'bevel',
-    clipSm: cutPolygon('0.625rem'),
-    clipMd: cutPolygon('1.125rem'),
-    clipLg: cutPolygon('1.75rem'),
-  },
-  'cut-xl': {
-    sm: '0.75rem 0',
-    md: '1.5rem 0',
-    lg: '2.25rem 0',
-    full: '9999px',
-    badge: '0.5rem 0',
-    cornerShape: 'bevel',
-    clipSm: cutPolygon('0.75rem'),
-    clipMd: cutPolygon('1.5rem'),
-    clipLg: cutPolygon('2.25rem'),
-  },
+  'cut-sm': makeCutPreset('0.3125rem', '0.5rem', '0.75rem', '0.25rem'),
+  cut: makeCutPreset('0.5rem', '0.875rem', '1.25rem', '0.375rem'),
+  'cut-lg': makeCutPreset('0.625rem', '1.125rem', '1.75rem', '0.4375rem'),
+  'cut-xl': makeCutPreset('0.75rem', '1.5rem', '2.25rem', '0.5rem'),
 };
 
 export interface ContrastAuditEntry {
@@ -470,6 +459,7 @@ export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): 
   const shared: Record<string, string> = {
     '--be-font-sans': spec.fonts!.sans!,
     '--be-font-mono': spec.fonts!.mono!,
+    '--be-radius-subtle': radii.subtle,
     '--be-radius-sm': radii.sm,
     '--be-radius-md': radii.md,
     '--be-radius-lg': radii.lg,
@@ -479,6 +469,12 @@ export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): 
     '--be-clip-sm': radii.clipSm,
     '--be-clip-md': radii.clipMd,
     '--be-clip-lg': radii.clipLg,
+    '--be-clip-badge': radii.clipBadge,
+    '--be-cut-sm': radii.cutSm,
+    '--be-cut-md': radii.cutMd,
+    '--be-cut-lg': radii.cutLg,
+    '--be-cut-badge': radii.cutBadge,
+    '--be-cut-stroke': radii.cutStroke,
   };
 
   for (const step of RAMP_STEPS) {

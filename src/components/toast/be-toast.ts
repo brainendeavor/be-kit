@@ -5,6 +5,7 @@ import { defineElement } from '../../internal/define.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { getChromeIconSvgString, type ChromeIconName } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeToastTone = 'info' | 'success' | 'warning' | 'danger';
@@ -25,6 +26,7 @@ const TONE_ICONS: Record<BeToastTone, ChromeIconName> = {
 export class BeToast extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.toast', 'md', { borderColor: 'var(--be-border-strong)' }),
     css`
       :host {
         display: block;
@@ -48,12 +50,6 @@ export class BeToast extends LitElement {
         border-left-width: 4px;
         box-shadow: var(--be-shadow-md);
         font-size: var(--be-text-sm, 0.875rem);
-      }
-
-      @supports not (corner-shape: bevel) {
-        .toast {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       :host([tone='info']) .toast,
@@ -115,7 +111,7 @@ export class BeToast extends LitElement {
         min-height: 1.5rem;
         padding: 0;
         border: 0;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;

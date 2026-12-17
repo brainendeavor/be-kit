@@ -4,6 +4,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitCancelableEvent, emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeCloseReason = 'escape' | 'backdrop' | 'close-button';
@@ -32,6 +33,11 @@ export interface BeRequestCloseDetail {
 export class BeDialog extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('dialog', 'lg', {
+      borderColor: 'var(--be-border-strong)',
+      mode: 'overlay',
+      setPositionRelative: false,
+    }),
     css`
       dialog {
         width: min(32rem, calc(100vw - 2rem));
@@ -45,12 +51,6 @@ export class BeDialog extends LitElement {
         color: var(--be-text-primary);
         box-shadow: var(--be-shadow-lg);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        dialog {
-          clip-path: var(--be-clip-lg, none);
-        }
       }
 
       dialog[open] {
@@ -87,8 +87,7 @@ export class BeDialog extends LitElement {
         min-height: 1.75rem;
         padding: 0;
         border: 1px solid transparent;
-        border-radius: var(--be-radius-sm, 0.25rem);
-        corner-shape: var(--be-corner-shape, round);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;

@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { emitEvent } from '../../internal/events.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeSpanTone = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'warn' | 'danger';
@@ -27,20 +28,18 @@ export interface BeSpanClickDetail {
 export class BeWaterfall extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback(':host', 'md', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
         display: block;
+        min-width: 0;
+        max-width: 100%;
+        container-type: inline-size;
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-md, 0.5rem);
         corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        :host {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .header {
@@ -100,7 +99,7 @@ export class BeWaterfall extends LitElement {
       .track {
         position: relative;
         height: 0.75rem;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: 2px;
         background: var(--be-surface-sunken);
       }
 
@@ -109,7 +108,7 @@ export class BeWaterfall extends LitElement {
         top: 0;
         bottom: 0;
         min-width: 3px;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: 2px;
         background: var(--be-chart-1);
       }
 
@@ -134,6 +133,14 @@ export class BeWaterfall extends LitElement {
         font-family: var(--be-font-mono);
         font-variant-numeric: tabular-nums;
         color: var(--be-text-secondary);
+      }
+
+      @container (max-width: 26rem) {
+        .header,
+        .row {
+          grid-template-columns: minmax(6.5rem, 1fr) minmax(3.5rem, 1fr) 4.25rem;
+          padding-inline: var(--be-space-2, 0.5rem);
+        }
       }
     `,
   ];

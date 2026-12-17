@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 /**
@@ -17,6 +18,7 @@ import { beBaseStyles } from '../../styles/reset.js';
 export class BeCard extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.card', 'lg', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
         display: block;
@@ -31,12 +33,6 @@ export class BeCard extends LitElement {
         corner-shape: var(--be-corner-shape, round);
         box-shadow: var(--be-shadow-sm);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        .card {
-          clip-path: var(--be-clip-lg, none);
-        }
       }
 
       :host([elevated]) .card {

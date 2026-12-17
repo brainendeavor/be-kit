@@ -7,9 +7,11 @@
     <link rel="icon" type="image/svg+xml" href="./brand/favicon.svg" />
     <style>
       html {
-        color-scheme: light dark;
         background: light-dark(oklch(99.2% 0.003 255), oklch(16% 0.0108 255));
         color: light-dark(oklch(17.5% 0.005 255), oklch(97.5% 0.0017 255));
+      }
+      html:not([data-theme]) {
+        color-scheme: light dark;
       }
       body {
         margin: 0;
@@ -102,7 +104,40 @@
           </select>
         </label>
       </div>
+
+      <be-button
+        id="mobile-menu-btn"
+        class="pg-mobile-menu-btn"
+        variant="secondary"
+        size="sm"
+        aria-label="Open navigation and theme menu"
+        aria-controls="mobile-nav-drawer"
+        aria-expanded="false"
+      >
+        <svg
+          slot="prefix"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+        Menu
+      </be-button>
     </header>
+
+    <be-drawer id="mobile-nav-drawer" heading="Menu &amp; Theme">
+      <div id="mobile-drawer-body" class="pg-drawer-content"></div>
+      <be-button slot="footer" id="mobile-drawer-close-btn" variant="primary" size="sm">Done</be-button>
+    </be-drawer>
 
     <main class="pg-main">
       <div id="view-showcase" class="pg-view-panel" role="tabpanel" aria-labelledby="view-tab-showcase">
@@ -433,7 +468,7 @@
             </be-stat>
           </div>
 
-          <div style="height: 15rem">
+          <div class="pg-split-frame">
             <be-split-pane id="demo-split" position="48" collapsible>
               <div slot="start" style="padding: var(--be-space-3)">
                 <be-code-block id="demo-code" language="sql" line-numbers></be-code-block>
@@ -582,7 +617,7 @@
             <h2 id="audit-heading">WCAG 2.2 AA Contrast Audit</h2>
             <span id="audit-summary" class="pg-pill" data-tone="success">All pairs passing</span>
           </div>
-          <div class="pg-table-wrap">
+          <div class="pg-table-wrap" tabindex="0" role="region" aria-label="WCAG 2.2 AA contrast audit results">
             <table class="pg-audit-table">
               <thead>
                 <tr>

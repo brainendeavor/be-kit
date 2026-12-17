@@ -81,7 +81,7 @@ export class BeDrawer extends LitElement {
         min-height: 1.75rem;
         padding: 0;
         border: 1px solid transparent;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;

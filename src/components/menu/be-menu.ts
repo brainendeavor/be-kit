@@ -3,6 +3,7 @@ import { property, query } from 'lit/decorators.js';
 import type { BePlacement } from '../../internal/anchor-fallback.js';
 import { emitCancelableEvent, emitEvent } from '../../internal/events.js';
 import { RovingTabindexController } from '../../internal/roving-tabindex.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import type { BeMenuItem } from './be-menu-item.js';
 
@@ -24,6 +25,10 @@ export interface BeMenuSelectDetail {
 export class BeMenu extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.surface', 'md', {
+      borderColor: 'var(--be-border-strong)',
+      setPositionRelative: false,
+    }),
     css`
       :host {
         display: inline-block;
@@ -44,12 +49,6 @@ export class BeMenu extends LitElement {
         border-radius: var(--be-radius-md, 0.5rem);
         corner-shape: var(--be-corner-shape, round);
         box-shadow: var(--be-shadow-md);
-      }
-
-      @supports not (corner-shape: bevel) {
-        .surface {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       @supports (position-anchor: --be-menu-anchor) {

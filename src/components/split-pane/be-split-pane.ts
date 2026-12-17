@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { emitCancelableEvent } from '../../internal/events.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeSplitOrientation = 'horizontal' | 'vertical';
@@ -23,6 +24,7 @@ export interface BeSplitResizeDetail {
 export class BeSplitPane extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.container', 'md', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
         display: block;
@@ -40,12 +42,6 @@ export class BeSplitPane extends LitElement {
         corner-shape: var(--be-corner-shape, round);
         overflow: hidden;
         background: var(--be-surface-bg);
-      }
-
-      @supports not (corner-shape: bevel) {
-        .container {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .pane {

@@ -42,7 +42,7 @@ export class BeBadge extends LitElement {
 
       @supports not (corner-shape: bevel) {
         .badge {
-          clip-path: var(--be-badge-clip, var(--be-clip-sm, none));
+          clip-path: var(--be-badge-clip, var(--be-clip-badge, var(--be-clip-sm, none)));
         }
       }
 

@@ -1,6 +1,7 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { defineElement } from '../../internal/define.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import { BeCopyButton } from '../copy-button/be-copy-button.js';
 
@@ -19,6 +20,7 @@ export type BeCodeHighlighter = (code: string, language: string) => TemplateResu
 export class BeCodeBlock extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.frame', 'md', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
         display: block;
@@ -30,12 +32,6 @@ export class BeCodeBlock extends LitElement {
         corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-sunken);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        .frame {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .header {
@@ -66,7 +62,7 @@ export class BeCodeBlock extends LitElement {
         min-height: 1.75rem;
         padding: 0 0.5rem;
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: var(--be-surface-bg);
         color: var(--be-text-secondary);
         font: inherit;
@@ -78,6 +74,7 @@ export class BeCodeBlock extends LitElement {
         background: var(--be-accent-subtle);
         color: var(--be-accent-text);
         border-color: var(--be-accent-primary);
+        --_cut-border: var(--be-accent-primary);
       }
 
       pre {

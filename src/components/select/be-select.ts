@@ -5,6 +5,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import type { BeOption } from './be-option.js';
 
@@ -42,6 +43,7 @@ export class BeSelect extends LitElement {
 
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.trigger', 'sm', { borderColor: 'var(--_cut-border, var(--be-border-strong))' }),
     css`
       :host {
         display: block;
@@ -82,6 +84,7 @@ export class BeSelect extends LitElement {
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
         corner-shape: var(--be-corner-shape, round);
+        corner-shape: var(--be-corner-shape, round);
         font: inherit;
         font-size: var(--be-text-sm, 0.875rem);
         text-align: left;
@@ -89,10 +92,6 @@ export class BeSelect extends LitElement {
       }
 
       @supports not (corner-shape: bevel) {
-        .trigger {
-          clip-path: var(--be-clip-sm, none);
-        }
-
         .trigger:focus-visible {
           box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
         }
@@ -106,6 +105,7 @@ export class BeSelect extends LitElement {
 
       :host([invalid]) .trigger {
         border-color: var(--be-status-danger);
+        --_cut-border: var(--be-status-danger);
       }
 
       .trigger-value {
@@ -126,8 +126,7 @@ export class BeSelect extends LitElement {
         align-items: center;
         gap: 0.25rem;
         padding: 0.0625rem 0.375rem;
-        border-radius: var(--be-radius-sm, 0.25rem);
-        corner-shape: var(--be-corner-shape, round);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: var(--be-accent-subtle);
         color: var(--be-accent-text);
         font-size: var(--be-text-xs, 0.75rem);
@@ -153,16 +152,9 @@ export class BeSelect extends LitElement {
         z-index: var(--be-z-dropdown, 100);
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-md, 0.5rem);
-        corner-shape: var(--be-corner-shape, round);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         box-shadow: var(--be-shadow-md);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        .panel {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .panel[hidden] {
@@ -181,7 +173,7 @@ export class BeSelect extends LitElement {
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         font: inherit;
         font-size: var(--be-text-xs, 0.75rem);
       }
@@ -199,7 +191,7 @@ export class BeSelect extends LitElement {
         gap: var(--be-space-2, 0.5rem);
         min-height: var(--be-control-height-sm, 1.75rem);
         padding: 0.25rem var(--be-space-2, 0.5rem);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         font-size: var(--be-text-sm, 0.875rem);
         color: var(--be-text-primary);
         cursor: pointer;

@@ -19,6 +19,7 @@
     --be-leading-normal: 1.5;
 
     /* Radii & Corner Geometry */
+    --be-radius-subtle: 0.25rem;
     --be-radius-sm: 0.25rem;
     --be-radius-md: 0.5rem;
     --be-radius-lg: 0.75rem;
@@ -28,6 +29,12 @@
     --be-clip-sm: none;
     --be-clip-md: none;
     --be-clip-lg: none;
+    --be-clip-badge: none;
+    --be-cut-sm: 0px;
+    --be-cut-md: 0px;
+    --be-cut-lg: 0px;
+    --be-cut-badge: 0px;
+    --be-cut-stroke: 0px;
 
     /* Spacing & Density (comfortable defaults, rem-based for 200% zoom) */
     --be-space-1: 0.25rem;

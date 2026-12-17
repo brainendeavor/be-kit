@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { getChromeIconSvgString, type ChromeIconName } from '../../internal/icons-chrome.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeAlertTone = 'info' | 'success' | 'warning' | 'danger';
@@ -32,6 +33,7 @@ const TONE_ICON: Record<BeAlertTone, ChromeIconName> = {
 export class BeAlert extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.alert', 'md', { borderColor: 'currentColor' }),
     css`
       :host {
         display: block;
@@ -51,12 +53,6 @@ export class BeAlert extends LitElement {
         border: 1px solid currentColor;
         font-size: var(--be-text-sm, 0.875rem);
         line-height: var(--be-leading-normal, 1.5);
-      }
-
-      @supports not (corner-shape: bevel) {
-        .alert {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       :host([tone='info']) .alert,
@@ -112,7 +108,7 @@ export class BeAlert extends LitElement {
         min-height: 1.75rem;
         padding: 0;
         border: 1px solid transparent;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: inherit;
         cursor: pointer;

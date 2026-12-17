@@ -22,7 +22,7 @@ export class BeMenuItem extends LitElement {
         gap: var(--be-space-2, 0.5rem);
         min-height: var(--be-control-height-sm, 1.75rem);
         padding: 0.25rem var(--be-space-2, 0.5rem);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         font-size: var(--be-text-sm, 0.875rem);
         color: var(--be-text-primary);
         cursor: pointer;

@@ -4,6 +4,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export interface BeCopyDetail {
@@ -20,6 +21,7 @@ export interface BeCopyDetail {
 export class BeCopyButton extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('button', 'sm', { borderColor: 'var(--_cut-border, var(--be-border-strong))' }),
     css`
       :host {
         display: inline-flex;
@@ -46,10 +48,6 @@ export class BeCopyButton extends LitElement {
       }
 
       @supports not (corner-shape: bevel) {
-        button {
-          clip-path: var(--be-clip-sm, none);
-        }
-
         button:focus-visible {
           box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
         }
@@ -63,6 +61,7 @@ export class BeCopyButton extends LitElement {
       button[data-copied='true'] {
         color: var(--be-status-success);
         border-color: var(--be-status-success);
+        --_cut-border: var(--be-status-success);
       }
     `,
   ];

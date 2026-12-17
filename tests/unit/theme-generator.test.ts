@@ -74,8 +74,16 @@ describe('Theme schema & WCAG 2.2 AA generator', () => {
       expect(compiled.shared['--be-radius-md']).toBe(preset.md);
       expect(compiled.shared['--be-radius-lg']).toBe(preset.lg);
       expect(compiled.shared['--be-clip-md']).toContain('polygon(');
+      expect(compiled.shared['--be-clip-badge']).toContain('polygon(');
+      expect(compiled.shared['--be-cut-stroke']).toBe('1.5px');
+      expect(compiled.shared['--be-cut-md']).not.toBe('0px');
       expect(compiled.css).toContain('--be-corner-shape: bevel;');
     }
+
+    const rounded = compileTheme({ name: 'Rounded', accent: '#2563eb', radius: 'md' });
+    expect(rounded.shared['--be-cut-stroke']).toBe('0px');
+    expect(rounded.shared['--be-cut-md']).toBe('0px');
+    expect(rounded.shared['--be-clip-badge']).toBe('none');
   });
 
   it('compiles all built-in THEME_PRESETS with 100% WCAG 2.2 AA contrast pass rate', () => {

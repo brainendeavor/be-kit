@@ -8,6 +8,7 @@ import {
   setThemeMode,
   toast,
   type BeDensityMode,
+  type BeDrawer,
   type BeThemeMode,
   type BeThemePresetId,
 } from '@brainendeavor/be-kit';
@@ -108,6 +109,47 @@ npx @brainendeavor/be-kit init-ai`,
 for (const [id, code] of Object.entries(SNIPPETS)) {
   const el = document.querySelector<BeCodeBlock>(`#${id}`);
   if (el) el.code = code;
+}
+
+// Responsive mobile header drawer (dogfooding <be-drawer>)
+const pgHeader = document.querySelector<HTMLElement>('.pg-header');
+const headerLinks = pgHeader?.querySelector<HTMLElement>('.pg-links') ?? null;
+const headerControls = pgHeader?.querySelector<HTMLElement>('.pg-controls') ?? null;
+const mobileMenuBtn = document.querySelector<HTMLElement>('#mobile-menu-btn');
+const mobileNavDrawer = document.querySelector<BeDrawer>('#mobile-nav-drawer');
+const mobileDrawerBody = document.querySelector<HTMLElement>('#mobile-drawer-body');
+const mobileDrawerCloseBtn = document.querySelector<HTMLElement>('#mobile-drawer-close-btn');
+
+if (pgHeader && headerLinks && headerControls && mobileMenuBtn && mobileNavDrawer && mobileDrawerBody) {
+  const mobileMq = window.matchMedia('(max-width: 900px)');
+
+  const syncHeaderPlacement = (isMobile: boolean): void => {
+    if (isMobile) {
+      mobileDrawerBody.append(headerControls, headerLinks);
+    } else {
+      if (mobileNavDrawer.open) {
+        mobileNavDrawer.open = false;
+      }
+      pgHeader.insertBefore(headerLinks, mobileMenuBtn);
+      pgHeader.insertBefore(headerControls, mobileMenuBtn);
+    }
+  };
+
+  syncHeaderPlacement(mobileMq.matches);
+  mobileMq.addEventListener('change', (e) => syncHeaderPlacement(e.matches));
+
+  mobileMenuBtn.addEventListener('click', () => {
+    mobileNavDrawer.open = true;
+    mobileMenuBtn.setAttribute('aria-expanded', 'true');
+  });
+
+  mobileDrawerCloseBtn?.addEventListener('click', () => {
+    mobileNavDrawer.open = false;
+  });
+
+  mobileNavDrawer.addEventListener('be-close', () => {
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  });
 }
 
 const usedTags = new Set(

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -26,6 +27,7 @@ export class BeButton extends LitElement {
 
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.button', 'sm', { borderColor: 'var(--_cut-border, transparent)' }),
     css`
       :host {
         display: inline-flex;
@@ -55,10 +57,6 @@ export class BeButton extends LitElement {
       }
 
       @supports not (corner-shape: bevel) {
-        .button {
-          clip-path: var(--be-clip-sm, none);
-        }
-
         :host(:focus-visible) {
           outline: var(--be-focus-ring-width, 2px) solid var(--be-focus-ring, currentColor);
           outline-offset: var(--be-focus-ring-offset, 2px);
@@ -91,6 +89,7 @@ export class BeButton extends LitElement {
         background: var(--be-surface-raised);
         color: var(--be-text-primary);
         border-color: var(--be-border-strong);
+        --_cut-border: var(--be-border-strong);
       }
 
       :host([variant='secondary']) .button:hover:not(:disabled),

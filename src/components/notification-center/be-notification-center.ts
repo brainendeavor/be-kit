@@ -5,6 +5,7 @@ import type { BePlacement } from '../../internal/anchor-fallback.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { getChromeIconSvgString, type ChromeIconName } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import '../badge/index.js';
 import '../drawer/index.js';
@@ -180,10 +181,22 @@ export const notifications = {
 export class BeNotificationCenter extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.trigger-btn', 'sm', { borderColor: 'var(--be-border-strong)' }),
+    cutCornerFallback('.filter-btn, .text-btn', 'sm', {
+      borderColor: 'var(--_cut-border, transparent)',
+    }),
+    cutCornerFallback('.item', 'md', { borderColor: 'var(--_cut-border, var(--be-border-subtle))' }),
+    cutCornerFallback('.action-btn', 'sm', { borderColor: 'var(--be-border-strong)' }),
+    cutCornerFallback('.icon-btn', 'sm'),
     css`
       :host {
         display: inline-flex;
         vertical-align: middle;
+      }
+
+      .trigger-wrap {
+        position: relative;
+        display: inline-flex;
       }
 
       .trigger-btn {
@@ -197,6 +210,7 @@ export class BeNotificationCenter extends LitElement {
         padding: 0 var(--be-space-2, 0.5rem);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         color: var(--be-text-primary);
         font: inherit;
@@ -274,6 +288,7 @@ export class BeNotificationCenter extends LitElement {
         padding: 0 var(--be-space-2, 0.5rem);
         border: 1px solid transparent;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: transparent;
         color: var(--be-text-secondary);
         font: inherit;
@@ -292,6 +307,7 @@ export class BeNotificationCenter extends LitElement {
         background: var(--be-accent-subtle);
         color: var(--be-accent-text);
         border-color: var(--be-border-subtle);
+        --_cut-border: var(--be-border-subtle);
       }
 
       .bulk-actions {
@@ -322,15 +338,10 @@ export class BeNotificationCenter extends LitElement {
         color: var(--be-text-primary);
       }
 
-      @supports not (corner-shape: bevel) {
-        .item {
-          clip-path: var(--be-clip-md, none);
-        }
-      }
-
       .item[data-unread='true'] {
         background: var(--be-surface-raised);
         border-color: var(--be-border-strong);
+        --_cut-border: var(--be-border-strong);
       }
 
       .item[data-tone='info'] {
@@ -426,6 +437,7 @@ export class BeNotificationCenter extends LitElement {
         padding: 0 var(--be-space-2, 0.5rem);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-raised);
         color: var(--be-text-primary);
         font: inherit;
@@ -455,6 +467,7 @@ export class BeNotificationCenter extends LitElement {
         padding: 0;
         border: 1px solid transparent;
         border-radius: var(--be-radius-sm, 0.25rem);
+        corner-shape: var(--be-corner-shape, round);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;
@@ -657,19 +670,21 @@ export class BeNotificationCenter extends LitElement {
 
     return html`
       <slot name="trigger" slot=${forPopover ? 'trigger' : nothing} @click=${forPopover ? nothing : () => this.toggle()}>
-        <button
-          part="trigger"
-          class="trigger-btn"
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded=${this.open ? 'true' : 'false'}
-          aria-label=${ariaLabel}
-        >
-          ${unsafeSVG(getChromeIconSvgString('bell', 16))}
+        <span class="trigger-wrap">
+          <button
+            part="trigger"
+            class="trigger-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded=${this.open ? 'true' : 'false'}
+            aria-label=${ariaLabel}
+          >
+            ${unsafeSVG(getChromeIconSvgString('bell', 16))}
+          </button>
           ${unread > 0
             ? html`<be-badge class="trigger-badge" tone="danger" size="sm">${badgeText}</be-badge>`
             : nothing}
-        </button>
+        </span>
       </slot>
     `;
   }

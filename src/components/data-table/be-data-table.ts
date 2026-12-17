@@ -81,19 +81,14 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       :host {
         display: flex;
         flex-direction: column;
+        min-width: 0;
+        max-width: 100%;
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-subtle);
-        border-radius: var(--be-radius-lg, 0.75rem);
-        corner-shape: var(--be-corner-shape, round);
+        border-radius: var(--be-radius-subtle, 0.5rem);
         overflow: hidden;
         color: var(--be-text-primary);
         --_row-h: var(--be-table-row-height, 2.5rem);
-      }
-
-      @supports not (corner-shape: bevel) {
-        :host {
-          clip-path: var(--be-clip-lg, none);
-        }
       }
 
       .toolbar {
@@ -118,12 +113,15 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       .search-box {
         display: inline-flex;
         align-items: center;
+        flex: 1 1 11rem;
+        min-width: 0;
+        max-width: 100%;
         gap: var(--be-space-2, 0.5rem);
         min-height: var(--be-control-height-sm, 1.75rem);
         padding: 0 var(--be-space-2, 0.5rem);
         background: var(--be-surface-bg);
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         color: var(--be-text-muted);
       }
 
@@ -133,7 +131,8 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         color: var(--be-text-primary);
         font: inherit;
         font-size: var(--be-text-xs, 0.75rem);
-        min-width: 11rem;
+        width: 100%;
+        min-width: 0;
         outline: none;
       }
 
@@ -144,7 +143,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         min-height: var(--be-control-height-sm, 1.75rem);
         padding: 0 var(--be-space-2, 0.5rem);
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         font: inherit;
@@ -175,7 +174,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         padding: var(--be-space-2, 0.5rem);
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-md, 0.5rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         box-shadow: var(--be-shadow-md);
         display: flex;
         flex-direction: column;
@@ -331,7 +330,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         min-height: 1.5rem;
         padding: 0 0.375rem;
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         font: inherit;
@@ -436,7 +435,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         min-height: 1.5rem;
         border: 0;
         padding: 0;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;

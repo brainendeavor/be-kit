@@ -3,6 +3,7 @@ import { property, query } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitEvent } from '../../internal/events.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export interface BeTextareaEventDetail {
@@ -56,7 +57,7 @@ export class BeTextarea extends LitElement {
         width: 100%;
         min-height: 4.5rem;
         padding: var(--be-space-2, 0.5rem) var(--be-control-pad-x, 0.75rem);
-        background: var(--be-surface-bg);
+        background-color: var(--be-surface-bg);
         color: var(--be-text-primary);
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
@@ -68,10 +69,6 @@ export class BeTextarea extends LitElement {
       }
 
       @supports not (corner-shape: bevel) {
-        textarea {
-          clip-path: var(--be-clip-sm, none);
-        }
-
         textarea:focus-visible {
           box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
         }
@@ -88,11 +85,12 @@ export class BeTextarea extends LitElement {
 
       :host([invalid]) textarea {
         border-color: var(--be-status-danger);
+        --_cut-border: var(--be-status-danger);
       }
 
       textarea:disabled {
         opacity: 0.55;
-        background: var(--be-surface-sunken);
+        background-color: var(--be-surface-sunken);
         cursor: not-allowed;
       }
 
@@ -125,6 +123,10 @@ export class BeTextarea extends LitElement {
         white-space: nowrap;
       }
     `,
+    cutCornerFallback('textarea', 'sm', {
+      borderColor: 'var(--_cut-border, var(--be-border-strong))',
+      mode: 'background',
+    }),
   ];
 
   private readonly internals: ElementInternals | null;

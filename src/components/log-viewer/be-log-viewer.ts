@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { emitEvent } from '../../internal/events.js';
 import { announce } from '../../internal/live-announcer.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import { VirtualizerController } from '../data-table/virtual-controller.js';
 
@@ -27,6 +28,7 @@ export interface BeLogEntry {
 export class BeLogViewer extends LitElement {
   static override styles = [
     beBaseStyles,
+    cutCornerFallback(':host', 'md', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
         display: flex;
@@ -36,12 +38,6 @@ export class BeLogViewer extends LitElement {
         corner-shape: var(--be-corner-shape, round);
         background: var(--be-surface-sunken);
         overflow: hidden;
-      }
-
-      @supports not (corner-shape: bevel) {
-        :host {
-          clip-path: var(--be-clip-md, none);
-        }
       }
 
       .toolbar {
@@ -68,7 +64,7 @@ export class BeLogViewer extends LitElement {
         min-height: 1.75rem;
         padding: 0 0.5rem;
         border: 1px solid var(--be-border-strong);
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         font: inherit;
@@ -127,7 +123,7 @@ export class BeLogViewer extends LitElement {
         justify-content: center;
         min-width: 3.25rem;
         padding: 0.0625rem 0.375rem;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         font-size: 0.6875rem;
         font-weight: 700;
         text-transform: uppercase;

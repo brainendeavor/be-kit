@@ -6,6 +6,7 @@ import type {
   BeLogEntry,
   BeLogViewer,
   BeSparkline,
+  BeSplitPane,
   BeWaterfall,
 } from '@brainendeavor/be-kit/observability';
 import {
@@ -30,6 +31,7 @@ import {
   type BeThemePresetId,
   type BeThemeSpec,
   type BeDataTable,
+  type BeDrawer,
 } from '@brainendeavor/be-kit';
 
 let currentSpec: BeThemeSpec = { ...DEFAULT_THEME_SPEC };
@@ -661,6 +663,58 @@ if (demoPalette) {
 
 renderTheme(currentSpec, 'cobalt');
 setActiveView(window.location.hash === '#studio' ? 'studio' : 'showcase', false);
+
+// Responsive mobile header drawer (dogfooding <be-drawer>)
+const pgHeader = document.querySelector<HTMLElement>('.pg-header');
+const headerLinks = pgHeader?.querySelector<HTMLElement>('.pg-links') ?? null;
+const headerControls = pgHeader?.querySelector<HTMLElement>('.pg-controls') ?? null;
+const mobileMenuBtn = document.querySelector<HTMLElement>('#mobile-menu-btn');
+const mobileNavDrawer = document.querySelector<BeDrawer>('#mobile-nav-drawer');
+const mobileDrawerBody = document.querySelector<HTMLElement>('#mobile-drawer-body');
+const mobileDrawerCloseBtn = document.querySelector<HTMLElement>('#mobile-drawer-close-btn');
+
+if (pgHeader && headerLinks && headerControls && mobileMenuBtn && mobileNavDrawer && mobileDrawerBody) {
+  const mobileMq = window.matchMedia('(max-width: 900px)');
+
+  const syncHeaderPlacement = (isMobile: boolean): void => {
+    if (isMobile) {
+      mobileDrawerBody.append(headerControls, headerLinks);
+    } else {
+      if (mobileNavDrawer.open) {
+        mobileNavDrawer.open = false;
+      }
+      pgHeader.insertBefore(headerLinks, mobileMenuBtn);
+      pgHeader.insertBefore(headerControls, mobileMenuBtn);
+    }
+  };
+
+  syncHeaderPlacement(mobileMq.matches);
+  mobileMq.addEventListener('change', (e) => syncHeaderPlacement(e.matches));
+
+  mobileMenuBtn.addEventListener('click', () => {
+    mobileNavDrawer.open = true;
+    mobileMenuBtn.setAttribute('aria-expanded', 'true');
+  });
+
+  mobileDrawerCloseBtn?.addEventListener('click', () => {
+    mobileNavDrawer.open = false;
+  });
+
+  mobileNavDrawer.addEventListener('be-close', () => {
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+// Switch split-pane demo to vertical stacking on narrow screens
+const demoSplit = document.querySelector<BeSplitPane>('#demo-split');
+if (demoSplit) {
+  const splitMq = window.matchMedia('(max-width: 640px)');
+  const syncSplitOrientation = (isNarrow: boolean): void => {
+    demoSplit.orientation = isNarrow ? 'vertical' : 'horizontal';
+  };
+  syncSplitOrientation(splitMq.matches);
+  splitMq.addEventListener('change', (e) => syncSplitOrientation(e.matches));
+}
 
 const usedTags = new Set(
   [...document.querySelectorAll('*')]

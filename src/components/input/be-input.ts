@@ -5,6 +5,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
+import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeInputType = 'text' | 'email' | 'password' | 'number' | 'search' | 'url' | 'tel';
@@ -40,6 +41,7 @@ export class BeInput extends LitElement {
 
   static override styles = [
     beBaseStyles,
+    cutCornerFallback('.frame', 'sm', { borderColor: 'var(--_cut-border, var(--be-border-strong))' }),
     css`
       :host {
         display: block;
@@ -72,14 +74,11 @@ export class BeInput extends LitElement {
         border: 1px solid var(--be-border-strong);
         border-radius: var(--be-radius-sm, 0.25rem);
         corner-shape: var(--be-corner-shape, round);
+        corner-shape: var(--be-corner-shape, round);
         color: var(--be-text-primary);
       }
 
       @supports not (corner-shape: bevel) {
-        .frame {
-          clip-path: var(--be-clip-sm, none);
-        }
-
         .frame:focus-within {
           box-shadow: inset 0 0 0 var(--be-focus-ring-width, 2px) var(--be-focus-ring, currentColor);
         }
@@ -92,6 +91,7 @@ export class BeInput extends LitElement {
 
       :host([invalid]) .frame {
         border-color: var(--be-status-danger);
+        --_cut-border: var(--be-status-danger);
       }
 
       :host([disabled]) .frame {
@@ -130,7 +130,7 @@ export class BeInput extends LitElement {
         min-height: 1.5rem;
         padding: 0;
         border: 0;
-        border-radius: var(--be-radius-sm, 0.25rem);
+        border-radius: var(--be-radius-subtle, 0.25rem);
         background: transparent;
         color: var(--be-text-muted);
         cursor: pointer;
