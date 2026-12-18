@@ -24,6 +24,8 @@ const OBSERVABILITY_DIRS = new Set([
   'page-header',
   'kv-list',
   'json-viewer',
+  'frame',
+  'flow',
 ]);
 
 /** @type {Map<string, string>} */

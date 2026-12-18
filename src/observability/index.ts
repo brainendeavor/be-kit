@@ -15,3 +15,5 @@ export * from '../components/waterfall/index.js';
 export * from '../components/page-header/index.js';
 export * from '../components/kv-list/index.js';
 export * from '../components/json-viewer/index.js';
+export * from '../components/frame/index.js';
+export * from '../components/flow/index.js';

@@ -210,6 +210,14 @@
       "types": "./dist/components/json-viewer/index.d.ts",
       "import": "./dist/components/json-viewer/index.js"
     },
+    "./components/frame": {
+      "types": "./dist/components/frame/index.d.ts",
+      "import": "./dist/components/frame/index.js"
+    },
+    "./components/flow": {
+      "types": "./dist/components/flow/index.d.ts",
+      "import": "./dist/components/flow/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.txt": "./dist/llms.txt",

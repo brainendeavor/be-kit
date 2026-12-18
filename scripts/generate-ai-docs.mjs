@@ -37,6 +37,8 @@ const OBSERVABILITY_DIRS = new Set([
   'page-header',
   'kv-list',
   'json-viewer',
+  'frame',
+  'flow',
 ]);
 
 const FORM_DIRS = new Set(['button', 'input', 'textarea', 'checkbox', 'switch', 'select']);

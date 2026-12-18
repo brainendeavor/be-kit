@@ -53,6 +53,8 @@ export default defineConfig({
         'components/kv-list/index': resolve(__dirname, 'src/components/kv-list/index.ts'),
         'components/resize-handle/index': resolve(__dirname, 'src/components/resize-handle/index.ts'),
         'components/json-viewer/index': resolve(__dirname, 'src/components/json-viewer/index.ts'),
+        'components/frame/index': resolve(__dirname, 'src/components/frame/index.ts'),
+        'components/flow/index': resolve(__dirname, 'src/components/flow/index.ts'),
       },
       formats: ['es'],
     },
