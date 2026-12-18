@@ -6,6 +6,8 @@ import type {
 } from '@tanstack/table-core';
 
 export type BeCellValue = string | number | boolean | HTMLElement | TemplateResult | null | undefined;
+export type BeTableTone = 'neutral' | 'info' | 'success' | 'warn' | 'danger';
+export type BeTableGridlines = 'both' | 'horizontal' | 'none';
 
 export interface BeCellContext<TData> {
   row: TData;
@@ -60,6 +62,8 @@ export interface BeTableColumn<TData = Record<string, unknown>> {
   mono?: boolean;
   /** Initially hidden in column visibility state. */
   hidden?: boolean;
+  /** Optional semantic tone callback for data-conditional cell highlighting. */
+  cellTone?: (ctx: BeCellContext<TData>) => BeTableTone | undefined;
 }
 
 export type BeExportScope = 'filtered' | 'page' | 'selected';

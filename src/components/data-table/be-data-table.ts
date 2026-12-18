@@ -35,7 +35,9 @@ import type {
   BeRowClickDetail,
   BeSelectionChangeDetail,
   BeTableColumn,
+  BeTableGridlines,
   BeTableStateChangeDetail,
+  BeTableTone,
 } from './types.js';
 import { VirtualizerController } from './virtual-controller.js';
 
@@ -63,6 +65,8 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  * filtering with active filter chips, expandable sub-rows, live streaming stability,
  * client & server-side modes, row selection with bulk actions, and CSV / lazy `.xlsx` export.
  *
+ * @slot toolbar-start - Custom controls appended to the left side of the toolbar.
+ * @slot toolbar-end - Custom controls prepended to the right side of the toolbar.
  * @slot bulk-actions - Contextual actions rendered when one or more rows are selected.
  * @slot loading - Custom loading state overlay.
  * @slot empty - Custom empty state when no rows match.
@@ -77,6 +81,7 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  * @csspart viewport - Scrollable ARIA `role="grid"` viewport container.
  * @csspart header - Sticky table header group (`.thead`).
  * @csspart row - Virtualized body row element.
+ * @csspart cell - Individual grid cell element.
  *
  * @cssprop --be-table-height - Scrollable viewport height of the virtualized table body when `fill` is not set (default `26rem`).
  */
@@ -101,6 +106,23 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         flex: 1 1 auto;
         min-height: 0;
         height: 100%;
+      }
+
+      :host([compact]) {
+        --_row-h: 2rem;
+      }
+
+      :host([gridlines='horizontal']) .th,
+      :host([gridlines='horizontal']) .td,
+      :host([gridlines='horizontal']) .filter-cell,
+      :host([gridlines='none']) .th,
+      :host([gridlines='none']) .td,
+      :host([gridlines='none']) .filter-cell {
+        border-right-color: transparent;
+      }
+
+      :host([gridlines='none']) .body-row {
+        border-bottom-color: transparent;
       }
 
       .toolbar {
@@ -419,6 +441,37 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         background: var(--be-surface-hover);
       }
 
+      :host([striped]) .body-row[data-odd='true']:not([data-active='true']):not([data-tone]),
+      :host([striped]) .body-row[data-odd='true']:not([data-active='true']):not([data-tone]) .td:not([data-tone]) {
+        background: var(--be-surface-sunken);
+      }
+
+      :host([striped]) .body-row[data-odd='true']:not([data-active='true']):hover,
+      :host([striped]) .body-row[data-odd='true']:not([data-active='true']):hover .td:not([data-tone]) {
+        background: var(--be-surface-hover);
+      }
+
+      .body-row[data-tone='info']:not([data-active='true']),
+      .body-row[data-tone='info']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-info-bg);
+      }
+      .body-row[data-tone='success']:not([data-active='true']),
+      .body-row[data-tone='success']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-success-bg);
+      }
+      .body-row[data-tone='warn']:not([data-active='true']),
+      .body-row[data-tone='warn']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-warn-bg);
+      }
+      .body-row[data-tone='danger']:not([data-active='true']),
+      .body-row[data-tone='danger']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-danger-bg);
+      }
+      .body-row[data-tone='neutral']:not([data-active='true']),
+      .body-row[data-tone='neutral']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-neutral-bg);
+      }
+
       .body-row[data-active='true'] {
         background: var(--be-accent-subtle);
         box-shadow: inset 3px 0 0 var(--be-accent-primary);
@@ -443,6 +496,32 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         color: var(--be-text-primary);
         font-size: var(--be-text-sm, 0.875rem);
         transition: background-color 120ms ease;
+      }
+
+      .td[data-tone='info'] {
+        background: var(--be-status-info-bg);
+        color: var(--be-status-info);
+        font-weight: 600;
+      }
+      .td[data-tone='success'] {
+        background: var(--be-status-success-bg);
+        color: var(--be-status-success);
+        font-weight: 600;
+      }
+      .td[data-tone='warn'] {
+        background: var(--be-status-warn-bg);
+        color: var(--be-status-warn);
+        font-weight: 600;
+      }
+      .td[data-tone='danger'] {
+        background: var(--be-status-danger-bg);
+        color: var(--be-status-danger);
+        font-weight: 600;
+      }
+      .td[data-tone='neutral'] {
+        background: var(--be-status-neutral-bg);
+        color: var(--be-status-neutral);
+        font-weight: 600;
       }
 
       .align-right {
@@ -604,6 +683,22 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   @property({ type: Boolean, reflect: true })
   fill = false;
 
+  /** Enables virtualization-safe alternating zebra striping on rows. */
+  @property({ type: Boolean, reflect: true })
+  striped = false;
+
+  /** Controls cell gridlines (`'both'`, `'horizontal'`, or `'none'`). */
+  @property({ type: String, reflect: true })
+  gridlines: BeTableGridlines = 'both';
+
+  /** Enables compact 32px row density directly on this table instance. */
+  @property({ type: Boolean, reflect: true })
+  compact = false;
+
+  /** Optional callback returning a semantic tone for data-conditional row styling. */
+  @property({ attribute: false })
+  getRowTone?: (row: TData) => BeTableTone | undefined;
+
   /** Default export file prefix. */
   @property({ type: String, attribute: 'export-filename' })
   exportFilename = 'be-table-export';
@@ -623,6 +718,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   private tableInstance: Table<BeTableFeatures, TData> | null = null;
   private readonly virtualizer: VirtualizerController;
   private readonly manuallyResizedCols = new Set<string>();
+  private lastSelectedRowIndex: number | null = null;
   private effectiveRowHeight = 40;
   private hasExplicitRowHeight = false;
   private densityObserver: MutationObserver | null = null;
@@ -668,6 +764,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
   private resolveComputedRowHeight(): number {
     if (this.hasExplicitRowHeight) return this.rowHeight;
+    if (this.compact) return 32;
     if (typeof window !== 'undefined' && typeof getComputedStyle === 'function') {
       const raw = getComputedStyle(this).getPropertyValue('--be-table-row-height').trim();
       if (raw.endsWith('px')) {
@@ -696,10 +793,12 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   }
 
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('rowHeight')) {
-      const prev = changed.get('rowHeight');
-      if (prev !== undefined || this.hasAttribute('row-height') || this.rowHeight !== 40) {
-        this.hasExplicitRowHeight = true;
+    if (changed.has('rowHeight') || changed.has('compact')) {
+      if (changed.has('rowHeight')) {
+        const prev = changed.get('rowHeight');
+        if (prev !== undefined || this.hasAttribute('row-height') || this.rowHeight !== 40) {
+          this.hasExplicitRowHeight = true;
+        }
       }
       this.effectiveRowHeight = this.resolveComputedRowHeight();
       this.virtualizer.measure();
@@ -877,13 +976,38 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     this.emitTableState();
   }
 
-  private toggleRowSelection(rowId: string): void {
+  private toggleRowSelection(rowId: string, rowIndex?: number, shiftKey = false): void {
     const next = { ...this.rowSelection };
-    if (next[rowId]) {
+    const rows = this.getRows();
+
+    if (
+      shiftKey &&
+      rowIndex !== undefined &&
+      this.lastSelectedRowIndex !== null &&
+      rows.length > 0
+    ) {
+      const start = Math.min(this.lastSelectedRowIndex, rowIndex);
+      const end = Math.max(this.lastSelectedRowIndex, rowIndex);
+      const shouldSelect = !next[rowId];
+      for (let i = start; i <= end; i += 1) {
+        const r = rows[i];
+        if (!r) continue;
+        if (shouldSelect) {
+          next[r.id] = true;
+        } else {
+          delete next[r.id];
+        }
+      }
+    } else if (next[rowId]) {
       delete next[rowId];
     } else {
       next[rowId] = true;
     }
+
+    if (rowIndex !== undefined) {
+      this.lastSelectedRowIndex = rowIndex;
+    }
+
     this.rowSelection = next;
     emitEvent<BeSelectionChangeDetail>(this, 'be-selection-change', {
       selectedIds: Object.keys(next).filter((k) => next[k]),
@@ -949,6 +1073,11 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+  }
+
+  private resetColumnWidth(col: BeTableColumn<TData>): void {
+    this.manuallyResizedCols.delete(col.id);
+    this.columnWidths = { ...this.columnWidths, [col.id]: col.width ?? 160 };
   }
 
   private getExportData(scope: BeExportScope): {
@@ -1071,6 +1200,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
     const selectedCount = Object.values(this.rowSelection).filter(Boolean).length;
     const allVisibleSelected = rows.length > 0 && rows.every((r) => this.rowSelection[r.id]);
+    const someVisibleSelected = rows.some((r) => this.rowSelection[r.id]);
     const hasFilterRow = orderedCols.some((c) => c.filterable);
     const totalCount =
       this.manualPagination && this.totalRows !== undefined
@@ -1095,8 +1225,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       this.setGlobalSearch((e.target as HTMLInputElement).value)}
                   />
                 </label>
+                <slot name="toolbar-start"></slot>
               </div>
               <div class="toolbar-right">
+                <slot name="toolbar-end"></slot>
                 <div class="col-menu-wrap">
                   <button
                     class="tb-btn"
@@ -1238,6 +1370,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                         type="checkbox"
                         aria-label="Select all visible rows"
                         .checked=${allVisibleSelected}
+                        .indeterminate=${someVisibleSelected && !allVisibleSelected}
                         @change=${this.toggleAllRows}
                       />
                     </div>
@@ -1310,8 +1443,13 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       : html`
                           <div
                             class="resizer"
+                            title="Drag to resize, double-click to reset"
                             data-resizing=${this.resizingColId === col.id ? 'true' : 'false'}
                             @pointerdown=${(e: PointerEvent) => this.startResize(e, col)}
+                            @dblclick=${(e: MouseEvent) => {
+                              e.stopPropagation();
+                              this.resetColumnWidth(col);
+                            }}
                           ></div>
                         `}
                   </div>
@@ -1408,6 +1546,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       const isExpanded = row.getIsExpanded();
                       const isSelected = Boolean(this.rowSelection[row.id]);
                       const isActive = this.activeRowId !== '' && this.activeRowId === row.id;
+                      const rowTone = this.getRowTone?.(row.original);
 
                       return html`
                         <div
@@ -1424,6 +1563,8 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                             aria-current=${isActive ? 'true' : nothing}
                             data-active=${isActive ? 'true' : 'false'}
                             data-selected=${isSelected ? 'true' : 'false'}
+                            data-odd=${vItem.index % 2 === 1 ? 'true' : 'false'}
+                            data-tone=${rowTone ?? nothing}
                             @click=${() => {
                               emitEvent<BeRowClickDetail<TData>>(this, 'be-row-click', {
                                 row: row.original,
@@ -1444,7 +1585,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                       type="checkbox"
                                       aria-label="Select row ${row.id}"
                                       .checked=${isSelected}
-                                      @change=${() => this.toggleRowSelection(row.id)}
+                                      @click=${(e: MouseEvent) => {
+                                        e.stopPropagation();
+                                        this.toggleRowSelection(row.id, vItem.index, e.shiftKey);
+                                      }}
                                     />
                                   </div>
                                 `
@@ -1480,15 +1624,15 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
                             ${orderedCols.map((col, colIdx) => {
                               const rawVal = row.getValue(col.id);
-                              const rendered = col.cell
-                                ? col.cell({
-                                    row: row.original,
-                                    rowId: row.id,
-                                    rowIndex: vItem.index,
-                                    columnId: col.id,
-                                    value: rawVal,
-                                  })
-                                : (rawVal ?? '');
+                              const cellCtx = {
+                                row: row.original,
+                                rowId: row.id,
+                                rowIndex: vItem.index,
+                                columnId: col.id,
+                                value: rawVal,
+                              };
+                              const rendered = col.cell ? col.cell(cellCtx) : (rawVal ?? '');
+                              const cellTone = col.cellTone?.(cellCtx);
                               const pinClass =
                                 col.pin === 'left'
                                   ? 'pinned-left'
@@ -1509,9 +1653,11 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
                               return html`
                                 <div
+                                  part="cell"
                                   class="td ${pinClass} ${align === 'right' ? 'align-right' : align === 'center' ? 'align-center' : ''} ${col.numeric ? 'be-tabular' : ''} ${col.mono ? 'be-mono' : ''}"
                                   role="gridcell"
                                   data-cell="${vItem.index}-${colIdx}"
+                                  data-tone=${cellTone ?? nothing}
                                   tabindex=${isFocused ? 0 : -1}
                                   style=${colStyle}
                                   @focus=${() => {

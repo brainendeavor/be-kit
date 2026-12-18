@@ -14,5 +14,7 @@ export type {
   BeRowClickDetail,
   BeSelectionChangeDetail,
   BeTableColumn,
+  BeTableGridlines,
   BeTableStateChangeDetail,
+  BeTableTone,
 } from './types.js';
