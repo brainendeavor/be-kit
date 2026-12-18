@@ -43,7 +43,9 @@ export interface BeJsonCopyDetail {
  * @fires {CustomEvent<BeJsonCopyDetail>} be-copy - Emitted when a node path or JSON value is copied (`{ path, value }`).
  *
  * @csspart base - Outer viewer frame.
- * @csspart toolbar - Top controls and mode toggle bar.
+ * @csspart toolbar - Top mode switcher and copy bar.
+ * @csspart mode-switch - Segmented `Tree | Raw` mode toggle group.
+ * @csspart tree-actions - Inline `Expand all` / `Collapse all` action strip inside tree mode.
  * @csspart query-input - `jq`-style query `<input>` element.
  * @csspart body - Scrollable content region.
  * @csspart tree - Interactive collapsible tree container.
@@ -85,6 +87,82 @@ export class BeJsonViewer extends LitElement {
         padding: var(--be-space-2, 0.5rem) var(--be-space-3, 0.75rem);
         background: var(--be-surface-raised);
         border-bottom: 1px solid var(--be-border-subtle);
+        font-size: var(--be-text-xs, 0.75rem);
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        gap: 2px;
+        background: var(--be-surface-sunken);
+        border: 1px solid var(--be-border-subtle);
+        border-radius: var(--be-radius-subtle, 0.25rem);
+      }
+
+      .mode-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 1.5rem;
+        padding: 0 0.625rem;
+        border: 1px solid transparent;
+        border-radius: calc(var(--be-radius-subtle, 0.25rem) - 1px);
+        background: transparent;
+        color: var(--be-text-secondary);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+      }
+
+      .mode-btn:hover {
+        color: var(--be-text-primary);
+      }
+
+      .mode-btn[aria-pressed='true'] {
+        background: var(--be-surface-bg);
+        color: var(--be-text-primary);
+        border-color: var(--be-border-strong);
+        box-shadow: var(--be-shadow-sm);
+        font-weight: 600;
+      }
+
+      .tree-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--be-space-1, 0.25rem);
+        margin-bottom: var(--be-space-2, 0.5rem);
+        padding-bottom: var(--be-space-1, 0.25rem);
+        border-bottom: 1px dashed var(--be-border-subtle);
+      }
+
+      .tree-action-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.5rem;
+        padding: 0 0.45rem;
+        border: 1px solid transparent;
+        border-radius: var(--be-radius-subtle, 0.25rem);
+        background: transparent;
+        color: var(--be-text-secondary);
+        font-family: var(--be-font-sans, system-ui, sans-serif);
+        font-size: var(--be-text-xs, 0.75rem);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .tree-action-btn:hover {
+        background: var(--be-surface-hover);
+        color: var(--be-text-primary);
+        border-color: var(--be-border-subtle);
+      }
+
+      .tree-action-sep {
+        color: var(--be-border-strong);
+        user-select: none;
         font-size: var(--be-text-xs, 0.75rem);
       }
 
@@ -591,10 +669,10 @@ export class BeJsonViewer extends LitElement {
     return html`
       <div part="base" class="frame" role="region" aria-label=${this.label}>
         <div part="toolbar" class="toolbar">
-          <div class="toolbar-group">
+          <div part="mode-switch" class="mode-switch" role="group" aria-label="View mode">
             <button
               type="button"
-              class="tb-btn"
+              class="mode-btn"
               aria-pressed=${this.mode === 'tree' ? 'true' : 'false'}
               @click=${() => (this.mode = 'tree')}
             >
@@ -602,20 +680,12 @@ export class BeJsonViewer extends LitElement {
             </button>
             <button
               type="button"
-              class="tb-btn"
+              class="mode-btn"
               aria-pressed=${this.mode === 'raw' ? 'true' : 'false'}
               @click=${() => (this.mode = 'raw')}
             >
               Raw
             </button>
-            ${this.mode === 'tree'
-              ? html`
-                  <button type="button" class="tb-btn" @click=${this.expandAll}>Expand all</button>
-                  <button type="button" class="tb-btn" @click=${this.collapseAll}>
-                    Collapse all
-                  </button>
-                `
-              : nothing}
           </div>
           <div class="toolbar-group">
             <be-copy-button
@@ -684,7 +754,20 @@ export class BeJsonViewer extends LitElement {
               ? html`<div class="empty-msg">No matching JSON results.</div>`
               : this.mode === 'raw'
                 ? html`<pre part="raw" class="raw-pre"><code>${renderHighlightedJson(rawText)}</code></pre>`
-                : html`<div part="tree">${this.renderNode(displayPayload, '.', 0)}</div>`}
+                : html`
+                    <div part="tree">
+                      <div part="tree-actions" class="tree-actions">
+                        <button type="button" class="tree-action-btn" @click=${this.expandAll}>
+                          Expand all
+                        </button>
+                        <span class="tree-action-sep" aria-hidden="true">·</span>
+                        <button type="button" class="tree-action-btn" @click=${this.collapseAll}>
+                          Collapse all
+                        </button>
+                      </div>
+                      ${this.renderNode(displayPayload, '.', 0)}
+                    </div>
+                  `}
         </div>
       </div>
     `;
