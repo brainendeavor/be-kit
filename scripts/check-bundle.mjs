@@ -3,29 +3,25 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
-const requiredArtifacts = [
-  'dist/index.js',
-  'dist/index.d.ts',
-  'dist/tokens.css',
-  'dist/autoloader.js',
-  'dist/custom-elements.json',
-  'dist/jsx.d.ts',
-  'dist/observability/index.js',
-  'dist/components/button/index.js',
-  'dist/components/data-table/index.js',
-];
+const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
 
-for (const file of requiredArtifacts) {
-  const full = resolve(file);
-  if (!existsSync(full) || statSync(full).size === 0) {
-    throw new Error(`Missing or empty build artifact: ${file}`);
+// Verify every subpath target declared in package.json "exports" exists and is non-empty.
+for (const [subpath, target] of Object.entries(pkg.exports ?? {})) {
+  const paths = typeof target === 'string' ? [target] : Object.values(target);
+  for (const file of paths) {
+    const full = resolve(file);
+    if (!existsSync(full) || statSync(full).size === 0) {
+      throw new Error(`Missing or empty exported build artifact for "${subpath}": ${file}`);
+    }
   }
 }
 
-// Verify tree-shaking: bundling a single component (<be-button>) must NOT pull
-// in <be-data-table>, write-excel-file, anchor-fallback, or observability pack.
+// Verify tree-shaking & side-effect preservation: bundling a side-effect-only
+// import of <be-button> must KEEP customElements registration ("be-button")
+// and must NOT pull in <be-data-table>, write-excel-file, anchor-fallback, or observability pack.
 const virtualEntryId = '\0be-tree-shake-entry';
 const result = await build({
+  configFile: false,
   logLevel: 'silent',
   build: {
     write: false,
@@ -42,7 +38,7 @@ const result = await build({
           },
           load(id) {
             if (id === virtualEntryId) {
-              return `export { BeButton } from '${resolve('dist/components/button/index.js')}';`;
+              return `import '${resolve('dist/components/button/index.js')}';`;
             }
             return null;
           },
@@ -56,6 +52,49 @@ const outputs = Array.isArray(result) ? result : [result];
 const chunk = outputs[0]?.output?.find((o) => o.type === 'chunk');
 if (!chunk || chunk.type !== 'chunk') {
   throw new Error('Failed to produce bundled chunk for <be-button> tree-shaking check.');
+}
+
+if (!chunk.code.includes('be-button')) {
+  throw new Error(
+    'Side-effect violation: side-effect-only import of <be-button> had its customElements registration tree-shaken away.',
+  );
+}
+
+// Verify autoloader side-effect-only import is not tree-shaken away.
+const autoloaderEntryId = '\0be-autoloader-entry';
+const autoloaderResult = await build({
+  configFile: false,
+  logLevel: 'silent',
+  build: {
+    write: false,
+    minify: 'esbuild',
+    rollupOptions: {
+      input: autoloaderEntryId,
+      external: [/^lit(\/.*)?$/],
+      plugins: [
+        {
+          name: 'virtual-autoloader-entry',
+          resolveId(id) {
+            if (id === autoloaderEntryId) return id;
+            return null;
+          },
+          load(id) {
+            if (id === autoloaderEntryId) {
+              return `import '${resolve('dist/autoloader.js')}';`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+  },
+});
+const autoloaderOutputs = Array.isArray(autoloaderResult) ? autoloaderResult : [autoloaderResult];
+const autoloaderChunk = autoloaderOutputs[0]?.output?.find((o) => o.type === 'chunk');
+if (!autoloaderChunk || autoloaderChunk.type !== 'chunk' || !autoloaderChunk.code.includes('MutationObserver')) {
+  throw new Error(
+    'Side-effect violation: side-effect-only import of autoloader was tree-shaken away.',
+  );
 }
 
 const forbidden = [
