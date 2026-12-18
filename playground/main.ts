@@ -627,6 +627,29 @@ if (demoJsonViewer) {
     ],
   };
 }
+
+const demoFlow = document.querySelector<
+  HTMLElement & { nodes: unknown[]; edges: unknown[]; activeNodeId: string }
+>('#demo-flow');
+if (demoFlow) {
+  demoFlow.nodes = [
+    { id: 'gw', label: 'API Gateway', kind: 'ingress', subtitle: 'us-east-1', metric: '142k/s', tone: 'success' },
+    { id: 'auth', label: 'Auth Edge', kind: 'service', subtitle: 'jwt-verify', metric: '2.1ms', tone: 'success' },
+    { id: 'pg', label: 'Spectra PG', kind: 'db', subtitle: 'primary-01', metric: '48.2ms', tone: 'warn' },
+    { id: 'redis', label: 'Redis Cache', kind: 'cache', subtitle: 'hit 98.4%', metric: '0.8ms', tone: 'success' },
+  ];
+  demoFlow.edges = [
+    { from: 'gw', to: 'auth', label: 'gRPC' },
+    { from: 'auth', to: 'pg', label: 'SQL', tone: 'warn', animated: true },
+    { from: 'auth', to: 'redis', label: 'GET' },
+  ];
+  demoFlow.addEventListener('be-node-select', (e) => {
+    const detail = (e as CustomEvent<{ nodeId: string }>).detail;
+    demoFlow.activeNodeId = detail.nodeId;
+    const status = document.querySelector('#obs-status');
+    if (status) status.textContent = `Last observability action: flow-node=${detail.nodeId}`;
+  });
+}
 let logSeq = 1;
 const LEVELS = ['debug', 'info', 'warn', 'error'] as const;
 function makeLogEntries(count: number): BeLogEntry[] {

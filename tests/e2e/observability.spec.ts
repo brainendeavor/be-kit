@@ -107,18 +107,46 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
     const resetWidth = await leftPane.evaluate((el) => Math.round(el.getBoundingClientRect().width));
     expect(resetWidth).toBe(180);
 
-    // <be-json-viewer> jq-lite filtering & Raw/Tree toggle
+    // <be-json-viewer> Option 1B toolbar + jq-lite filtering & Raw/Tree toggle
     const viewer = page.locator('#demo-json-viewer');
+    await expect(viewer.locator('[part="mode-switch"]')).toBeVisible();
+    await expect(viewer.locator('[part="tree"] [part="tree-actions"]')).toBeVisible();
+
     const queryInput = viewer.locator('[part="query-input"]');
     await queryInput.fill('.spans[] | select(.ms > 20) | .name');
     await expect(viewer.locator('[part="body"]')).toContainText('http.request');
     await expect(viewer.locator('[part="body"]')).toContainText('pg.query');
     await expect(viewer.locator('[part="body"]')).not.toContainText('cache.set');
 
-    // Switch to Raw mode
+    // Switch to Raw mode -> tree-actions disappears with tree
     await viewer.getByRole('button', { name: 'Raw' }).click();
     await expect(viewer.locator('[part="raw"]')).toBeVisible();
+    await expect(viewer.locator('[part="tree-actions"]')).toHaveCount(0);
     await expect(viewer.locator('[part="raw"] .tok-string').first()).toBeVisible();
+  });
+
+  test('cascades nested <be-frame> collapse/expand and selects nodes in <be-flow>', async ({
+    page,
+  }) => {
+    await page.goto('/playground.html');
+
+    const rootFrame = page.locator('#demo-frame-root');
+    const podFrame = page.locator('#demo-frame-pod');
+    await expect(podFrame).toHaveAttribute('open', '');
+
+    await rootFrame.getByRole('button', { name: 'Collapse nested' }).click();
+    await expect(podFrame).not.toHaveAttribute('open', '');
+
+    await rootFrame.getByRole('button', { name: 'Expand nested' }).click();
+    await expect(podFrame).toHaveAttribute('open', '');
+
+    const flow = page.locator('#demo-flow');
+    await flow.locator('[part="node"][data-node-id="pg"]').click();
+    await expect(page.locator('#obs-status')).toContainText('flow-node=pg');
+    await expect(flow.locator('[part="node"][data-node-id="pg"]')).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
   });
 
   test('passes axe-core audit on Observability Pack in light and dark modes', async ({ page }) => {

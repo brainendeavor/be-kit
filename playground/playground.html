@@ -535,6 +535,37 @@
 
           <be-json-viewer id="demo-json-viewer" label="Trace payload inspector"></be-json-viewer>
 
+          <be-frame
+            id="demo-frame-root"
+            kind="CLUSTER"
+            heading="prod-us-east"
+            subtitle="2 workloads"
+            collapsible
+            cascade-controls
+          >
+            <be-badge slot="meta" tone="warn" dot size="sm">1 degraded</be-badge>
+            <be-button slot="actions" size="sm" variant="secondary">Inspect</be-button>
+
+            <be-frame
+              id="demo-frame-pod"
+              kind="POD"
+              heading="api-gateway-7d9f8"
+              subtitle="10.0.4.12"
+              tone="warn"
+              layout="grid"
+              collapsible
+              interactive
+              value="api-gateway-7d9f8"
+            >
+              <be-badge slot="meta" tone="warn" size="sm">2/3 healthy</be-badge>
+              <be-tile label="app-server" subtitle="v2.4.1 · 128Mi" metric="24ms" tone="success" interactive value="app-server"></be-tile>
+              <be-tile label="envoy-proxy" subtitle="sidecar · 42Mi" metric="1.2ms" tone="success" interactive value="envoy-proxy"></be-tile>
+              <be-tile label="log-shipper" subtitle="restarts: 4" metric="OOM" tone="danger" interactive value="log-shipper"></be-tile>
+            </be-frame>
+          </be-frame>
+
+          <be-flow id="demo-flow" label="Service telemetry flow"></be-flow>
+
           <p id="obs-status" class="pg-subtitle">Last observability action: none</p>
         </div>
 

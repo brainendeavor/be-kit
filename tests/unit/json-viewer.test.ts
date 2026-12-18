@@ -48,7 +48,9 @@ describe('<be-json-viewer>', () => {
     document.body.appendChild(viewer);
     await viewer.updateComplete;
 
+    expect(viewer.shadowRoot?.querySelector('[part="mode-switch"]')).toBeTruthy();
     expect(viewer.shadowRoot?.querySelector('[part="tree"]')).toBeTruthy();
+    expect(viewer.shadowRoot?.querySelector('[part="tree"] [part="tree-actions"]')).toBeTruthy();
     expect(viewer.shadowRoot?.textContent).toContain('spectra-pg');
 
     // Filter with jq-lite via query input

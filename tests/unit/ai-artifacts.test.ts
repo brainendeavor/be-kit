@@ -25,12 +25,15 @@ describe('AI agent artifacts & type metadata', () => {
       }
     }
 
-    expect(tagNames.length).toBeGreaterThanOrEqual(44);
+    expect(tagNames.length).toBeGreaterThanOrEqual(47);
     expect(tagNames).toContain('be-page-header');
     expect(tagNames).toContain('be-kv-list');
     expect(tagNames).toContain('be-kv-item');
     expect(tagNames).toContain('be-resize-handle');
     expect(tagNames).toContain('be-json-viewer');
+    expect(tagNames).toContain('be-frame');
+    expect(tagNames).toContain('be-tile');
+    expect(tagNames).toContain('be-flow');
     for (const tag of tagNames) {
       expect(llmsTxt).toContain(`\`<${tag}>\``);
     }
@@ -90,11 +93,16 @@ describe('AI agent artifacts & type metadata', () => {
     expect(jsxDts).toContain('CustomEvent<BeKvCopyDetail>');
     expect(jsxDts).toContain('CustomEvent<BeResizeDetail>');
     expect(jsxDts).toContain('CustomEvent<BeJsonQueryChangeDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeFrameToggleDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeFlowNodeSelectDetail>');
     expect(jsxDts).toContain("'be-page-header'");
     expect(jsxDts).toContain("'be-kv-list'");
     expect(jsxDts).toContain("'be-kv-item'");
     expect(jsxDts).toContain("'be-resize-handle'");
     expect(jsxDts).toContain("'be-json-viewer'");
+    expect(jsxDts).toContain("'be-frame'");
+    expect(jsxDts).toContain("'be-tile'");
+    expect(jsxDts).toContain("'be-flow'");
   });
 
   it('validates all curated THEME_PRESETS and passes WCAG 2.2 AA contrast audits', () => {
