@@ -12,3 +12,5 @@ export * from '../components/progress/index.js';
 export * from '../components/sparkline/index.js';
 export * from '../components/log-viewer/index.js';
 export * from '../components/waterfall/index.js';
+export * from '../components/page-header/index.js';
+export * from '../components/kv-list/index.js';

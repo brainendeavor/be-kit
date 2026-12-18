@@ -49,6 +49,8 @@ export default defineConfig({
         'components/sparkline/index': resolve(__dirname, 'src/components/sparkline/index.ts'),
         'components/log-viewer/index': resolve(__dirname, 'src/components/log-viewer/index.ts'),
         'components/waterfall/index': resolve(__dirname, 'src/components/waterfall/index.ts'),
+        'components/page-header/index': resolve(__dirname, 'src/components/page-header/index.ts'),
+        'components/kv-list/index': resolve(__dirname, 'src/components/kv-list/index.ts'),
       },
       formats: ['es'],
     },

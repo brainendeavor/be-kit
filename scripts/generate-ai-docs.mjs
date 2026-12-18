@@ -34,6 +34,8 @@ const OBSERVABILITY_DIRS = new Set([
   'sparkline',
   'log-viewer',
   'waterfall',
+  'page-header',
+  'kv-list',
 ]);
 
 const FORM_DIRS = new Set(['button', 'input', 'textarea', 'checkbox', 'switch', 'select']);
@@ -248,7 +250,7 @@ const llmsLines = [
   '6. **Icons**: Built-in chrome icons work automatically. For app icons, register SVGs via `registerIcon(name, svg)` or `registerIconLibrary("lucide", resolver, { setAsDefault: true })` from `@brainendeavor/be-kit/components/icon`.',
   '7. **Imperative helpers**: Use `confirmDialog(...)` from `components/dialog` and `toast.show(...)` from `components/toast` for one-shot dialogs/toasts.',
   '',
-  '## Component Catalog (39 Custom Elements)',
+  `## Component Catalog (${components.length} Custom Elements)`,
   '',
 ];
 

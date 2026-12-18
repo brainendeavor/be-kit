@@ -194,6 +194,14 @@
       "types": "./dist/components/waterfall/index.d.ts",
       "import": "./dist/components/waterfall/index.js"
     },
+    "./components/page-header": {
+      "types": "./dist/components/page-header/index.d.ts",
+      "import": "./dist/components/page-header/index.js"
+    },
+    "./components/kv-list": {
+      "types": "./dist/components/kv-list/index.d.ts",
+      "import": "./dist/components/kv-list/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.txt": "./dist/llms.txt",

@@ -46,6 +46,9 @@ const LOADERS: Record<string, Loader> = {
   'be-sparkline': () => import('./components/sparkline/index.js'),
   'be-log-viewer': () => import('./components/log-viewer/index.js'),
   'be-waterfall': () => import('./components/waterfall/index.js'),
+  'be-page-header': () => import('./components/page-header/index.js'),
+  'be-kv-list': () => import('./components/kv-list/index.js'),
+  'be-kv-item': () => import('./components/kv-list/index.js'),
 };
 
 const pending = new Set<string>();

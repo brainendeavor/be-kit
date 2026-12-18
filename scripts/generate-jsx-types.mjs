@@ -21,6 +21,8 @@ const OBSERVABILITY_DIRS = new Set([
   'sparkline',
   'log-viewer',
   'waterfall',
+  'page-header',
+  'kv-list',
 ]);
 
 /** @type {Map<string, string>} */
