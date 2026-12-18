@@ -207,7 +207,8 @@
             <div class="pg-shell-frame">
               <be-app-shell id="demo-shell" nav-label="Demo console navigation">
                 <span slot="topbar"><strong>Console Preview</strong></span>
-                <be-nav-group slot="nav" heading="Observability">
+                <be-nav-group id="demo-nav-group-obs" slot="nav" heading="Observability" collapsible open>
+                  <be-badge slot="heading-end" tone="success" dot size="sm">OK</be-badge>
                   <be-nav-item value="overview" active>
                     <be-icon slot="icon" name="info"></be-icon>
                     Overview
@@ -218,7 +219,7 @@
                     <be-badge slot="badge" tone="accent" size="sm">12</be-badge>
                   </be-nav-item>
                 </be-nav-group>
-                <be-nav-group slot="nav" heading="System">
+                <be-nav-group id="demo-nav-group-sys" slot="nav" heading="System" collapsible open>
                   <be-nav-item value="alerts">
                     <be-icon slot="icon" name="alert-triangle"></be-icon>
                     Alerts
@@ -456,6 +457,22 @@
         </div>
 
         <div class="pg-stack">
+          <be-page-header
+            id="demo-page-header"
+            heading="Query Inspector"
+            subtitle="Live execution telemetry and structured span metadata"
+            bordered
+          >
+            <be-badge slot="prefix" tone="accent">SQL</be-badge>
+            <be-button slot="actions" size="sm" variant="secondary">Inspect Plan</be-button>
+          </be-page-header>
+
+          <be-kv-list id="demo-kv-list">
+            <be-kv-item label="Trace ID" value="tr_94f81a2b00c1" mono copyable></be-kv-item>
+            <be-kv-item label="Service" value="spectra-pg"></be-kv-item>
+            <be-kv-item label="P99 Latency" value="18.4 ms" mono></be-kv-item>
+          </be-kv-list>
+
           <div class="pg-kpi-row">
             <be-stat label="Ingest Throughput" value="142.8k" unit="msg/s" delta="+8.4%" trend="up" tone="success">
               <be-sparkline id="demo-sparkline-1" label="Throughput trend"></be-sparkline>

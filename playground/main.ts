@@ -461,7 +461,7 @@ function makeTelemetryRows(count: number): TelemetryRow[] {
 
 const tableColumns: BeTableColumn<TelemetryRow>[] = [
   { id: 'id', header: 'Request ID', accessorKey: 'id', width: 140, pin: 'left', mono: true, filterable: true },
-  { id: 'service', header: 'Service', accessorKey: 'service', width: 150, filterable: true },
+  { id: 'service', header: 'Service', accessorKey: 'service', width: 150, grow: 1, filterable: true },
   {
     id: 'region',
     header: 'Region',

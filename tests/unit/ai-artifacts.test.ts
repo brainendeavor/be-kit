@@ -14,7 +14,7 @@ describe('AI agent artifacts & type metadata', () => {
     const cem = JSON.parse(readFileSync(resolve(ROOT, 'dist/custom-elements.json'), 'utf8'));
     const llmsTxt = readFileSync(resolve(ROOT, 'dist/llms.txt'), 'utf8');
 
-    expect(Buffer.byteLength(llmsTxt, 'utf8')).toBeLessThan(12 * 1024);
+    expect(Buffer.byteLength(llmsTxt, 'utf8')).toBeLessThan(14 * 1024);
 
     const tagNames: string[] = [];
     for (const mod of cem.modules ?? []) {
@@ -25,7 +25,10 @@ describe('AI agent artifacts & type metadata', () => {
       }
     }
 
-    expect(tagNames.length).toBeGreaterThanOrEqual(39);
+    expect(tagNames.length).toBeGreaterThanOrEqual(42);
+    expect(tagNames).toContain('be-page-header');
+    expect(tagNames).toContain('be-kv-list');
+    expect(tagNames).toContain('be-kv-item');
     for (const tag of tagNames) {
       expect(llmsTxt).toContain(`\`<${tag}>\``);
     }
@@ -81,6 +84,11 @@ describe('AI agent artifacts & type metadata', () => {
     expect(jsxDts).toContain('BeTableColumn<any>');
     expect(jsxDts).toContain('CustomEvent<BeRowClickDetail<any>>');
     expect(jsxDts).toContain('CustomEvent<BeCommandSelectDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeNavGroupToggleDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeKvCopyDetail>');
+    expect(jsxDts).toContain("'be-page-header'");
+    expect(jsxDts).toContain("'be-kv-list'");
+    expect(jsxDts).toContain("'be-kv-item'");
   });
 
   it('validates all curated THEME_PRESETS and passes WCAG 2.2 AA contrast audits', () => {

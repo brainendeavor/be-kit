@@ -61,6 +61,47 @@ test.describe('Phase 2 Batch 1 — Icons, App Shell & Display', () => {
     await expect(page.locator('#shell-status')).toContainText('logs');
   });
 
+  test('supports collapsible <be-nav-group> accordion, cancelable be-toggle, and <be-app-shell main-fill>', async ({
+    page,
+  }) => {
+    await page.goto('/playground.html');
+    await page.getByRole('tab', { name: /App Shell/i }).click();
+
+    const group = page.locator('#demo-nav-group-obs');
+    const trigger = group.getByRole('button', { name: /Observability/i });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(group.locator('[slot="heading-end"]')).toContainText('OK');
+
+    // Controlled-state preventDefault blocks collapsing
+    await page.evaluate(() => {
+      document.querySelector('#demo-nav-group-obs')!.addEventListener(
+        'be-toggle',
+        (e) => e.preventDefault(),
+        { once: true },
+      );
+    });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Unblocked toggle collapses group
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(group).not.toHaveAttribute('open', '');
+
+    // Toggle main-fill on <be-app-shell> and verify flex + overflow: hidden
+    const mainStyles = await page.locator('#demo-shell').evaluate((el) => {
+      el.setAttribute('main-fill', '');
+      const main = el.shadowRoot!.querySelector<HTMLElement>('[part="main"]')!;
+      const cs = getComputedStyle(main);
+      return { display: cs.display, flexDirection: cs.flexDirection, overflow: cs.overflow };
+    });
+    expect(mainStyles).toEqual({
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden',
+    });
+  });
+
   test('dismisses <be-alert> and honors cancelable be-dismiss', async ({ page }) => {
     await page.goto('/playground.html');
 

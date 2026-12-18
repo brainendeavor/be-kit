@@ -68,6 +68,25 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
     await expect(logViewer.locator('.lvl').first()).toHaveText('error');
   });
 
+  test('renders <be-page-header> and copies from <be-kv-list> / <be-kv-item>', async ({ page }) => {
+    await page.goto('/playground.html');
+
+    const header = page.locator('#demo-page-header');
+    await expect(header.locator('[part="heading"]')).toHaveText('Query Inspector');
+    await expect(header.locator('[part="subtitle"]')).toContainText('Live execution telemetry');
+    await expect(header.locator('[slot="prefix"]')).toHaveText('SQL');
+    await expect(header.locator('[slot="actions"]')).toContainText('Inspect Plan');
+
+    const kvList = page.locator('#demo-kv-list');
+    const traceItem = kvList.locator('be-kv-item').first();
+    await expect(traceItem.locator('[part="label"]')).toHaveText('Trace ID');
+    await expect(traceItem.locator('[part="value"]')).toHaveText('tr_94f81a2b00c1');
+
+    const copyBtn = traceItem.locator('[part="copy-button"]');
+    await copyBtn.click();
+    await expect(copyBtn).toHaveAttribute('data-copied', 'true');
+  });
+
   test('passes axe-core audit on Observability Pack in light and dark modes', async ({ page }) => {
     await page.goto('/playground.html');
 
