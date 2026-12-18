@@ -72,7 +72,13 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  * @fires {CustomEvent<BeSelectionChangeDetail>} be-selection-change - Emitted when row selection changes (`{ selectedIds }`).
  * @fires {CustomEvent<BeExpandChangeDetail>} be-expand-change - Cancelable event emitted when a row expands/collapses.
  * @fires {CustomEvent<BeTableStateChangeDetail>} be-table-state-change - Emitted when sorting, filters, search, or pagination changes.
- * @cssprop --be-table-height - Scrollable viewport height of the virtualized table body (default `28rem`).
+ *
+ * @csspart toolbar - Top search, column visibility, and export toolbar.
+ * @csspart viewport - Scrollable ARIA `role="grid"` viewport container.
+ * @csspart header - Sticky table header group (`.thead`).
+ * @csspart row - Virtualized body row element.
+ *
+ * @cssprop --be-table-height - Scrollable viewport height of the virtualized table body when `fill` is not set (default `26rem`).
  */
 export class BeDataTable<TData extends RowData = Record<string, unknown>> extends LitElement {
   static override styles = [
@@ -91,7 +97,14 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         --_row-h: var(--be-table-row-height, 2.5rem);
       }
 
+      :host([fill]) {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100%;
+      }
+
       .toolbar {
+        flex-shrink: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -190,6 +203,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       }
 
       .bulk-bar {
+        flex-shrink: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -204,6 +218,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       }
 
       .chips-bar {
+        flex-shrink: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -240,6 +255,12 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         height: var(--be-table-height, 26rem);
         width: 100%;
         background: var(--be-surface-bg);
+      }
+
+      :host([fill]) .viewport {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
       }
 
       .grid-inner {
@@ -311,6 +332,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
       .filter-row {
         display: flex;
+        width: 100%;
         background: var(--be-surface-raised);
         border-top: 1px solid var(--be-border-subtle);
       }
@@ -386,6 +408,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         border-bottom: 1px solid var(--be-border-subtle);
         background: var(--be-surface-bg);
         cursor: pointer;
+        transition: background-color 120ms ease, box-shadow 120ms ease;
       }
 
       .body-row:hover {
@@ -398,16 +421,28 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
       .body-row[data-active='true'] {
         background: var(--be-accent-subtle);
+        box-shadow: inset 3px 0 0 var(--be-accent-primary);
       }
 
       .body-row[data-active='true'] .td {
         background: var(--be-accent-subtle);
       }
 
+      .body-row[data-active='true'] > .td:first-child {
+        box-shadow: inset 3px 0 0 var(--be-accent-primary);
+      }
+
+      .body-row[data-active='true'] > .td.pinned-left:first-child {
+        box-shadow:
+          inset 3px 0 0 var(--be-accent-primary),
+          2px 0 4px -2px oklch(10% 0.01 255 / 0.16);
+      }
+
       .td {
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         font-size: var(--be-text-sm, 0.875rem);
+        transition: background-color 120ms ease;
       }
 
       .align-right {
@@ -473,6 +508,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       }
 
       .footer {
+        flex-shrink: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -561,6 +597,13 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   @property({ type: Boolean, attribute: 'hide-toolbar' })
   hideToolbar = false;
 
+  /**
+   * Expands the table to fill remaining flex/grid container height without
+   * setting a fixed `--be-table-height`.
+   */
+  @property({ type: Boolean, reflect: true })
+  fill = false;
+
   /** Default export file prefix. */
   @property({ type: String, attribute: 'export-filename' })
   exportFilename = 'be-table-export';
@@ -579,6 +622,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
   private tableInstance: Table<BeTableFeatures, TData> | null = null;
   private readonly virtualizer: VirtualizerController;
+  private readonly manuallyResizedCols = new Set<string>();
+  private effectiveRowHeight = 40;
+  private hasExplicitRowHeight = false;
+  private densityObserver: MutationObserver | null = null;
 
   constructor() {
     super();
@@ -587,14 +634,76 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       getScrollElement: () => this.viewportEl ?? null,
       estimateSize: (index) => {
         const row = this.getRows()[index];
-        return row?.getIsExpanded() ? this.rowHeight + 84 : this.rowHeight;
+        return row?.getIsExpanded() ? this.effectiveRowHeight + 84 : this.effectiveRowHeight;
       },
       overscan: 8,
       getItemKey: (index) => this.getRows()[index]?.id ?? index,
     });
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasAttribute('row-height')) {
+      this.hasExplicitRowHeight = true;
+    }
+    this.syncRowHeight();
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      this.densityObserver = new MutationObserver(() => this.syncRowHeight());
+      this.densityObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-density', 'style', 'class'],
+      });
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.densityObserver?.disconnect();
+    this.densityObserver = null;
+  }
+
+  override firstUpdated(): void {
+    this.syncRowHeight();
+  }
+
+  private resolveComputedRowHeight(): number {
+    if (this.hasExplicitRowHeight) return this.rowHeight;
+    if (typeof window !== 'undefined' && typeof getComputedStyle === 'function') {
+      const raw = getComputedStyle(this).getPropertyValue('--be-table-row-height').trim();
+      if (raw.endsWith('px')) {
+        const parsed = Number.parseFloat(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return Math.round(parsed);
+      } else if (raw.endsWith('rem')) {
+        const parsed = Number.parseFloat(raw);
+        const rootSize =
+          Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        if (Number.isFinite(parsed) && parsed > 0) return Math.round(parsed * rootSize);
+      }
+      if (this.closest('[data-density="compact"]')) {
+        return 32;
+      }
+    }
+    return this.rowHeight;
+  }
+
+  private syncRowHeight(): void {
+    const next = this.resolveComputedRowHeight();
+    if (next !== this.effectiveRowHeight) {
+      this.effectiveRowHeight = next;
+      this.virtualizer.measure();
+      this.requestUpdate();
+    }
+  }
+
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has('rowHeight')) {
+      const prev = changed.get('rowHeight');
+      if (prev !== undefined || this.hasAttribute('row-height') || this.rowHeight !== 40) {
+        this.hasExplicitRowHeight = true;
+      }
+      this.effectiveRowHeight = this.resolveComputedRowHeight();
+      this.virtualizer.measure();
+    }
     if (changed.has('pageSize')) {
       this.pagination = { ...this.pagination, pageSize: this.pageSize };
     }
@@ -684,6 +793,16 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
 
   private getColumnWidth(col: BeTableColumn<TData>): number {
     return this.columnWidths[col.id] ?? col.width ?? 160;
+  }
+
+  private getColumnStyle(col: BeTableColumn<TData>, pinStyle: string): string {
+    const w = this.getColumnWidth(col);
+    const growWeight = col.grow ?? col.flex ?? 0;
+    if (growWeight > 0 && !col.pin && !this.manuallyResizedCols.has(col.id)) {
+      const minW = col.minWidth ?? 72;
+      return `flex:${growWeight} 0 ${w}px;min-width:${minW}px;${pinStyle}`;
+    }
+    return `width:${w}px;${pinStyle}`;
   }
 
   private computePinOffsets(ordered: BeTableColumn<TData>[]): {
@@ -809,9 +928,12 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     event.preventDefault();
     event.stopPropagation();
     const startX = event.clientX;
-    const startWidth = this.getColumnWidth(col);
+    const thEl = (event.currentTarget as HTMLElement | null)?.parentElement;
+    const measuredWidth = thEl ? Math.round(thEl.getBoundingClientRect().width) : 0;
+    const startWidth = measuredWidth > 0 ? measuredWidth : this.getColumnWidth(col);
     const minW = col.minWidth ?? 72;
     const maxW = col.maxWidth ?? 640;
+    this.manuallyResizedCols.add(col.id);
     this.resizingColId = col.id;
 
     const onMove = (e: PointerEvent) => {
@@ -960,7 +1082,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       ${this.hideToolbar
         ? nothing
         : html`
-            <div class="toolbar">
+            <div part="toolbar" class="toolbar">
               <div class="toolbar-left">
                 <label class="search-box">
                   ${unsafeSVG(getChromeIconSvgString('search', 14))}
@@ -1089,6 +1211,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         : nothing}
 
       <div
+        part="viewport"
         class="viewport"
         role="grid"
         aria-label=${this.label}
@@ -1102,7 +1225,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
           : nothing}
 
         <div class="grid-inner" style="width:${totalWidth}px">
-          <div class="thead" role="rowgroup">
+          <div part="header" class="thead" role="rowgroup">
             <div class="tr" role="row">
               ${this.selectable
                 ? html`
@@ -1131,7 +1254,6 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                   `
                 : nothing}
               ${orderedCols.map((col) => {
-                const w = this.getColumnWidth(col);
                 const sortEntry = this.sorting.find((s) => s.id === col.id);
                 const ariaSort = sortEntry
                   ? sortEntry.desc
@@ -1150,6 +1272,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                     : col.pin === 'right'
                       ? `right:${pinOffsets.right[col.id]}px;`
                       : '';
+                const colStyle = this.getColumnStyle(col, pinStyle);
                 const align = col.align ?? (col.numeric ? 'right' : 'left');
 
                 return html`
@@ -1157,7 +1280,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                     class="th ${pinClass} ${align === 'right' ? 'align-right' : align === 'center' ? 'align-center' : ''}"
                     role="columnheader"
                     aria-sort=${ariaSort}
-                    style="width:${w}px;${pinStyle}"
+                    style=${colStyle}
                   >
                     <div class="th-content ${align === 'right' ? 'align-right' : ''}">
                       ${col.sortable === false
@@ -1206,7 +1329,6 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"></div>`
                       : nothing}
                     ${orderedCols.map((col) => {
-                      const w = this.getColumnWidth(col);
                       const curVal = String(
                         this.columnFilters.find((f) => f.id === col.id)?.value ?? '',
                       );
@@ -1222,9 +1344,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                           : col.pin === 'right'
                             ? `right:${pinOffsets.right[col.id]}px;`
                             : '';
+                      const colStyle = this.getColumnStyle(col, pinStyle);
 
                       return html`
-                        <div class="filter-cell ${pinClass}" role="gridcell" style="width:${w}px;${pinStyle}">
+                        <div class="filter-cell ${pinClass}" role="gridcell" style=${colStyle}>
                           ${col.filterable
                             ? col.filterType === 'select' && col.filterOptions
                               ? html`
@@ -1293,11 +1416,14 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                           style="transform:translateY(${vItem.start}px)"
                         >
                           <div
+                            part="row"
                             class="tr body-row"
                             role="row"
                             aria-rowindex=${vItem.index + 1}
                             aria-selected=${isSelected ? 'true' : 'false'}
+                            aria-current=${isActive ? 'true' : nothing}
                             data-active=${isActive ? 'true' : 'false'}
+                            data-selected=${isSelected ? 'true' : 'false'}
                             @click=${() => {
                               emitEvent<BeRowClickDetail<TData>>(this, 'be-row-click', {
                                 row: row.original,
@@ -1353,7 +1479,6 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                               : nothing}
 
                             ${orderedCols.map((col, colIdx) => {
-                              const w = this.getColumnWidth(col);
                               const rawVal = row.getValue(col.id);
                               const rendered = col.cell
                                 ? col.cell({
@@ -1376,6 +1501,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                   : col.pin === 'right'
                                     ? `right:${pinOffsets.right[col.id]}px;`
                                     : '';
+                              const colStyle = this.getColumnStyle(col, pinStyle);
                               const align = col.align ?? (col.numeric ? 'right' : 'left');
                               const isFocused =
                                 this.focusedCell.row === vItem.index &&
@@ -1387,7 +1513,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                   role="gridcell"
                                   data-cell="${vItem.index}-${colIdx}"
                                   tabindex=${isFocused ? 0 : -1}
-                                  style="width:${w}px;${pinStyle}"
+                                  style=${colStyle}
                                   @focus=${() => {
                                     this.focusedCell = { row: vItem.index, col: colIdx };
                                   }}

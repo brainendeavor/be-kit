@@ -36,6 +36,14 @@ export interface BeTableColumn<TData = Record<string, unknown>> {
   filterOptions?: string[];
   /** Initial column width in pixels (defaults to `160`). */
   width?: number;
+  /**
+   * Optional flex-grow weight so primary columns (e.g. SQL query, operation, path)
+   * expand to fill remaining horizontal viewport width while respecting `minWidth`
+   * and user drag-resizing.
+   */
+  grow?: number;
+  /** Alias for `grow` (flex-grow weight for expanding columns). */
+  flex?: number;
   /** Minimum resize width in pixels (defaults to `72`). */
   minWidth?: number;
   /** Maximum resize width in pixels (defaults to `640`). */
