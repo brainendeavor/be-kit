@@ -1,6 +1,11 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { defineElement } from '../../internal/define.js';
+import {
+  beJsonSyntaxStyles,
+  formatJsonString,
+  renderHighlightedJson,
+} from '../../internal/json-highlight.js';
 import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 import { BeCopyButton } from '../copy-button/be-copy-button.js';
@@ -10,16 +15,23 @@ export type BeCodeHighlighter = (code: string, language: string) => TemplateResu
 /**
  * `<be-code-block>` is a lightweight monospace code/payload viewer for JSON,
  * SQL, TOML, and plain text with optional line numbers, word-wrap toggle,
- * built-in `<be-copy-button>`, and an optional pluggable syntax-highlighter hook.
+ * built-in JSON pretty-printing & OKLCH syntax highlighting, `<be-copy-button>`,
+ * and an optional pluggable syntax-highlighter hook.
  *
  * @csspart base - Outer code container.
  * @csspart header - Language label & toolbar bar.
  * @csspart pre - Scrollable `<pre>` region.
- * @cssprop --be-code-max-height - Maximum scrollable height of the code block (default `28rem`).
+ * @cssprop --be-code-max-height - Maximum scrollable height of the code block (default `24rem`).
+ * @cssprop --be-json-key - Syntax color for JSON property keys.
+ * @cssprop --be-json-string - Syntax color for JSON string values.
+ * @cssprop --be-json-number - Syntax color for JSON numeric values.
+ * @cssprop --be-json-boolean - Syntax color for JSON booleans.
+ * @cssprop --be-json-null - Syntax color for JSON `null`.
  */
 export class BeCodeBlock extends LitElement {
   static override styles = [
     beBaseStyles,
+    beJsonSyntaxStyles,
     cutCornerFallback('.frame', 'md', { borderColor: 'var(--be-border-subtle)', mode: 'overlay' }),
     css`
       :host {
@@ -121,6 +133,10 @@ export class BeCodeBlock extends LitElement {
   @property({ type: Boolean, reflect: true })
   wrap = false;
 
+  /** Pretty-prints minified JSON when `language="json"`. */
+  @property({ type: Boolean, reflect: true })
+  pretty = false;
+
   /** Optional pluggable highlighter hook (Shiki, Prism, etc.). */
   @property({ attribute: false })
   highlighter?: BeCodeHighlighter;
@@ -131,8 +147,10 @@ export class BeCodeBlock extends LitElement {
   }
 
   override render() {
-    const lines = this.code.split('\n');
-    const highlighted = this.highlighter ? this.highlighter(this.code, this.language) : null;
+    const isJson = this.language.toLowerCase() === 'json';
+    const displayCode = isJson && this.pretty ? formatJsonString(this.code, 2).text : this.code;
+    const lines = displayCode.split('\n');
+    const highlighted = this.highlighter ? this.highlighter(displayCode, this.language) : null;
 
     return html`
       <div part="base" class="frame">
@@ -147,7 +165,7 @@ export class BeCodeBlock extends LitElement {
             >
               Wrap
             </button>
-            <be-copy-button .value=${this.code} show-label></be-copy-button>
+            <be-copy-button .value=${displayCode} show-label></be-copy-button>
           </div>
         </div>
         <pre part="pre" tabindex="0"><code>${highlighted !== null
@@ -155,9 +173,11 @@ export class BeCodeBlock extends LitElement {
           : this.lineNumbers
             ? lines.map(
                 (line, idx) =>
-                  html`<div class="line"><span class="ln" aria-hidden="true">${idx + 1}</span><span>${line || ' '}</span></div>`,
+                  html`<div class="line"><span class="ln" aria-hidden="true">${idx + 1}</span><span>${line ? (isJson ? renderHighlightedJson(line) : line) : ' '}</span></div>`,
               )
-            : this.code}</code></pre>
+            : isJson
+              ? renderHighlightedJson(displayCode)
+              : displayCode}</code></pre>
       </div>
     `;
   }

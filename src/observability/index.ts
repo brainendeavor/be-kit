@@ -14,3 +14,4 @@ export * from '../components/log-viewer/index.js';
 export * from '../components/waterfall/index.js';
 export * from '../components/page-header/index.js';
 export * from '../components/kv-list/index.js';
+export * from '../components/json-viewer/index.js';
