@@ -4,4 +4,4 @@ import { BeDrawer } from './be-drawer.js';
 defineElement('be-drawer', BeDrawer);
 
 export { BeDrawer };
-export type { BeDrawerPlacement } from './be-drawer.js';
+export type { BeDrawerPlacement, BeDrawerResizeDetail } from './be-drawer.js';

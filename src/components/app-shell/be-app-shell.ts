@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { property } from 'lit/decorators.js';
+import { LitElement, css, html, nothing } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
@@ -7,6 +7,10 @@ import { beBaseStyles } from '../../styles/reset.js';
 
 export interface BeCollapseChangeDetail {
   collapsed: boolean;
+}
+
+export interface BeSidebarResizeDetail {
+  width: number;
 }
 
 /**
@@ -20,9 +24,11 @@ export interface BeCollapseChangeDetail {
  * @slot - Main scrollable workspace content.
  *
  * @fires {CustomEvent<BeCollapseChangeDetail>} be-collapse-change - Cancelable event emitted when the rail collapse state toggles.
+ * @fires {CustomEvent<BeSidebarResizeDetail>} be-sidebar-resize - Cancelable event emitted when the sidebar width is resized (`{ width }`).
  *
  * @csspart header - Sticky topbar container.
  * @csspart sidebar - Left navigation rail container.
+ * @csspart sidebar-resizer - Interactive edge resize handle when `resizable-sidebar` is enabled.
  * @csspart main - Main content area.
  * @csspart toggle - Built-in sidebar collapse button.
  *
@@ -94,6 +100,7 @@ export class BeAppShell extends LitElement {
 
       .sidebar {
         grid-area: sidebar;
+        position: relative;
         display: flex;
         flex-direction: column;
         background: var(--be-surface-raised);
@@ -102,6 +109,25 @@ export class BeAppShell extends LitElement {
         overflow-x: hidden;
         padding: var(--be-space-3, 0.75rem) var(--be-space-2, 0.5rem);
         gap: var(--be-space-2, 0.5rem);
+      }
+
+      .sidebar-resizer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 6px;
+        cursor: col-resize;
+        touch-action: none;
+        user-select: none;
+        z-index: 3;
+        transition: background-color 120ms ease;
+      }
+
+      .sidebar-resizer:hover,
+      .sidebar-resizer:focus-visible,
+      .sidebar-resizer[data-resizing='true'] {
+        background: var(--be-accent-primary);
       }
 
       .nav-content {
@@ -163,6 +189,24 @@ export class BeAppShell extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'main-fill' })
   mainFill = false;
 
+  /** Enables a draggable/keyboard boundary slider on the right edge of the sidebar. */
+  @property({ type: Boolean, reflect: true, attribute: 'resizable-sidebar' })
+  resizableSidebar = false;
+
+  /** Minimum sidebar width in pixels when `resizable-sidebar` is enabled. */
+  @property({ type: Number, attribute: 'sidebar-min' })
+  sidebarMin = 180;
+
+  /** Maximum sidebar width in pixels when `resizable-sidebar` is enabled. */
+  @property({ type: Number, attribute: 'sidebar-max' })
+  sidebarMax = 420;
+
+  @state()
+  private resizingSidebar = false;
+
+  @state()
+  private sidebarWidth = 240;
+
   override updated(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('collapsed')) {
       this.syncNavCollapsed();
@@ -187,6 +231,73 @@ export class BeAppShell extends LitElement {
     });
     if (allowed) {
       this.collapsed = next;
+    }
+  }
+
+  private applySidebarWidth(nextRaw: number): void {
+    const clamped = Math.max(this.sidebarMin, Math.min(this.sidebarMax, Math.round(nextRaw)));
+    if (clamped === this.sidebarWidth) return;
+    const allowed = emitCancelableEvent<BeSidebarResizeDetail>(this, 'be-sidebar-resize', {
+      width: clamped,
+    });
+    if (allowed) {
+      this.sidebarWidth = clamped;
+      this.style.setProperty('--be-nav-width', `${clamped}px`);
+    }
+  }
+
+  private handleSidebarResizePointerDown(event: PointerEvent): void {
+    if (!this.resizableSidebar || this.collapsed || event.button !== 0) return;
+    event.preventDefault();
+    const handleEl = event.currentTarget as HTMLElement | null;
+    try {
+      handleEl?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+
+    const sidebarEl = this.renderRoot.querySelector<HTMLElement>('.sidebar');
+    const startWidth = Math.round(sidebarEl?.getBoundingClientRect().width || this.sidebarWidth);
+    this.sidebarWidth = startWidth;
+    const startX = event.clientX;
+    this.resizingSidebar = true;
+
+    const onMove = (e: PointerEvent) => {
+      this.applySidebarWidth(startWidth + (e.clientX - startX));
+    };
+
+    const onUp = (e: PointerEvent) => {
+      this.resizingSidebar = false;
+      try {
+        handleEl?.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore
+      }
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  private handleSidebarResizeKeyDown(event: KeyboardEvent): void {
+    if (!this.resizableSidebar || this.collapsed) return;
+    const step = event.shiftKey ? 4 : 16;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.applySidebarWidth(this.sidebarWidth - step);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.applySidebarWidth(this.sidebarWidth + step);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.applySidebarWidth(this.sidebarMin);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.applySidebarWidth(this.sidebarMax);
     }
   }
 
@@ -219,6 +330,24 @@ export class BeAppShell extends LitElement {
         <div class="nav-footer">
           <slot name="nav-footer"></slot>
         </div>
+        ${this.resizableSidebar && !this.collapsed
+          ? html`
+              <div
+                part="sidebar-resizer"
+                class="sidebar-resizer"
+                role="separator"
+                tabindex="0"
+                aria-label="Resize navigation sidebar"
+                aria-orientation="vertical"
+                aria-valuemin=${this.sidebarMin}
+                aria-valuemax=${this.sidebarMax}
+                aria-valuenow=${this.sidebarWidth}
+                data-resizing=${this.resizingSidebar ? 'true' : 'false'}
+                @pointerdown=${this.handleSidebarResizePointerDown}
+                @keydown=${this.handleSidebarResizeKeyDown}
+              ></div>
+            `
+          : nothing}
       </aside>
 
       <main part="main" class="main">

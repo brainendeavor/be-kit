@@ -8,6 +8,6 @@ defineElement('be-nav-group', BeNavGroup);
 defineElement('be-nav-item', BeNavItem);
 
 export { BeAppShell, BeNavGroup, BeNavItem };
-export type { BeCollapseChangeDetail } from './be-app-shell.js';
+export type { BeCollapseChangeDetail, BeSidebarResizeDetail } from './be-app-shell.js';
 export type { BeNavGroupToggleDetail } from './be-nav-group.js';
 export type { BeNavSelectDetail } from './be-nav-item.js';

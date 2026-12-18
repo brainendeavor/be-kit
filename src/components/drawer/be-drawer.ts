@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { LitElement, css, html, nothing } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitCancelableEvent, emitEvent } from '../../internal/events.js';
@@ -8,6 +8,10 @@ import { beBaseStyles } from '../../styles/reset.js';
 import type { BeCloseReason, BeRequestCloseDetail } from '../dialog/be-dialog.js';
 
 export type BeDrawerPlacement = 'right' | 'left';
+
+export interface BeDrawerResizeDetail {
+  width: number;
+}
 
 /**
  * `<be-drawer>` is a slide-over side panel built on native `<dialog>`
@@ -19,8 +23,10 @@ export type BeDrawerPlacement = 'right' | 'left';
  *
  * @fires {CustomEvent<BeRequestCloseDetail>} be-request-close - Cancelable event emitted before closing (`{ reason }`).
  * @fires {CustomEvent<undefined>} be-close - Emitted after the drawer closes.
+ * @fires {CustomEvent<BeDrawerResizeDetail>} be-resize - Cancelable event emitted when the drawer width is resized (`{ width }`).
  *
  * @csspart dialog - Native `<dialog>` panel.
+ * @csspart resizer - Interactive inner-edge resize handle when `resizable` is enabled.
  * @cssprop --be-drawer-width - Width of the drawer (default `min(28rem, 100vw)`).
  */
 export class BeDrawer extends LitElement {
@@ -56,6 +62,30 @@ export class BeDrawer extends LitElement {
 
       dialog::backdrop {
         background: oklch(10% 0.01 255 / 0.45);
+      }
+
+      .resizer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 6px;
+        cursor: col-resize;
+        touch-action: none;
+        user-select: none;
+        z-index: 2;
+        transition: background-color 120ms ease;
+      }
+
+      :host([placement='left']) .resizer {
+        left: auto;
+        right: 0;
+      }
+
+      .resizer:hover,
+      .resizer:focus-visible,
+      .resizer[data-resizing='true'] {
+        background: var(--be-accent-primary);
       }
 
       .header {
@@ -129,6 +159,24 @@ export class BeDrawer extends LitElement {
   @property({ type: Boolean, attribute: 'light-dismiss' })
   lightDismiss = true;
 
+  /** Enables an interactive inner-edge slider bar to dynamically resize the drawer width. */
+  @property({ type: Boolean, reflect: true })
+  resizable = false;
+
+  /** Minimum drawer width in pixels when `resizable` is enabled. */
+  @property({ type: Number, attribute: 'min-width' })
+  minWidth = 280;
+
+  /** Maximum drawer width in pixels when `resizable` is enabled. */
+  @property({ type: Number, attribute: 'max-width' })
+  maxWidth = 960;
+
+  @state()
+  private resizing = false;
+
+  @state()
+  private currentWidth = 448;
+
   override updated(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('open')) {
       this.syncState();
@@ -184,6 +232,75 @@ export class BeDrawer extends LitElement {
     }
   }
 
+  private applyDrawerWidth(nextRaw: number): void {
+    const clamped = Math.max(this.minWidth, Math.min(this.maxWidth, Math.round(nextRaw)));
+    if (clamped === this.currentWidth) return;
+    const allowed = emitCancelableEvent<BeDrawerResizeDetail>(this, 'be-resize', {
+      width: clamped,
+    });
+    if (allowed) {
+      this.currentWidth = clamped;
+      this.style.setProperty('--be-drawer-width', `${clamped}px`);
+    }
+  }
+
+  private handleResizePointerDown(event: PointerEvent): void {
+    if (!this.resizable || event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const handleEl = event.currentTarget as HTMLElement | null;
+    try {
+      handleEl?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+
+    const startWidth = Math.round(this.dialogEl?.getBoundingClientRect().width || this.currentWidth);
+    this.currentWidth = startWidth;
+    const startX = event.clientX;
+    const sign = this.placement === 'left' ? 1 : -1;
+    this.resizing = true;
+
+    const onMove = (e: PointerEvent) => {
+      this.applyDrawerWidth(startWidth + (e.clientX - startX) * sign);
+    };
+
+    const onUp = (e: PointerEvent) => {
+      this.resizing = false;
+      try {
+        handleEl?.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore
+      }
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  private handleResizeKeyDown(event: KeyboardEvent): void {
+    if (!this.resizable) return;
+    const step = event.shiftKey ? 4 : 16;
+    const sign = this.placement === 'left' ? 1 : -1;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.applyDrawerWidth(this.currentWidth - step * sign);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.applyDrawerWidth(this.currentWidth + step * sign);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.applyDrawerWidth(this.minWidth);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.applyDrawerWidth(this.maxWidth);
+    }
+  }
+
   override render() {
     return html`
       <dialog
@@ -192,6 +309,24 @@ export class BeDrawer extends LitElement {
         @cancel=${this.handleNativeCancel}
         @click=${this.handleClick}
       >
+        ${this.resizable
+          ? html`
+              <div
+                part="resizer"
+                class="resizer"
+                role="separator"
+                tabindex="0"
+                aria-label="Resize drawer"
+                aria-orientation="vertical"
+                aria-valuemin=${this.minWidth}
+                aria-valuemax=${this.maxWidth}
+                aria-valuenow=${this.currentWidth}
+                data-resizing=${this.resizing ? 'true' : 'false'}
+                @pointerdown=${this.handleResizePointerDown}
+                @keydown=${this.handleResizeKeyDown}
+              ></div>
+            `
+          : nothing}
         <div part="header" class="header">
           <slot name="header">
             <h2 id=${this.titleId} class="heading">${this.heading}</h2>
