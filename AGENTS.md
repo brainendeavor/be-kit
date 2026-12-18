@@ -46,3 +46,11 @@ npm run test:all     # full verification suite
 ```
 
 Always run `npm run build && npm test` after modifying components, types, tokens, or generator scripts.
+
+## Release & Changelog Policy
+
+1. **Maintain `CHANGELOG.md` on every release**: Before tagging any `vX.Y.Z` release, add a dated section (`## [X.Y.Z] - YYYY-MM-DD`) at the top of `CHANGELOG.md` (Keep a Changelog format: `Added`, `Changed`, `Fixed`, `Removed`) summarizing all user-facing components, props, events, tokens, and fixes.
+2. **Release checklist**:
+   - Update `CHANGELOG.md` with the new version section.
+   - Run `npm run test:all` (`build`, `check:bundle`, Vitest unit tests, and Playwright E2E + `axe-core` audits).
+   - Bump version and create an annotated tag via `npm version <patch|minor|major> -m "chore: release v%s"`, then push with `git push origin main --follow-tags` (pushing `v*` triggers the npm OIDC Trusted Publishing workflow).

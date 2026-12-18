@@ -1,0 +1,111 @@
+# Changelog
+
+All notable changes to `@brainendeavor/be-kit` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.5.0] - 2026-12-18
+
+### Added
+- **`<be-resize-handle>`** (`@brainendeavor/be-kit/components/resize-handle`, core barrel & autoloader): standalone, WCAG 2.2 AA accessible `role="separator"` boundary slider bar for dynamically resizing flex/grid siblings (`target="previous" | "next" | "parent" | <selector>`) or CSS custom properties (`css-var`), with `orientation` (`vertical` | `horizontal`), `min`/`max`/`step`/`default-size`, `disabled`, pointer capture, keyboard controls (`Arrow*`, `Shift+Arrow*`, `Home`, `End`, `Enter`/double-click reset), and `be-resize-start`, cancelable `be-resize`, and `be-resize-end` events.
+- **Opt-in boundary resizing on `<be-app-shell>` and `<be-drawer>`**:
+  - `<be-app-shell resizable-sidebar>` (`sidebar-min`, `sidebar-max`, cancelable `be-sidebar-resize`, `::part(sidebar-resizer)`).
+  - `<be-drawer resizable>` (`min-width`, `max-width`, cancelable `be-resize`, `::part(resizer)`).
+- **`<be-json-viewer>`** (`@brainendeavor/be-kit/components/json-viewer`, `@brainendeavor/be-kit/observability`, autoloader): interactive collapsible JSON tree and syntax-highlighted raw viewer with Expand/Collapse All, click-to-copy `jq` paths, zero-dependency built-in `jq`-lite query/filter engine (`evaluateJqLite`), and a pluggable `queryEngine` hook for `jq-web`, `jsonata`, or `jmespath`.
+- **Built-in JSON pretty-printing & OKLCH syntax highlighting on `<be-code-block>`**: automatic WCAG 2.2 AA highlighting when `language="json"` (overridable via `--be-json-*` tokens or `.highlighter`) plus a `pretty` attribute.
+- **`<be-data-table>` styling primitives & selection polish**:
+  - Virtualization-safe `striped` zebra striping (`data-odd`), `gridlines` (`both` | `horizontal` | `none`), host-level `compact`, `getRowTone`, `BeTableColumn.cellTone`, and `::part(cell)`.
+  - Indeterminate select-all header checkbox, Shift+Click range selection, `toolbar-start` / `toolbar-end` slots, and double-click column resizer width reset.
+- **`CHANGELOG.md`** and documented release changelog policy in `AGENTS.md`.
+
+## [1.4.0] - 2026-12-17
+
+### Added
+- **Collapsible accordion `<be-nav-group>`**: reflected `collapsible` and `open` properties, accessible `<button part="trigger" aria-expanded>` with rotating chevron and `grid-template-rows` collapse animation, cancelable `be-toggle` event, `heading-end` slot, and `::part(heading | trigger | items)`.
+- **`<be-data-table>` full-height & console ergonomics**:
+  - Reflected `fill` mode for natural flex viewport sizing without `ResizeObserver` hacks.
+  - Flexible `grow` / `flex` column weights respecting `minWidth` and user drag-resizing.
+  - Stronger active row selection (`inset 3px 0 0 var(--be-accent-primary)`, `aria-current="true"`, `data-selected`).
+  - Automatic virtualizer `rowHeight` sync with `--be-table-row-height` under `[data-density="compact"]` (32px vs 40px).
+  - Exposed `::part(toolbar | viewport | header | row)`.
+- **Viewport-locked `<be-app-shell main-fill>` & thin scrollbars**: `main-fill` attribute, `--be-main-padding` CSS property, and theme-aware `scrollbar-width: thin` styling in `beBaseStyles` and `tokens.css`.
+- **Observability console primitives**: `<be-page-header>` (`@brainendeavor/be-kit/components/page-header`) and `<be-kv-list>` / `<be-kv-item>` (`@brainendeavor/be-kit/components/kv-list`), also exported from `@brainendeavor/be-kit/observability`.
+
+## [1.3.4] - 2026-12-17
+
+### Fixed
+- Added `prepare` build script, tightened `package.json` `sideEffects`, and added bundle export verification in `scripts/check-bundle.mjs`.
+
+## [1.3.3] - 2026-12-16
+
+### Added
+- Added GitHub Actions npm OIDC Trusted Publishing workflow triggered on `v*` version tags.
+
+### Fixed
+- Improved mobile playground layout using `<be-drawer>` and unified cut-corner border rendering.
+
+## [1.3.2] - 2026-12-16
+
+### Added
+- Overview landing page for the Playground & Theme Studio.
+
+### Fixed
+- Preserved custom element registration `sideEffects` during tree-shaking, eliminated initial theme FOUC, and upgraded GitHub Actions to Node 24 LTS.
+
+## [1.3.1] - 2026-12-16
+
+### Changed
+- Split the interactive Playground into **Component Showcase** and **Theme Studio** views, updated framework examples and docs, and added cut-radius & theme preset test coverage.
+
+## [1.3.0] - 2026-12-16
+
+### Added
+- 6 built-in WCAG 2.2 AA theme presets (`THEME_PRESETS`), angular cut-corner radius tokens (`cut-sm`, `cut`, `cut-lg`, `cut-xl`), zero-dependency CLI (`npx @brainendeavor/be-kit docs | theme | init-ai`), AI prompt cookbook, framework integration examples, and GitHub Pages custom domain (`CNAME`).
+
+## [1.2.0] - 2026-12-16
+
+### Added
+- Single-source-of-truth AI agent artifacts (`dist/llms.txt`, `dist/llms-full.txt`, `dist/AGENTS.md`, `dist/theme.schema.json`), portable Agent Skills (`skills/be-kit`, `skills/be-kit-theming`), and strict auto-generated React 19 JSX types (`dist/jsx.d.ts`) from Custom Elements Manifest.
+
+## [1.1.0] - 2026-12-16
+
+### Added
+- `<be-notification-center>` with shared reactive `notifications` inbox store (drawer and popover modes) and GitHub Pages playground deployment workflow.
+
+### Fixed
+- Resolved light/dark `color-scheme` cascade when forcing themes via `data-theme`.
+
+## [1.0.1] - 2026-12-16
+
+### Changed
+- Added public npm package metadata (`publishConfig`, repository, homepage, keywords) and replaced demo token placeholders.
+
+## [1.0.0] - 2026-12-16
+
+### Added
+- Production package exports, zero-config `MutationObserver` autoloader (`@brainendeavor/be-kit/autoloader`), React 19 JSX typings (`@brainendeavor/be-kit/jsx`), framework examples, MIT `LICENSE`, and `THIRD_PARTY_NOTICES.md`.
+
+## [0.5.0] - 2026-12-16
+
+### Added
+- Developer & Observability Pack (`@brainendeavor/be-kit/observability`): `<be-copy-button>`, `<be-code-block>`, `<be-kbd>`, `<be-split-pane>`, `<be-command-palette>`, `<be-stat>`, `<be-progress>`, `<be-sparkline>`, `<be-log-viewer>`, and `<be-waterfall>`.
+
+## [0.4.0] - 2026-12-16
+
+### Added
+- `<be-data-table>` powered by `@tanstack/table-core` + `@tanstack/virtual-core` with 100k+ row virtualization, sticky left/right pinning, drag-to-resize columns, multi-column sorting, global & per-column filtering, expandable sub-rows, streaming scroll stability, client/server modes, row selection, and CSV / lazy `.xlsx` export.
+
+## [0.3.0] - 2026-12-16
+
+### Added
+- Overlays, Menus & Feedback components: `<be-dialog>` (plus `confirmDialog()`), `<be-drawer>`, `<be-popover>`, `<be-tooltip>`, `<be-menu>` / `<be-menu-item>` / `<be-menu-divider>`, `<be-toast>` (plus `toast.show()`), and lazy CSS Anchor Positioning fallback.
+
+## [0.2.0] - 2026-12-16
+
+### Added
+- `ElementInternals` form controls: `<be-button>`, `<be-input>`, `<be-textarea>`, `<be-checkbox>`, `<be-switch>`, and `<be-select>` / `<be-option>`.
+
+## [0.1.0] - 2026-12-16
+
+### Added
+- `README.md`, core layout & display components (`<be-icon>`, `<be-app-shell>`, `<be-nav-group>`, `<be-nav-item>`, `<be-card>`, `<be-badge>`, `<be-alert>`, `<be-spinner>`, `<be-tabs>`, `<be-tab>`, `<be-tab-panel>`, `<be-empty-state>`), OKLCH + `light-dark()` theme compiler (`@brainendeavor/be-kit/theme`), accessibility primitives, and Theme Studio scaffold.
