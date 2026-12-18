@@ -10,6 +10,8 @@ export const beBaseStyles = css`
   *::before,
   *::after {
     box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--be-border-strong) transparent;
   }
 
   :host {

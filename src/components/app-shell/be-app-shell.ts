@@ -29,6 +29,7 @@ export interface BeCollapseChangeDetail {
  * @cssprop --be-topbar-height - Height of the sticky topbar (default `3.25rem`).
  * @cssprop --be-nav-width - Expanded sidebar width (default `15rem`).
  * @cssprop --be-nav-collapsed-width - Collapsed icon-only sidebar width (default `3.75rem`).
+ * @cssprop --be-main-padding - Padding inside the main content area (default `var(--be-space-5, 1.25rem)`).
  */
 export class BeAppShell extends LitElement {
   static override styles = [
@@ -116,11 +117,22 @@ export class BeAppShell extends LitElement {
         border-top: 1px solid var(--be-border-subtle);
       }
 
+      :host([main-fill]) {
+        height: 100%;
+      }
+
       .main {
         grid-area: main;
         min-width: 0;
         overflow: auto;
-        padding: var(--be-space-5, 1.25rem);
+        padding: var(--be-main-padding, var(--be-space-5, 1.25rem));
+      }
+
+      :host([main-fill]) .main {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
       }
 
       @media (max-width: 48rem) {
@@ -142,6 +154,14 @@ export class BeAppShell extends LitElement {
   /** Hides the built-in topbar collapse toggle button if the host provides its own. */
   @property({ type: Boolean, attribute: 'hide-toggle' })
   hideToggle = false;
+
+  /**
+   * Locks the main region to a flex column with `overflow: hidden` so full-height
+   * children (e.g. `<be-data-table fill>`, `<be-split-pane>`, `<be-log-viewer>`)
+   * fill the remaining viewport without double scrollbars.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'main-fill' })
+  mainFill = false;
 
   override updated(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('collapsed')) {

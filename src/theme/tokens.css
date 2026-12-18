@@ -130,6 +130,11 @@
     --be-table-row-height: 2rem;
   }
 
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--be-border-strong) transparent;
+  }
+
   .be-tabular {
     font-variant-numeric: tabular-nums;
   }
