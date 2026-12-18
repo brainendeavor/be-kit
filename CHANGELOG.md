@@ -4,6 +4,18 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-18
+
+### Added
+- **Nested container primitives `<be-frame>` & `<be-tile>`** (`@brainendeavor/be-kit/components/frame`, `@brainendeavor/be-kit/observability`, autoloader):
+  - `<be-frame>`: zero-shadow, depth-aware nested container with automatic alternating surface depth (`data-depth="even" | "odd"`), 3px semantic status rail (`tone`), `kind` eyebrow, `layout` (`stack` | `grid` | `inline`), `collapsible` / `open` (cancelable `be-toggle`), recursive `expandAll()` / `collapseAll()` + opt-in `cascade-controls` header buttons, `interactive` header selection (`be-select`), and click-isolated `meta` & `actions` slots.
+  - `<be-tile>`: compact leaf resource tile for containers and worker instances with status dot, `label`, `subtitle`, `metric`, `tone`, `interactive` / `active` (`be-select`), and click-isolated `actions` slot.
+- **Data-driven flow diagram `<be-flow>`** (`@brainendeavor/be-kit/components/flow`, `@brainendeavor/be-kit/observability`, autoloader):
+  - Driven reactively by structured `.nodes` and `.edges` arrays (`direction="LR" | "TB"`), with a zero-dependency Sugiyama-lite layered DAG layout engine (`computeLayeredLayout` with automatic DFS cycle-breaking and barycenter crossing reduction), hybrid accessible HTML nodes over smooth SVG cubic Bezier edges, animated/toned edges, `active-node-id`, `be-node-select` / `be-edge-select` events, and a pluggable `layoutEngine` hook.
+
+### Changed
+- **Redesigned `<be-json-viewer>` toolbar (Option 1B)**: replaced flat mode/action buttons with a segmented `Tree | Raw` mode switcher (`::part(mode-switch)`) on the left and `Copy` on the right, moving `Expand all` · `Collapse all` into a dedicated tree-scoped inline strip (`::part(tree-actions)`) inside `[part="tree"]`.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added
