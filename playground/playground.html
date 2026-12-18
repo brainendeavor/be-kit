@@ -205,7 +205,7 @@
 
           <be-tab-panel name="shell">
             <div class="pg-shell-frame">
-              <be-app-shell id="demo-shell" nav-label="Demo console navigation">
+              <be-app-shell id="demo-shell" nav-label="Demo console navigation" resizable-sidebar>
                 <span slot="topbar"><strong>Console Preview</strong></span>
                 <be-nav-group id="demo-nav-group-obs" slot="nav" heading="Observability" collapsible open>
                   <be-badge slot="heading-end" tone="success" dot size="sm">OK</be-badge>
@@ -410,7 +410,7 @@
           <be-button slot="footer" id="dialog-confirm-btn" variant="primary">Restart</be-button>
         </be-dialog>
 
-        <be-drawer id="demo-drawer" heading="Service Inspector">
+        <be-drawer id="demo-drawer" heading="Service Inspector" resizable>
           <p style="margin: 0">
             Slide-over detail drawer for inspecting payloads, SQL parameters, or active filters.
           </p>
@@ -433,6 +433,7 @@
           id="demo-table"
           label="Telemetry services data table"
           selectable
+          striped
           export-filename="be-kit-telemetry"
         >
           <be-button slot="bulk-actions" id="table-bulk-export" size="sm" variant="primary">
@@ -497,6 +498,42 @@
           </div>
 
           <be-log-viewer id="demo-logs" label="Cluster event stream"></be-log-viewer>
+
+          <div
+            id="demo-boundary-layout"
+            style="display: flex; min-height: 10rem; border: 1px solid var(--be-border-subtle); border-radius: var(--be-radius-md); overflow: hidden; background: var(--be-surface-bg);"
+          >
+            <div id="demo-pane-left" style="width: 180px; flex-shrink: 0; padding: var(--be-space-3); background: var(--be-surface-raised);">
+              <strong style="font-size: var(--be-text-xs);">Services</strong>
+              <p class="pg-subtitle" style="margin: var(--be-space-1) 0 0;">Drag boundary handle or use arrow keys.</p>
+            </div>
+            <be-resize-handle
+              id="demo-resize-left"
+              target="previous"
+              min="120"
+              max="320"
+              default-size="180"
+              label="Resize services sidebar"
+            ></be-resize-handle>
+            <div style="flex: 1; min-width: 0; padding: var(--be-space-3);">
+              <strong style="font-size: var(--be-text-xs);">Trace Canvas</strong>
+              <p class="pg-subtitle" style="margin: var(--be-space-1) 0 0;">Fluid center pane bounded by independent &lt;be-resize-handle&gt; sliders.</p>
+            </div>
+            <be-resize-handle
+              id="demo-resize-right"
+              target="next"
+              min="140"
+              max="320"
+              default-size="180"
+              label="Resize inspector panel"
+            ></be-resize-handle>
+            <div id="demo-pane-right" style="width: 180px; flex-shrink: 0; padding: var(--be-space-3); background: var(--be-surface-raised);">
+              <strong style="font-size: var(--be-text-xs);">Inspector</strong>
+              <p class="pg-subtitle" style="margin: var(--be-space-1) 0 0;">Double-click bar to reset to 180px.</p>
+            </div>
+          </div>
+
+          <be-json-viewer id="demo-json-viewer" label="Trace payload inspector"></be-json-viewer>
 
           <p id="obs-status" class="pg-subtitle">Last observability action: none</p>
         </div>

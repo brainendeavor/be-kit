@@ -612,6 +612,21 @@ if (demoWaterfall) {
 }
 
 const demoLogs = document.querySelector<BeLogViewer>('#demo-logs');
+const demoJsonViewer = document.querySelector<HTMLElement & { data: unknown }>('#demo-json-viewer');
+if (demoJsonViewer) {
+  demoJsonViewer.data = {
+    traceId: 'tr_94f81a2b00c1',
+    service: 'spectra-pg',
+    healthy: true,
+    error: null,
+    spans: [
+      { id: 'sp-1', name: 'http.request', ms: 42.5, status: 'ok' },
+      { id: 'sp-2', name: 'auth.verify', ms: 6.1, status: 'ok' },
+      { id: 'sp-3', name: 'pg.query', ms: 28.4, status: 'slow' },
+      { id: 'sp-4', name: 'cache.set', ms: 3.2, status: 'ok' },
+    ],
+  };
+}
 let logSeq = 1;
 const LEVELS = ['debug', 'info', 'warn', 'error'] as const;
 function makeLogEntries(count: number): BeLogEntry[] {

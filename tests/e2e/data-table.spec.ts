@@ -153,6 +153,15 @@ test.describe('Phase 3 — Killer <be-data-table>', () => {
       return { flexGrow: cs.flexGrow, minHeight: cs.minHeight };
     });
     expect(fillViewportFlex).toEqual({ flexGrow: '1', minHeight: '0px' });
+
+    // Verify striped zebra rows + Shift+Click range selection + indeterminate select-all
+    await expect(table).toHaveAttribute('striped', '');
+    const checkboxes = table.locator('.body-row input[type="checkbox"]');
+    const selectAll = table.locator('.thead input[type="checkbox"]');
+    await checkboxes.nth(0).click();
+    expect(await selectAll.evaluate((el) => (el as HTMLInputElement).indeterminate)).toBe(true);
+    await checkboxes.nth(2).click({ modifiers: ['Shift'] });
+    await expect(table.locator('.bulk-bar')).toContainText('3 selected');
   });
 
   test('passes axe-core audit on <be-data-table> in light and dark modes', async ({ page }) => {

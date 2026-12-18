@@ -87,6 +87,40 @@ test.describe('Phase 3.5 — Developer & Observability Pack', () => {
     await expect(copyBtn).toHaveAttribute('data-copied', 'true');
   });
 
+  test('resizes panels with <be-resize-handle> and queries JSON with <be-json-viewer>', async ({
+    page,
+  }) => {
+    await page.goto('/playground.html');
+
+    // <be-resize-handle> keyboard + double-click reset on left boundary
+    const leftPane = page.locator('#demo-pane-left');
+    const leftHandle = page.locator('#demo-resize-left').getByRole('separator');
+    const initialWidth = await leftPane.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(initialWidth).toBe(180);
+
+    await leftHandle.focus();
+    await page.keyboard.press('ArrowRight');
+    const widened = await leftPane.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(widened).toBeGreaterThan(initialWidth);
+
+    await leftHandle.dblclick();
+    const resetWidth = await leftPane.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(resetWidth).toBe(180);
+
+    // <be-json-viewer> jq-lite filtering & Raw/Tree toggle
+    const viewer = page.locator('#demo-json-viewer');
+    const queryInput = viewer.locator('[part="query-input"]');
+    await queryInput.fill('.spans[] | select(.ms > 20) | .name');
+    await expect(viewer.locator('[part="body"]')).toContainText('http.request');
+    await expect(viewer.locator('[part="body"]')).toContainText('pg.query');
+    await expect(viewer.locator('[part="body"]')).not.toContainText('cache.set');
+
+    // Switch to Raw mode
+    await viewer.getByRole('button', { name: 'Raw' }).click();
+    await expect(viewer.locator('[part="raw"]')).toBeVisible();
+    await expect(viewer.locator('[part="raw"] .tok-string').first()).toBeVisible();
+  });
+
   test('passes axe-core audit on Observability Pack in light and dark modes', async ({ page }) => {
     await page.goto('/playground.html');
 

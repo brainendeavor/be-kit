@@ -14,7 +14,7 @@ describe('AI agent artifacts & type metadata', () => {
     const cem = JSON.parse(readFileSync(resolve(ROOT, 'dist/custom-elements.json'), 'utf8'));
     const llmsTxt = readFileSync(resolve(ROOT, 'dist/llms.txt'), 'utf8');
 
-    expect(Buffer.byteLength(llmsTxt, 'utf8')).toBeLessThan(14 * 1024);
+    expect(Buffer.byteLength(llmsTxt, 'utf8')).toBeLessThan(16 * 1024);
 
     const tagNames: string[] = [];
     for (const mod of cem.modules ?? []) {
@@ -25,10 +25,12 @@ describe('AI agent artifacts & type metadata', () => {
       }
     }
 
-    expect(tagNames.length).toBeGreaterThanOrEqual(42);
+    expect(tagNames.length).toBeGreaterThanOrEqual(44);
     expect(tagNames).toContain('be-page-header');
     expect(tagNames).toContain('be-kv-list');
     expect(tagNames).toContain('be-kv-item');
+    expect(tagNames).toContain('be-resize-handle');
+    expect(tagNames).toContain('be-json-viewer');
     for (const tag of tagNames) {
       expect(llmsTxt).toContain(`\`<${tag}>\``);
     }
@@ -86,9 +88,13 @@ describe('AI agent artifacts & type metadata', () => {
     expect(jsxDts).toContain('CustomEvent<BeCommandSelectDetail>');
     expect(jsxDts).toContain('CustomEvent<BeNavGroupToggleDetail>');
     expect(jsxDts).toContain('CustomEvent<BeKvCopyDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeResizeDetail>');
+    expect(jsxDts).toContain('CustomEvent<BeJsonQueryChangeDetail>');
     expect(jsxDts).toContain("'be-page-header'");
     expect(jsxDts).toContain("'be-kv-list'");
     expect(jsxDts).toContain("'be-kv-item'");
+    expect(jsxDts).toContain("'be-resize-handle'");
+    expect(jsxDts).toContain("'be-json-viewer'");
   });
 
   it('validates all curated THEME_PRESETS and passes WCAG 2.2 AA contrast audits', () => {
