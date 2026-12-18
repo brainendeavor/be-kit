@@ -23,6 +23,7 @@ const OBSERVABILITY_DIRS = new Set([
   'waterfall',
   'page-header',
   'kv-list',
+  'json-viewer',
 ]);
 
 /** @type {Map<string, string>} */

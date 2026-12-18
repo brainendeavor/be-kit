@@ -36,6 +36,7 @@ const OBSERVABILITY_DIRS = new Set([
   'waterfall',
   'page-header',
   'kv-list',
+  'json-viewer',
 ]);
 
 const FORM_DIRS = new Set(['button', 'input', 'textarea', 'checkbox', 'switch', 'select']);

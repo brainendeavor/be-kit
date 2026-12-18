@@ -202,6 +202,14 @@
       "types": "./dist/components/kv-list/index.d.ts",
       "import": "./dist/components/kv-list/index.js"
     },
+    "./components/resize-handle": {
+      "types": "./dist/components/resize-handle/index.d.ts",
+      "import": "./dist/components/resize-handle/index.js"
+    },
+    "./components/json-viewer": {
+      "types": "./dist/components/json-viewer/index.d.ts",
+      "import": "./dist/components/json-viewer/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.txt": "./dist/llms.txt",
@@ -213,6 +221,7 @@
     "bin",
     "dist",
     "skills",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"

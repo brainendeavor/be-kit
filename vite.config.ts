@@ -51,6 +51,8 @@ export default defineConfig({
         'components/waterfall/index': resolve(__dirname, 'src/components/waterfall/index.ts'),
         'components/page-header/index': resolve(__dirname, 'src/components/page-header/index.ts'),
         'components/kv-list/index': resolve(__dirname, 'src/components/kv-list/index.ts'),
+        'components/resize-handle/index': resolve(__dirname, 'src/components/resize-handle/index.ts'),
+        'components/json-viewer/index': resolve(__dirname, 'src/components/json-viewer/index.ts'),
       },
       formats: ['es'],
     },

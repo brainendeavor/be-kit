@@ -49,6 +49,8 @@ const LOADERS: Record<string, Loader> = {
   'be-page-header': () => import('./components/page-header/index.js'),
   'be-kv-list': () => import('./components/kv-list/index.js'),
   'be-kv-item': () => import('./components/kv-list/index.js'),
+  'be-resize-handle': () => import('./components/resize-handle/index.js'),
+  'be-json-viewer': () => import('./components/json-viewer/index.js'),
 };
 
 const pending = new Set<string>();
