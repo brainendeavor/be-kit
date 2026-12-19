@@ -5,6 +5,8 @@ import { emitCancelableEvent } from '../../internal/events.js';
 import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
+export type BePopoverTrigger = 'click' | 'hover';
+
 export interface BeOpenChangeDetail {
   open: boolean;
 }
@@ -111,10 +113,25 @@ export class BePopover extends LitElement {
   private surfaceEl?: HTMLElement;
 
   private cleanupFallback?: () => void;
+  private openTimer?: ReturnType<typeof setTimeout>;
+  private closeTimer?: ReturnType<typeof setTimeout>;
+  private pinned = false;
 
   /** Controls open state (supports Flux controlled mode). */
   @property({ type: Boolean, reflect: true })
   open = false;
+
+  /** Interaction trigger (`'click'` or `'hover'` with grace period and click-to-pin). */
+  @property({ type: String, reflect: true })
+  trigger: BePopoverTrigger = 'click';
+
+  /** Delay in milliseconds before opening on hover (when `trigger="hover"`). */
+  @property({ type: Number, attribute: 'hover-delay' })
+  hoverDelay = 120;
+
+  /** Grace period in milliseconds before closing after pointer leaves (when `trigger="hover"`). */
+  @property({ type: Number, attribute: 'close-delay' })
+  closeDelay = 300;
 
   /** Preferred floating placement. */
   @property({ type: String, reflect: true })
@@ -138,7 +155,19 @@ export class BePopover extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener('pointerdown', this.handleOutsidePointer);
     document.removeEventListener('keydown', this.handleKeyDown);
+    this.clearTimers();
     this.cleanupFallback?.();
+  }
+
+  private clearTimers(): void {
+    if (this.openTimer) {
+      clearTimeout(this.openTimer);
+      this.openTimer = undefined;
+    }
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = undefined;
+    }
   }
 
   override updated(changed: Map<PropertyKey, unknown>): void {
@@ -203,12 +232,53 @@ export class BePopover extends LitElement {
   }
 
   private handleTriggerClick(): void {
+    this.clearTimers();
+    if (this.trigger === 'hover') {
+      if (this.open && this.pinned) {
+        this.pinned = false;
+        this.requestOpenChange(false);
+      } else {
+        this.pinned = true;
+        this.requestOpenChange(true);
+      }
+      return;
+    }
     this.requestOpenChange(!this.open);
+  }
+
+  private handleHoverEnter(): void {
+    if (this.trigger !== 'hover') return;
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = undefined;
+    }
+    if (!this.open && !this.openTimer) {
+      this.openTimer = setTimeout(() => {
+        this.openTimer = undefined;
+        this.requestOpenChange(true);
+      }, Math.max(0, this.hoverDelay));
+    }
+  }
+
+  private handleHoverLeave(): void {
+    if (this.trigger !== 'hover' || this.pinned) return;
+    if (this.openTimer) {
+      clearTimeout(this.openTimer);
+      this.openTimer = undefined;
+    }
+    if (this.open && !this.closeTimer) {
+      this.closeTimer = setTimeout(() => {
+        this.closeTimer = undefined;
+        this.requestOpenChange(false);
+      }, Math.max(0, this.closeDelay));
+    }
   }
 
   private readonly handleOutsidePointer = (event: PointerEvent): void => {
     if (!this.open || !this.closeOnOutsideClick) return;
     if (!event.composedPath().includes(this)) {
+      this.pinned = false;
+      this.clearTimers();
       this.requestOpenChange(false);
     }
   };
@@ -216,15 +286,30 @@ export class BePopover extends LitElement {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (!this.open || !this.closeOnEscape || event.key !== 'Escape') return;
     event.preventDefault();
+    this.pinned = false;
+    this.clearTimers();
     this.requestOpenChange(false, true);
   };
 
   override render() {
     return html`
-      <span part="trigger" class="trigger-wrap" @click=${this.handleTriggerClick}>
+      <span
+        part="trigger"
+        class="trigger-wrap"
+        @click=${this.handleTriggerClick}
+        @pointerenter=${this.handleHoverEnter}
+        @pointerleave=${this.handleHoverLeave}
+      >
         <slot name="trigger"></slot>
       </span>
-      <div part="surface" class="surface" popover="manual" ?hidden=${!this.open}>
+      <div
+        part="surface"
+        class="surface"
+        popover="manual"
+        ?hidden=${!this.open}
+        @pointerenter=${this.handleHoverEnter}
+        @pointerleave=${this.handleHoverLeave}
+      >
         <slot></slot>
       </div>
     `;

@@ -57,6 +57,13 @@ export class BeAppShell extends LitElement {
         grid-template-columns: var(--be-nav-collapsed-width, 3.75rem) minmax(0, 1fr);
       }
 
+      :host([hide-sidebar]) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          'header'
+          'main';
+      }
+
       .header {
         grid-area: header;
         position: sticky;
@@ -162,7 +169,7 @@ export class BeAppShell extends LitElement {
       }
 
       @media (max-width: 48rem) {
-        :host {
+        :host(:not([hide-sidebar])) {
           grid-template-columns: var(--be-nav-collapsed-width, 3.75rem) minmax(0, 1fr);
         }
       }
@@ -180,6 +187,10 @@ export class BeAppShell extends LitElement {
   /** Hides the built-in topbar collapse toggle button if the host provides its own. */
   @property({ type: Boolean, attribute: 'hide-toggle' })
   hideToggle = false;
+
+  /** Removes the left navigation rail for top-navigation-only consoles. */
+  @property({ type: Boolean, reflect: true, attribute: 'hide-sidebar' })
+  hideSidebar = false;
 
   /**
    * Locks the main region to a flex column with `overflow: hidden` so full-height
@@ -304,7 +315,7 @@ export class BeAppShell extends LitElement {
   override render() {
     return html`
       <header part="header" class="header">
-        ${this.hideToggle
+        ${this.hideToggle || this.hideSidebar
           ? null
           : html`
               <button
@@ -323,32 +334,36 @@ export class BeAppShell extends LitElement {
         </div>
       </header>
 
-      <aside part="sidebar" class="sidebar">
-        <nav class="nav-content" aria-label=${this.navLabel}>
-          <slot name="nav" @slotchange=${this.handleNavSlotChange}></slot>
-        </nav>
-        <div class="nav-footer">
-          <slot name="nav-footer"></slot>
-        </div>
-        ${this.resizableSidebar && !this.collapsed
-          ? html`
-              <div
-                part="sidebar-resizer"
-                class="sidebar-resizer"
-                role="separator"
-                tabindex="0"
-                aria-label="Resize navigation sidebar"
-                aria-orientation="vertical"
-                aria-valuemin=${this.sidebarMin}
-                aria-valuemax=${this.sidebarMax}
-                aria-valuenow=${this.sidebarWidth}
-                data-resizing=${this.resizingSidebar ? 'true' : 'false'}
-                @pointerdown=${this.handleSidebarResizePointerDown}
-                @keydown=${this.handleSidebarResizeKeyDown}
-              ></div>
-            `
-          : nothing}
-      </aside>
+      ${this.hideSidebar
+        ? nothing
+        : html`
+            <aside part="sidebar" class="sidebar">
+              <nav class="nav-content" aria-label=${this.navLabel}>
+                <slot name="nav" @slotchange=${this.handleNavSlotChange}></slot>
+              </nav>
+              <div class="nav-footer">
+                <slot name="nav-footer"></slot>
+              </div>
+              ${this.resizableSidebar && !this.collapsed
+                ? html`
+                    <div
+                      part="sidebar-resizer"
+                      class="sidebar-resizer"
+                      role="separator"
+                      tabindex="0"
+                      aria-label="Resize navigation sidebar"
+                      aria-orientation="vertical"
+                      aria-valuemin=${this.sidebarMin}
+                      aria-valuemax=${this.sidebarMax}
+                      aria-valuenow=${this.sidebarWidth}
+                      data-resizing=${this.resizingSidebar ? 'true' : 'false'}
+                      @pointerdown=${this.handleSidebarResizePointerDown}
+                      @keydown=${this.handleSidebarResizeKeyDown}
+                    ></div>
+                  `
+                : nothing}
+            </aside>
+          `}
 
       <main part="main" class="main">
         <slot></slot>

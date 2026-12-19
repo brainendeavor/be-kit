@@ -8,9 +8,14 @@ import { cutCornerFallback } from '../../styles/cut-corners.js';
 import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeCloseReason = 'escape' | 'backdrop' | 'close-button';
+export type BeDialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface BeRequestCloseDetail {
   reason: BeCloseReason;
+}
+
+export interface BeMaximizeChangeDetail {
+  maximized: boolean;
 }
 
 /**
@@ -24,6 +29,7 @@ export interface BeRequestCloseDetail {
  *
  * @fires {CustomEvent<BeRequestCloseDetail>} be-request-close - Cancelable event emitted before closing (`{ reason }`).
  * @fires {CustomEvent<undefined>} be-close - Emitted after the dialog closes.
+ * @fires {CustomEvent<BeMaximizeChangeDetail>} be-maximize-change - Cancelable event emitted when `maximized` toggles.
  *
  * @csspart dialog - Native `<dialog>` element.
  * @csspart header - Header bar.
@@ -51,6 +57,34 @@ export class BeDialog extends LitElement {
         color: var(--be-text-primary);
         box-shadow: var(--be-shadow-lg);
         overflow: hidden;
+        transition: width 150ms ease, height 150ms ease;
+      }
+
+      :host([size='sm']) dialog {
+        width: min(24rem, calc(100vw - 2rem));
+      }
+
+      :host([size='lg']) dialog {
+        width: min(48rem, calc(100vw - 2rem));
+      }
+
+      :host([size='xl']) dialog {
+        width: min(68rem, calc(100vw - 2rem));
+      }
+
+      :host([size='full']) dialog,
+      :host([maximized]) dialog {
+        width: calc(100vw - 2rem);
+        height: calc(100dvh - 2rem);
+        max-width: none;
+        max-height: calc(100dvh - 2rem);
+      }
+
+      .header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--be-space-1, 0.25rem);
+        flex-shrink: 0;
       }
 
       dialog[open] {
@@ -139,6 +173,18 @@ export class BeDialog extends LitElement {
   @property({ type: Boolean, attribute: 'hide-close' })
   hideClose = false;
 
+  /** Dialog width preset (`'sm' | 'md' | 'lg' | 'xl' | 'full'`). */
+  @property({ type: String, reflect: true })
+  size: BeDialogSize = 'md';
+
+  /** Renders a maximize/restore toggle button in the header. */
+  @property({ type: Boolean, reflect: true })
+  maximizable = false;
+
+  /** Expands the dialog to fill the viewport. */
+  @property({ type: Boolean, reflect: true })
+  maximized = false;
+
   override updated(changed: Map<PropertyKey, unknown>): void {
     if (changed.has('open')) {
       this.syncDialogState();
@@ -195,6 +241,16 @@ export class BeDialog extends LitElement {
     }
   }
 
+  private toggleMaximized(): void {
+    const next = !this.maximized;
+    const allowed = emitCancelableEvent<BeMaximizeChangeDetail>(this, 'be-maximize-change', {
+      maximized: next,
+    });
+    if (allowed) {
+      this.maximized = next;
+    }
+  }
+
   override render() {
     return html`
       <dialog
@@ -207,18 +263,32 @@ export class BeDialog extends LitElement {
           <slot name="header">
             <h2 id=${this.titleId} class="heading">${this.heading}</h2>
           </slot>
-          ${this.hideClose
-            ? null
-            : html`
-                <button
-                  class="close-btn"
-                  type="button"
-                  aria-label="Close dialog"
-                  @click=${() => this.requestClose('close-button')}
-                >
-                  ${unsafeSVG(getChromeIconSvgString('x', 16))}
-                </button>
-              `}
+          <div class="header-actions">
+            ${this.maximizable
+              ? html`
+                  <button
+                    class="close-btn"
+                    type="button"
+                    aria-label=${this.maximized ? 'Restore dialog size' : 'Maximize dialog'}
+                    @click=${this.toggleMaximized}
+                  >
+                    ${unsafeSVG(getChromeIconSvgString(this.maximized ? 'minimize' : 'maximize', 15))}
+                  </button>
+                `
+              : null}
+            ${this.hideClose
+              ? null
+              : html`
+                  <button
+                    class="close-btn"
+                    type="button"
+                    aria-label="Close dialog"
+                    @click=${() => this.requestClose('close-button')}
+                  >
+                    ${unsafeSVG(getChromeIconSvgString('x', 16))}
+                  </button>
+                `}
+          </div>
         </div>
         <div part="body" class="body">
           <slot></slot>
