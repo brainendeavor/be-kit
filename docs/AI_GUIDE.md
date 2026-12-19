@@ -145,3 +145,34 @@ You can also toggle mode/density purely via HTML attributes on `<html>` or any c
 ```html
 <html data-theme="dark" data-density="compact">
 ```
+
+---
+
+## 4. Typography, Decoupled Font Presets & Attributions
+
+Font pairings (`fontPreset`) are decoupled from color themes. Each shipped preset in `THEME_PRESETS` specifies a curated open-source default (`cobalt` → `geist`, `emerald` → `ibm-plex`, `amber` → `atkinson`, `violet` → `red-hat`, `spectra` → `hud`, `crimson` → `source`), and you can mix any theme with any font preset (`geist | ibm-plex | atkinson | red-hat | hud | source | inter | mono | system`) or explicit `fonts.sans` / `fonts.mono` overrides:
+
+```ts
+import {
+  THEME_PRESETS,
+  applyTheme,
+  getThemeFontAttributions,
+  loadThemeFonts,
+} from '@brainendeavor/be-kit/theme';
+
+// Mix any theme preset with any font preset
+const spec = { ...THEME_PRESETS.spectra, fontPreset: 'mono' as const };
+applyTheme(spec);
+
+// Optional: self-host via @fontsource (recommended for offline/air-gapped consoles)
+// import '@fontsource/intel-one-mono/400.css';
+// import '@fontsource/intel-one-mono/600.css';
+
+// Or opt in to Google Fonts CSS2 loading (never called automatically by applyTheme)
+loadThemeFonts(spec);
+
+// Retrieve structured SIL OFL-1.1 license & copyright attributions for your UI
+const attributions = getThemeFontAttributions(spec);
+```
+
+All curated font presets use freely licensed open-source typefaces (**SIL OFL-1.1**) with graceful OS fallbacks and zero forced OpenType overrides. See `THIRD_PARTY_NOTICES.md` for full font attributions.

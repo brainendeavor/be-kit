@@ -1,3 +1,9 @@
+import {
+  DEFAULT_FONT_PRESET_ID,
+  FONT_PRESET_IDS,
+  type BeFontPresetId,
+} from './fonts.js';
+
 export type BeRadiusPreset =
   | 'none'
   | 'sm'
@@ -29,7 +35,9 @@ export interface BeThemeSpec {
   };
   /** Corner radius preset. Defaults to `'md'`. */
   radius?: BeRadiusPreset;
-  /** Font family overrides. */
+  /** Decoupled open-source font pairing preset. Defaults to `'geist'`. */
+  fontPreset?: BeFontPresetId;
+  /** Optional explicit CSS font-family stack overrides (take precedence over `fontPreset`). */
   fonts?: {
     sans?: string;
     mono?: string;
@@ -52,10 +60,7 @@ export const DEFAULT_THEME_SPEC: BeThemeSpec = {
     info: '#0284c7',
   },
   radius: 'md',
-  fonts: {
-    sans: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-  },
+  fontPreset: DEFAULT_FONT_PRESET_ID,
   density: 'comfortable',
 };
 
@@ -154,25 +159,41 @@ export function validateThemeSpec(input: unknown): ThemeValidationResult {
     }
   }
 
-  const fonts = { ...DEFAULT_THEME_SPEC.fonts! };
+  let fontPreset: BeFontPresetId = DEFAULT_THEME_SPEC.fontPreset!;
+  if (raw.fontPreset !== undefined) {
+    if (
+      typeof raw.fontPreset !== 'string' ||
+      !FONT_PRESET_IDS.includes(raw.fontPreset as BeFontPresetId)
+    ) {
+      errors.push(`\`fontPreset\` must be one of: ${FONT_PRESET_IDS.join(', ')}.`);
+    } else {
+      fontPreset = raw.fontPreset as BeFontPresetId;
+    }
+  }
+
+  let fonts: { sans?: string; mono?: string } | undefined;
   if (raw.fonts !== undefined) {
     if (!raw.fonts || typeof raw.fonts !== 'object' || Array.isArray(raw.fonts)) {
       errors.push('`fonts` must be an object with optional `sans` and `mono` strings.');
     } else {
       const f = raw.fonts as Record<string, unknown>;
+      const parsed: { sans?: string; mono?: string } = {};
       if (f.sans !== undefined) {
         if (typeof f.sans !== 'string' || !f.sans.trim()) {
           errors.push('`fonts.sans` must be a non-empty string.');
         } else {
-          fonts.sans = f.sans.trim();
+          parsed.sans = f.sans.trim();
         }
       }
       if (f.mono !== undefined) {
         if (typeof f.mono !== 'string' || !f.mono.trim()) {
           errors.push('`fonts.mono` must be a non-empty string.');
         } else {
-          fonts.mono = f.mono.trim();
+          parsed.mono = f.mono.trim();
         }
+      }
+      if (parsed.sans !== undefined || parsed.mono !== undefined) {
+        fonts = parsed;
       }
     }
   }
@@ -201,7 +222,8 @@ export function validateThemeSpec(input: unknown): ThemeValidationResult {
       neutral: { hue: neutralHue, chroma: neutralChroma },
       status,
       radius,
-      fonts,
+      fontPreset,
+      ...(fonts ? { fonts } : {}),
       density,
     },
   };
@@ -238,6 +260,10 @@ export const THEME_JSON_SCHEMA = {
     radius: {
       type: 'string',
       enum: ['none', 'sm', 'md', 'lg', 'full', 'cut-sm', 'cut', 'cut-lg', 'cut-xl'],
+    },
+    fontPreset: {
+      type: 'string',
+      enum: ['geist', 'ibm-plex', 'atkinson', 'red-hat', 'hud', 'source', 'inter', 'mono', 'system'],
     },
     fonts: {
       type: 'object',

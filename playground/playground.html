@@ -88,6 +88,21 @@
         </label>
 
         <label class="pg-inline-field">
+          <span>Font</span>
+          <select id="font-select" aria-label="Font pairing">
+            <option value="geist">Geist Console</option>
+            <option value="ibm-plex">IBM Plex Ops</option>
+            <option value="atkinson">Atkinson Hyperlegible</option>
+            <option value="red-hat">Red Hat Console</option>
+            <option value="hud">Technical HUD</option>
+            <option value="source">Source Forge</option>
+            <option value="inter">Inter &amp; JetBrains</option>
+            <option value="mono">Pure Terminal (Intel One)</option>
+            <option value="system">OS Native (System)</option>
+          </select>
+        </label>
+
+        <label class="pg-inline-field">
           <span>Mode</span>
           <select id="mode-select" aria-label="Color mode">
             <option value="system">System</option>
@@ -761,7 +776,24 @@
                 </optgroup>
               </select>
             </label>
+
+            <label class="pg-field">
+              <span>Font Pairing (Decoupled)</span>
+              <select id="studio-font-select">
+                <option value="geist">Geist Console (Geist + Geist Mono)</option>
+                <option value="ibm-plex">IBM Plex Ops (IBM Plex Sans + Mono)</option>
+                <option value="atkinson">Atkinson Hyperlegible (Next + Mono)</option>
+                <option value="red-hat">Red Hat Console (Red Hat Text + Mono)</option>
+                <option value="hud">Technical HUD (Space Grotesk + Fira Code)</option>
+                <option value="source">Source Forge (Source Sans 3 + Code Pro)</option>
+                <option value="inter">Inter &amp; JetBrains (Inter + JetBrains Mono)</option>
+                <option value="mono">Pure Terminal (Intel One Mono)</option>
+                <option value="system">OS Native (System Fonts)</option>
+              </select>
+            </label>
           </div>
+
+          <div id="font-attributions" class="pg-subtitle" style="margin-top: 0.75rem; font-size: var(--be-text-xs);"></div>
 
           <div class="pg-presets" role="group" aria-label="Preset themes">
             <button type="button" class="pg-btn" data-preset="cobalt">Cobalt (Default)</button>

@@ -4,6 +4,24 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-19
+
+### Added
+- **Decoupled open-source font presets & attribution registry** (`@brainendeavor/be-kit/theme` & core barrel):
+  - Added `BE_FONT_FAMILIES` covering 15 curated **SIL OFL-1.1** typefaces (`Geist`, `Geist Mono`, `IBM Plex Sans/Mono`, `Atkinson Hyperlegible Next/Mono`, `Red Hat Text/Mono`, `Space Grotesk`, `Fira Code`, `Source Sans 3`, `Source Code Pro`, `Inter`, `JetBrains Mono`, and `Intel One Mono`), each with CSS fallback stacks (compatible with both standard and `@fontsource-variable/*` names), license, copyright, author, homepage, Fontsource package, and Google Fonts metadata.
+  - Added 9 decoupled `FONT_PRESETS` (`geist`, `ibm-plex`, `atkinson`, `red-hat`, `hud`, `source`, `inter`, `mono`, `system`) and `FONT_PRESET_IDS` / `DEFAULT_FONT_PRESET_ID`.
+  - Added optional `fontPreset?: BeFontPresetId` to `BeThemeSpec`, `validateThemeSpec()`, and `THEME_JSON_SCHEMA`, allowing any color theme to be freely combined with any typeface pairing (with explicit `fonts.{sans,mono}` overrides taking highest precedence).
+  - Exported `resolveThemeFonts()`, `getThemeFontAttributions()`, `getThemeFontStylesheetUrl()`, and opt-in `loadThemeFonts()` (never invoked automatically by `applyTheme()` so the library stays offline-safe and zero-bloat).
+- **Playground self-hosted typography & attribution UI**:
+  - Bundled all 15 open-source fonts locally in the Playground via `@fontsource` `devDependencies` (zero third-party CDN calls).
+  - Added decoupled **Font** selectors in the Playground header and Theme Studio plus a live **Typography & Licenses** attribution readout.
+- **Font license attributions**: Added a `## Typography & Fonts` section to `THIRD_PARTY_NOTICES.md` with full copyright, SIL OFL-1.1 notices, and upstream links, and documented `fontPreset` / `@fontsource` / `getThemeFontAttributions()` in `docs/AI_GUIDE.md`.
+
+### Changed
+- **Default & theme-correlated typography**:
+  - Updated default `--be-font-sans` / `--be-font-mono` tokens (`src/theme/tokens.css`) and `DEFAULT_THEME_SPEC` to **Geist + Geist Mono** (`fontPreset: 'geist'`), keeping `Inter + JetBrains Mono` available as `fontPreset: 'inter'`.
+  - Assigned curated default `fontPreset` pairings to each built-in theme preset (`cobalt` → `geist`, `emerald` → `ibm-plex`, `amber` → `atkinson`, `violet` → `red-hat`, `spectra` → `hud`, `crimson` → `source`), all overridable independently.
+
 ## [1.7.0] - 2026-12-18
 
 ### Added

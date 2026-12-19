@@ -1,3 +1,4 @@
+import './fonts.js';
 import './styles.css';
 import '@brainendeavor/be-kit/observability';
 import type { BeCodeBlock, BeSparkline } from '@brainendeavor/be-kit/observability';
@@ -89,7 +90,7 @@ export function Services({ columns, rows }) {
   'qs-theme': `import '@brainendeavor/be-kit/tokens.css';
 import { applyTheme, THEME_PRESETS, setThemeMode, setThemeDensity } from '@brainendeavor/be-kit/theme';
 
-applyTheme(THEME_PRESETS.spectra); // or pass your own BeThemeSpec JSON
+applyTheme(THEME_PRESETS.spectra); // or override fontPreset: { ...THEME_PRESETS.spectra, fontPreset: 'mono' }
 setThemeMode('dark');              // 'system' | 'light' | 'dark'
 setThemeDensity('compact');        // 'comfortable' | 'compact'`,
 

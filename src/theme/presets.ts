@@ -19,18 +19,21 @@ export const THEME_PRESETS: Record<BeThemePresetId, BeThemeSpec> = {
     name: 'Emerald Ops',
     accent: '#059669',
     neutral: { hue: 165, chroma: 0.01 },
+    fontPreset: 'ibm-plex',
   },
   amber: {
     ...DEFAULT_THEME_SPEC,
     name: 'Amber Telemetry',
     accent: '#d97706',
     neutral: { hue: 55, chroma: 0.012 },
+    fontPreset: 'atkinson',
   },
   violet: {
     ...DEFAULT_THEME_SPEC,
     name: 'Violet Console',
     accent: '#7c3aed',
     neutral: { hue: 280, chroma: 0.014 },
+    fontPreset: 'red-hat',
   },
   spectra: {
     ...DEFAULT_THEME_SPEC,
@@ -38,6 +41,7 @@ export const THEME_PRESETS: Record<BeThemePresetId, BeThemeSpec> = {
     accent: '#0891b2',
     neutral: { hue: 225, chroma: 0.015 },
     radius: 'cut-lg',
+    fontPreset: 'hud',
   },
   crimson: {
     ...DEFAULT_THEME_SPEC,
@@ -45,6 +49,7 @@ export const THEME_PRESETS: Record<BeThemePresetId, BeThemeSpec> = {
     accent: '#e11d48',
     neutral: { hue: 18, chroma: 0.008 },
     radius: 'sm',
+    fontPreset: 'source',
   },
 };
 

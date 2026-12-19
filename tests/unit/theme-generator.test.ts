@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BE_FONT_FAMILIES,
   DEFAULT_THEME_SPEC,
+  FONT_PRESETS,
+  FONT_PRESET_IDS,
   RAMP_STEPS,
   THEME_PRESETS,
   THEME_PRESET_IDS,
   compileTheme,
+  getThemeFontAttributions,
+  getThemeFontStylesheetUrl,
   getThemePromptTemplate,
+  resolveThemeFonts,
   validateThemeSpec,
 } from '../../src/theme/index.js';
 
@@ -98,5 +104,60 @@ describe('Theme schema & WCAG 2.2 AA generator', () => {
       expect(failures, `Failures for preset ${id}: ${JSON.stringify(failures)}`).toEqual([]);
       expect(compiled.passed).toBe(true);
     }
+  });
+
+  it('supports decoupled fontPreset selection, overrides, and license attributions', () => {
+    expect(DEFAULT_THEME_SPEC.fontPreset).toBe('geist');
+    expect(FONT_PRESET_IDS).toEqual(
+      expect.arrayContaining(['geist', 'ibm-plex', 'atkinson', 'red-hat', 'hud', 'source', 'inter', 'mono', 'system']),
+    );
+
+    // Every registered font family carries an allowed OSS license and complete attribution metadata
+    for (const meta of Object.values(BE_FONT_FAMILIES)) {
+      expect(['OFL-1.1', 'MIT', 'Apache-2.0']).toContain(meta.license);
+      expect(meta.author.length).toBeGreaterThan(0);
+      expect(meta.copyright.length).toBeGreaterThan(0);
+      expect(meta.homepage).toMatch(/^https:\/\//);
+      expect(meta.fontsourcePackage).toMatch(/^@fontsource/);
+    }
+
+    // Precedence: explicit fonts > fontPreset > default (geist)
+    const defaultCompiled = compileTheme(DEFAULT_THEME_SPEC);
+    expect(defaultCompiled.shared['--be-font-sans']).toContain('Geist');
+    expect(defaultCompiled.shared['--be-font-mono']).toContain('Geist Mono');
+
+    const mixedCompiled = compileTheme({ ...THEME_PRESETS.spectra, fontPreset: 'mono' });
+    expect(mixedCompiled.shared['--be-font-sans']).toContain('Intel One Mono');
+    expect(mixedCompiled.shared['--be-font-mono']).toContain('Intel One Mono');
+
+    const overrideCompiled = compileTheme({
+      ...THEME_PRESETS.emerald,
+      fonts: { mono: '"Custom Mono", monospace' },
+    });
+    expect(overrideCompiled.shared['--be-font-sans']).toContain('IBM Plex Sans');
+    expect(overrideCompiled.shared['--be-font-mono']).toBe('"Custom Mono", monospace');
+
+    // Validation rejects unknown fontPreset values
+    const badPreset = validateThemeSpec({
+      name: 'Bad Font',
+      accent: '#2563eb',
+      fontPreset: 'comic-sans-nonexistent',
+    });
+    expect(badPreset.valid).toBe(false);
+
+    // Attributions & opt-in stylesheet URL
+    const geistAttribs = getThemeFontAttributions(THEME_PRESETS.cobalt);
+    expect(geistAttribs.map((a) => a.id)).toEqual(['geist', 'geist-mono']);
+
+    const monoAttribs = getThemeFontAttributions('mono');
+    expect(monoAttribs.map((a) => a.id)).toEqual(['intel-one-mono']);
+
+    expect(getThemeFontAttributions('system')).toEqual([]);
+    expect(getThemeFontStylesheetUrl('system')).toBeNull();
+    expect(getThemeFontStylesheetUrl('red-hat')).toContain('Red+Hat+Text');
+    expect(getThemeFontStylesheetUrl('red-hat')).toContain('Red+Hat+Mono');
+
+    // resolveThemeFonts handles omitted input cleanly
+    expect(resolveThemeFonts().sans).toBe(FONT_PRESETS.geist.sans);
   });
 });

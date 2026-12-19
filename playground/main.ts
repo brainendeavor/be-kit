@@ -1,3 +1,4 @@
+import './fonts.js';
 import './styles.css';
 import '@brainendeavor/be-kit/observability';
 import type {
@@ -10,7 +11,9 @@ import type {
   BeWaterfall,
 } from '@brainendeavor/be-kit/observability';
 import {
+  DEFAULT_FONT_PRESET_ID,
   DEFAULT_THEME_SPEC,
+  FONT_PRESETS,
   RAMP_STEPS,
   THEME_PRESETS,
   THEME_PRESET_IDS,
@@ -18,6 +21,7 @@ import {
   applyTheme,
   confirmDialog,
   formatOklch,
+  getThemeFontAttributions,
   getThemePromptTemplate,
   notifications,
   setThemeDensity,
@@ -33,6 +37,7 @@ import {
   type BeDrawer,
   type BeFileUpload,
   type BeFilesChangeDetail,
+  type BeFontPresetId,
   type BeRadioGroup,
   type BeRadiusPreset,
   type BeRowReorderDetail,
@@ -53,6 +58,9 @@ let activePresetId: BeThemePresetId | 'custom' = 'cobalt';
 
 const themeSelect = document.querySelector<HTMLSelectElement>('#theme-select')!;
 const customThemeOption = themeSelect.querySelector<HTMLOptionElement>('option[value="custom"]')!;
+const fontSelect = document.querySelector<HTMLSelectElement>('#font-select')!;
+const studioFontSelect = document.querySelector<HTMLSelectElement>('#studio-font-select')!;
+const fontAttributionsEl = document.querySelector<HTMLElement>('#font-attributions')!;
 const modeSelect = document.querySelector<HTMLSelectElement>('#mode-select')!;
 const densitySelect = document.querySelector<HTMLSelectElement>('#density-select')!;
 const showcaseThemeGrid = document.querySelector<HTMLElement>('#showcase-theme-grid')!;
@@ -148,6 +156,24 @@ function renderTheme(spec: BeThemeSpec, presetId: BeThemePresetId | 'custom' = '
   neutralChroma.value = String(spec.neutral?.chroma ?? 0.012);
   neutralChromaVal.textContent = neutralChroma.value;
   radiusSelect.value = spec.radius ?? 'md';
+  const activeFontPreset = spec.fontPreset ?? DEFAULT_FONT_PRESET_ID;
+  fontSelect.value = activeFontPreset;
+  studioFontSelect.value = activeFontPreset;
+
+  const attributions = getThemeFontAttributions(spec);
+  if (attributions.length === 0) {
+    fontAttributionsEl.textContent = 'Typography: OS native system fonts (zero webfonts loaded).';
+  } else {
+    fontAttributionsEl.innerHTML =
+      '<strong>Typography &amp; Licenses:</strong> ' +
+      attributions
+        .map(
+          (f) =>
+            `<a href="${f.homepage}" target="_blank" rel="noopener">${f.name}</a> (${f.author}, <a href="${f.licenseUrl}" target="_blank" rel="noopener">${f.license}</a>)`,
+        )
+        .join(' · ');
+  }
+
   themeJsonEl.value = JSON.stringify(spec, null, 2);
   compiledCssEl.textContent = compiled.css;
 
@@ -244,6 +270,20 @@ neutralChroma.addEventListener('input', () => {
 
 radiusSelect.addEventListener('change', () => {
   renderTheme({ ...currentSpec, radius: radiusSelect.value as BeRadiusPreset });
+});
+
+function applyFontPresetOverride(fontPreset: BeFontPresetId): void {
+  const { fonts: _ignored, ...rest } = currentSpec;
+  renderTheme({ ...rest, fontPreset }, activePresetId);
+  announce(`Font pairing switched to ${FONT_PRESETS[fontPreset].label}`);
+}
+
+fontSelect.addEventListener('change', () => {
+  applyFontPresetOverride(fontSelect.value as BeFontPresetId);
+});
+
+studioFontSelect.addEventListener('change', () => {
+  applyFontPresetOverride(studioFontSelect.value as BeFontPresetId);
 });
 
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {

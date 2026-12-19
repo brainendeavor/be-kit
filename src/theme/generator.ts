@@ -1,3 +1,4 @@
+import { resolveThemeFonts } from './fonts.js';
 import {
   clampOklchToSrgb,
   contrastRatio,
@@ -327,12 +328,12 @@ function serializeModeTokens(c: ModeColorSet): Record<string, string> {
  * powered by `light-dark()`.
  */
 export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): CompiledTheme {
-  const mergedInput = {
+  const mergedInput: Partial<BeThemeSpec> = {
     ...DEFAULT_THEME_SPEC,
     ...input,
     neutral: { ...DEFAULT_THEME_SPEC.neutral, ...input.neutral },
     status: { ...DEFAULT_THEME_SPEC.status, ...input.status },
-    fonts: { ...DEFAULT_THEME_SPEC.fonts, ...input.fonts },
+    ...(input.fonts ? { fonts: { ...input.fonts } } : {}),
   };
 
   const validation = validateThemeSpec(mergedInput);
@@ -456,9 +457,10 @@ export function compileTheme(input: Partial<BeThemeSpec> = DEFAULT_THEME_SPEC): 
   const dark = serializeModeTokens(darkColors);
 
   const radii = RADIUS_PRESETS[spec.radius ?? 'md'];
+  const resolvedFonts = resolveThemeFonts(spec);
   const shared: Record<string, string> = {
-    '--be-font-sans': spec.fonts!.sans!,
-    '--be-font-mono': spec.fonts!.mono!,
+    '--be-font-sans': resolvedFonts.sans,
+    '--be-font-mono': resolvedFonts.mono,
     '--be-radius-subtle': radii.subtle,
     '--be-radius-sm': radii.sm,
     '--be-radius-md': radii.md,
