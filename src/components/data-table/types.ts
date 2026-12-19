@@ -1,13 +1,29 @@
-import type { TemplateResult } from 'lit';
+import type { SVGTemplateResult, TemplateResult } from 'lit';
 import type {
   ColumnFiltersState,
   PaginationState,
   SortingState,
 } from '@tanstack/table-core';
 
-export type BeCellValue = string | number | boolean | HTMLElement | TemplateResult | null | undefined;
+export type BeCellValue =
+  | string
+  | number
+  | boolean
+  | Node
+  | TemplateResult
+  | SVGTemplateResult
+  | null
+  | undefined;
+
 export type BeTableTone = 'neutral' | 'info' | 'success' | 'warn' | 'danger';
 export type BeTableGridlines = 'both' | 'horizontal' | 'none';
+
+export interface BeColumnStats {
+  min: number;
+  max: number;
+  sum: number;
+  count: number;
+}
 
 export interface BeCellContext<TData> {
   row: TData;
@@ -15,6 +31,15 @@ export interface BeCellContext<TData> {
   rowIndex: number;
   columnId: string;
   value: unknown;
+  /** Lazily computed numeric statistics for this column across current rows (useful for relative bars/timings). */
+  columnStats?: BeColumnStats;
+}
+
+export interface BeHeaderContext<TData> {
+  column: BeTableColumn<TData>;
+  sorting: SortingState;
+  sortDirection: 'asc' | 'desc' | false;
+  isStale: boolean;
 }
 
 export interface BeTableColumn<TData = Record<string, unknown>> {
@@ -22,11 +47,13 @@ export interface BeTableColumn<TData = Record<string, unknown>> {
   id: string;
   /** Column header display label. */
   header: string;
+  /** Optional custom header cell renderer (supports icons, badges, or composite sort controls). */
+  headerCell?: (ctx: BeHeaderContext<TData>) => BeCellValue;
   /** Property key on row object (optional if `accessorFn` is provided). */
   accessorKey?: keyof TData & string;
   /** Custom value extractor. */
   accessorFn?: (row: TData) => unknown;
-  /** Custom cell renderer supporting plain strings, DOM nodes, or Lit templates. */
+  /** Custom cell renderer supporting strings, DOM/SVG nodes, Lit `html`/`svg` templates, or `<be-sparkline>`/`<be-data-bar>`. */
   cell?: (ctx: BeCellContext<TData>) => BeCellValue;
   /** Enable sorting on this column (defaults to `true`). */
   sortable?: boolean;
@@ -89,4 +116,22 @@ export interface BeExpandChangeDetail {
   expandedIds: string[];
   rowId: string;
   expanded: boolean;
+}
+
+export interface BeSortStaleChangeDetail {
+  count: number;
+  rowIds: string[];
+}
+
+export interface BeSortAppliedDetail {
+  sorting: SortingState;
+  updatedCount: number;
+}
+
+export interface BeRowReorderDetail<TData = Record<string, unknown>> {
+  fromIndex: number;
+  toIndex: number;
+  rowId: string;
+  row: TData;
+  orderedIds: string[];
 }

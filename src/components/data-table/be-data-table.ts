@@ -30,10 +30,14 @@ import { beBaseStyles } from '../../styles/reset.js';
 import { downloadCsv, downloadExcel, type ExportColumn } from './export.js';
 import type {
   BeCellValue,
+  BeColumnStats,
   BeExpandChangeDetail,
   BeExportScope,
   BeRowClickDetail,
+  BeRowReorderDetail,
   BeSelectionChangeDetail,
+  BeSortAppliedDetail,
+  BeSortStaleChangeDetail,
   BeTableColumn,
   BeTableGridlines,
   BeTableStateChangeDetail,
@@ -43,6 +47,7 @@ import { VirtualizerController } from './virtual-controller.js';
 
 const SELECT_COL_WIDTH = 42;
 const EXPAND_COL_WIDTH = 36;
+const REORDER_COL_WIDTH = 34;
 
 const TABLE_FEATURES = tableFeatures({
   ...stockFeatures,
@@ -67,6 +72,7 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  *
  * @slot toolbar-start - Custom controls appended to the left side of the toolbar.
  * @slot toolbar-end - Custom controls prepended to the right side of the toolbar.
+ * @slot sort-stale - Custom control rendered when deferred sort updates are pending.
  * @slot bulk-actions - Contextual actions rendered when one or more rows are selected.
  * @slot loading - Custom loading state overlay.
  * @slot empty - Custom empty state when no rows match.
@@ -76,6 +82,9 @@ type BeTableFeatures = typeof TABLE_FEATURES;
  * @fires {CustomEvent<BeSelectionChangeDetail>} be-selection-change - Emitted when row selection changes (`{ selectedIds }`).
  * @fires {CustomEvent<BeExpandChangeDetail>} be-expand-change - Cancelable event emitted when a row expands/collapses.
  * @fires {CustomEvent<BeTableStateChangeDetail>} be-table-state-change - Emitted when sorting, filters, search, or pagination changes.
+ * @fires {CustomEvent<BeSortStaleChangeDetail>} be-sort-stale-change - Emitted when deferred-sort pending rows change (`{ count, rowIds }`).
+ * @fires {CustomEvent<BeSortAppliedDetail>} be-sort-applied - Emitted when deferred sort updates are committed via `applySort()`.
+ * @fires {CustomEvent<BeRowReorderDetail<TData>>} be-row-reorder - Cancelable event emitted when a row is reordered via drag-and-drop or keyboard.
  *
  * @csspart toolbar - Top search, column visibility, and export toolbar.
  * @csspart viewport - Scrollable ARIA `role="grid"` viewport container.
@@ -495,7 +504,99 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         background: var(--be-surface-bg);
         color: var(--be-text-primary);
         font-size: var(--be-text-sm, 0.875rem);
+        gap: var(--be-space-2, 0.5rem);
+        min-width: 0;
         transition: background-color 120ms ease;
+      }
+
+      .td > svg {
+        flex-shrink: 0;
+      }
+
+      .sort-stale-dot {
+        display: inline-block;
+        width: 0.4375rem;
+        height: 0.4375rem;
+        border-radius: 9999px;
+        background: var(--be-status-warn);
+        flex-shrink: 0;
+      }
+
+      .sort-stale-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: var(--be-control-height-sm, 1.75rem);
+        padding: 0 var(--be-space-2, 0.5rem);
+        border: 1px solid var(--be-status-warn);
+        border-radius: var(--be-radius-full, 9999px);
+        background: var(--be-status-warn-bg);
+        color: var(--be-status-warn);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .sort-stale-btn:hover {
+        filter: brightness(1.06);
+      }
+
+      .body-row[data-sort-stale='true'] > .td:first-child {
+        box-shadow: inset 3px 0 0 var(--be-status-warn);
+      }
+
+      .body-row[data-dirty='true']:not([data-active='true']) {
+        background: var(--be-status-warn-bg);
+      }
+
+      .body-row[data-dirty='true']:not([data-active='true']) .td:not([data-tone]) {
+        background: var(--be-status-warn-bg);
+      }
+
+      .body-row[data-drag-over='true'] {
+        box-shadow: inset 0 2px 0 var(--be-accent-primary);
+      }
+
+      .drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--be-text-muted);
+        cursor: grab;
+        border-radius: var(--be-radius-subtle, 0.25rem);
+      }
+
+      .drag-handle:hover {
+        color: var(--be-text-primary);
+        background: var(--be-surface-hover);
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .pager select,
+      .pager input[type='number'] {
+        min-height: var(--be-control-height-sm, 1.75rem);
+        padding: 0 0.375rem;
+        border: 1px solid var(--be-border-strong);
+        border-radius: var(--be-radius-subtle, 0.25rem);
+        background: var(--be-surface-bg);
+        color: var(--be-text-primary);
+        font: inherit;
+        font-size: var(--be-text-xs, 0.75rem);
+      }
+
+      .pager input[type='number'] {
+        width: 3.25rem;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
       }
 
       .td[data-tone='info'] {
@@ -647,6 +748,34 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   @property({ type: Number, attribute: 'page-size' })
   pageSize = 25;
 
+  /** Page size choices shown in the pagination footer when `paginated` is true. */
+  @property({ attribute: false })
+  pageSizeOptions: number[] = [25, 50, 100, 250];
+
+  /** Controlled or initial sorting state (e.g. `[{ id: 'score', desc: true }]`). */
+  @property({ attribute: false })
+  sorting: SortingState = [];
+
+  /**
+   * Captures a sort-key snapshot when sorting is applied and suppresses automatic
+   * row reordering when existing rows are mutated in place (e.g. in-cell edits or
+   * inline votes) until `applySort()` or the Re-sort pill is triggered.
+   */
+  @property({ type: Boolean, attribute: 'defer-sort-on-update', reflect: true })
+  deferSortOnUpdate = false;
+
+  /** Automatically commits pending deferred sort updates when changing page or filters. */
+  @property({ type: Boolean, attribute: 'auto-flush-sort-on-navigate' })
+  autoFlushSortOnNavigate = true;
+
+  /** Enables drag-and-drop and keyboard (`Alt+ArrowUp`/`Alt+ArrowDown`) row reordering. */
+  @property({ type: Boolean, reflect: true })
+  reorderable = false;
+
+  /** Optional list of modified/dirty row IDs highlighted with `data-dirty="true"`. */
+  @property({ attribute: false })
+  dirtyRowIds: string[] = [];
+
   /** Total row count on server when `manual-pagination` is enabled. */
   @property({ type: Number, attribute: 'total-rows' })
   totalRows?: number;
@@ -703,7 +832,6 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   @property({ type: String, attribute: 'export-filename' })
   exportFilename = 'be-table-export';
 
-  @state() private sorting: SortingState = [];
   @state() private columnFilters: ColumnFiltersState = [];
   @state() private globalFilter = '';
   @state() private pagination: PaginationState = { pageIndex: 0, pageSize: 25 };
@@ -714,6 +842,8 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   @state() private colMenuOpen = false;
   @state() private resizingColId: string | null = null;
   @state() private focusedCell: { row: number; col: number } = { row: 0, col: 0 };
+  @state() private draggingRowId: string | null = null;
+  @state() private dragOverRowId: string | null = null;
 
   private tableInstance: Table<BeTableFeatures, TData> | null = null;
   private readonly virtualizer: VirtualizerController;
@@ -722,6 +852,8 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   private effectiveRowHeight = 40;
   private hasExplicitRowHeight = false;
   private densityObserver: MutationObserver | null = null;
+  private sortKeySnapshots = new Map<string, Record<string, unknown>>();
+  private pendingSortIds: string[] = [];
 
   constructor() {
     super();
@@ -821,7 +953,201 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
       this.columnWidths = nextWidths;
     }
 
+    if (
+      changed.has('sorting') ||
+      changed.has('deferSortOnUpdate') ||
+      (this.deferSortOnUpdate &&
+        this.sorting.length > 0 &&
+        this.sortKeySnapshots.size === 0 &&
+        this.data.length > 0)
+    ) {
+      this.captureSortSnapshots();
+    }
+
+    this.recomputePendingSort();
     this.rebuildTable();
+  }
+
+  /** Number of rows whose live sort-column values have diverged from the frozen sort order. */
+  get pendingSortCount(): number {
+    return this.pendingSortIds.length;
+  }
+
+  /** Row IDs with pending deferred sort updates. */
+  get pendingSortRowIds(): string[] {
+    return [...this.pendingSortIds];
+  }
+
+  /**
+   * Commits live sort-column values into the sort snapshot and re-sorts rows immediately.
+   * Useful when `defer-sort-on-update` is enabled.
+   */
+  applySort(): void {
+    const updatedCount = this.pendingSortIds.length;
+    this.captureSortSnapshots();
+    this.recomputePendingSort();
+    this.rebuildTable();
+    this.requestUpdate();
+    emitEvent<BeSortAppliedDetail>(this, 'be-sort-applied', {
+      sorting: this.sorting,
+      updatedCount,
+    });
+    if (updatedCount > 0) {
+      announce(`Re-sorted table with ${updatedCount} updated ${updatedCount === 1 ? 'row' : 'rows'}`);
+    }
+  }
+
+  private getLiveColumnValue(col: BeTableColumn<TData>, row: TData): unknown {
+    return col.accessorFn
+      ? col.accessorFn(row)
+      : col.accessorKey
+        ? (row as Record<string, unknown>)[col.accessorKey]
+        : undefined;
+  }
+
+  private captureSortSnapshots(): void {
+    this.sortKeySnapshots.clear();
+    if (!this.deferSortOnUpdate || this.sorting.length === 0 || this.manualSorting) {
+      return;
+    }
+    const activeCols = this.sorting
+      .map((s) => this.columns.find((c) => c.id === s.id))
+      .filter((c): c is BeTableColumn<TData> => Boolean(c));
+    if (activeCols.length === 0) return;
+
+    for (let i = 0; i < this.data.length; i += 1) {
+      const row = this.data[i]!;
+      const rowId = this.getResolvedRowId(row, i);
+      const snap: Record<string, unknown> = {};
+      for (const col of activeCols) {
+        snap[col.id] = this.getLiveColumnValue(col, row);
+      }
+      this.sortKeySnapshots.set(rowId, snap);
+    }
+  }
+
+  private recomputePendingSort(): void {
+    let nextIds: string[] = [];
+    if (
+      this.deferSortOnUpdate &&
+      !this.manualSorting &&
+      this.sorting.length > 0 &&
+      this.sortKeySnapshots.size > 0
+    ) {
+      const activeCols = this.sorting
+        .map((s) => this.columns.find((c) => c.id === s.id))
+        .filter((c): c is BeTableColumn<TData> => Boolean(c));
+      for (let i = 0; i < this.data.length; i += 1) {
+        const row = this.data[i]!;
+        const rowId = this.getResolvedRowId(row, i);
+        const snap = this.sortKeySnapshots.get(rowId);
+        if (!snap) continue;
+        for (const col of activeCols) {
+          if (col.id in snap) {
+            const liveVal = this.getLiveColumnValue(col, row);
+            if (!Object.is(snap[col.id], liveVal)) {
+              nextIds.push(rowId);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    const changed =
+      nextIds.length !== this.pendingSortIds.length ||
+      nextIds.some((id, idx) => id !== this.pendingSortIds[idx]);
+    this.pendingSortIds = nextIds;
+
+    if (changed) {
+      emitEvent<BeSortStaleChangeDetail>(this, 'be-sort-stale-change', {
+        count: nextIds.length,
+        rowIds: [...nextIds],
+      });
+    }
+  }
+
+  private compareSortValues(a: unknown, b: unknown): number {
+    if (Object.is(a, b)) return 0;
+    if (a === null || a === undefined) return -1;
+    if (b === null || b === undefined) return 1;
+    if (typeof a === 'number' && typeof b === 'number') {
+      return a - b;
+    }
+    return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  }
+
+  private computeColumnStats(col: BeTableColumn<TData>): BeColumnStats | undefined {
+    let min = Number.POSITIVE_INFINITY;
+    let max = Number.NEGATIVE_INFINITY;
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i < this.data.length; i += 1) {
+      const val = this.getLiveColumnValue(col, this.data[i]!);
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        if (val < min) min = val;
+        if (val > max) max = val;
+        sum += val;
+        count += 1;
+      }
+    }
+    return count > 0 ? { min, max, sum, count } : undefined;
+  }
+
+  private isInteractiveRowClickTarget(event: Event): boolean {
+    const path = event.composedPath();
+    for (const node of path) {
+      if (!(node instanceof Element)) continue;
+      if (node.classList.contains('body-row')) break;
+      const tag = node.tagName;
+      if (
+        tag === 'BUTTON' ||
+        tag === 'A' ||
+        tag === 'INPUT' ||
+        tag === 'SELECT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'LABEL' ||
+        node.hasAttribute('data-no-row-click')
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private performRowReorder(fromIndex: number, toIndex: number): void {
+    const rows = this.getRows();
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= rows.length ||
+      toIndex >= rows.length ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+    const movedRow = rows[fromIndex]!;
+    const targetRow = rows[toIndex]!;
+    const fromDataIdx = this.data.indexOf(movedRow.original);
+    const toDataIdx = this.data.indexOf(targetRow.original);
+    if (fromDataIdx === -1 || toDataIdx === -1) return;
+
+    const nextData = [...this.data];
+    const [removed] = nextData.splice(fromDataIdx, 1);
+    nextData.splice(toDataIdx, 0, removed!);
+
+    const orderedIds = nextData.map((r, i) => this.getResolvedRowId(r, i));
+    const allowed = emitCancelableEvent<BeRowReorderDetail<TData>>(this, 'be-row-reorder', {
+      fromIndex,
+      toIndex,
+      rowId: movedRow.id,
+      row: movedRow.original,
+      orderedIds,
+    });
+    if (allowed) {
+      this.data = nextData;
+      announce(`Moved row ${movedRow.id} to position ${toIndex + 1}`);
+    }
   }
 
   private getResolvedRowId(row: TData, index: number): string {
@@ -831,17 +1157,33 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   }
 
   private rebuildTable(): void {
+    const useDeferredSort =
+      this.deferSortOnUpdate && !this.manualSorting && this.sorting.length > 0;
+    const activeSortIds = new Set(this.sorting.map((s) => s.id));
+
     const colDefs: ColumnDef<BeTableFeatures, TData, unknown>[] = this.columns.map((col) => ({
       id: col.id,
       header: col.header,
-      accessorFn: (row: TData) =>
-        col.accessorFn
-          ? col.accessorFn(row)
-          : col.accessorKey
-            ? (row as Record<string, unknown>)[col.accessorKey]
-            : undefined,
+      accessorFn: (row: TData) => this.getLiveColumnValue(col, row),
       enableSorting: col.sortable ?? true,
       enableColumnFilter: col.filterable ?? false,
+      ...(useDeferredSort && activeSortIds.has(col.id)
+        ? {
+            sortFn: (
+              rowA: Row<BeTableFeatures, TData>,
+              rowB: Row<BeTableFeatures, TData>,
+              columnId: string,
+            ) => {
+              const snapA = this.sortKeySnapshots.get(rowA.id);
+              const snapB = this.sortKeySnapshots.get(rowB.id);
+              const valA =
+                snapA && columnId in snapA ? snapA[columnId] : rowA.getValue(columnId);
+              const valB =
+                snapB && columnId in snapB ? snapB[columnId] : rowB.getValue(columnId);
+              return this.compareSortValues(valA, valB);
+            },
+          }
+        : {}),
     }));
 
     const pageCount =
@@ -911,7 +1253,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     const left: Record<string, number> = {};
     const right: Record<string, number> = {};
 
-    let leftAcc = (this.selectable ? SELECT_COL_WIDTH : 0) + (this.renderSubRow ? EXPAND_COL_WIDTH : 0);
+    let leftAcc =
+      (this.selectable ? SELECT_COL_WIDTH : 0) +
+      (this.renderSubRow ? EXPAND_COL_WIDTH : 0) +
+      (this.reorderable ? REORDER_COL_WIDTH : 0);
     for (const col of ordered) {
       if (col.pin === 'left') {
         left[col.id] = leftAcc;
@@ -954,6 +1299,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     }
 
     this.sorting = next;
+    if (this.deferSortOnUpdate) {
+      this.captureSortSnapshots();
+      this.recomputePendingSort();
+    }
     this.emitTableState();
     const dir = next.find((s) => s.id === col.id);
     announce(
@@ -964,6 +1313,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   }
 
   private setColumnFilter(colId: string, value: string): void {
+    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+      this.captureSortSnapshots();
+      this.recomputePendingSort();
+    }
     const rest = this.columnFilters.filter((f) => f.id !== colId);
     this.columnFilters = value ? [...rest, { id: colId, value }] : rest;
     this.pagination = { ...this.pagination, pageIndex: 0 };
@@ -971,6 +1324,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
   }
 
   private setGlobalSearch(value: string): void {
+    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+      this.captureSortSnapshots();
+      this.recomputePendingSort();
+    }
     this.globalFilter = value;
     this.pagination = { ...this.pagination, pageIndex: 0 };
     this.emitTableState();
@@ -1133,10 +1490,41 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     if (rows.length === 0 || cols.length === 0) return;
 
     const target = event.target as HTMLElement | null;
-    if (!target || target.tagName === 'INPUT' || target.tagName === 'SELECT') return;
+    if (
+      !target ||
+      target.tagName === 'INPUT' ||
+      target.tagName === 'SELECT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable
+    ) {
+      return;
+    }
 
     let { row, col } = this.focusedCell;
     let moved = false;
+
+    if (this.reorderable && event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      const targetIdx = event.key === 'ArrowUp' ? row - 1 : row + 1;
+      if (targetIdx >= 0 && targetIdx < rows.length) {
+        this.performRowReorder(row, targetIdx);
+        this.focusedCell = { row: targetIdx, col };
+      }
+      return;
+    }
+
+    if (
+      this.deferSortOnUpdate &&
+      this.pendingSortIds.length > 0 &&
+      event.key.toLowerCase() === 'r' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      this.applySort();
+      return;
+    }
 
     switch (event.key) {
       case 'ArrowDown':
@@ -1194,7 +1582,9 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
     const totalHeight = this.virtualizer.getTotalSize();
 
     const extraWidth =
-      (this.selectable ? SELECT_COL_WIDTH : 0) + (this.renderSubRow ? EXPAND_COL_WIDTH : 0);
+      (this.selectable ? SELECT_COL_WIDTH : 0) +
+      (this.renderSubRow ? EXPAND_COL_WIDTH : 0) +
+      (this.reorderable ? REORDER_COL_WIDTH : 0);
     const totalWidth =
       extraWidth + orderedCols.reduce((sum, c) => sum + this.getColumnWidth(c), 0);
 
@@ -1207,6 +1597,17 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         ? this.totalRows
         : (this.tableInstance?.getPrePaginatedRowModel().rows.length ?? rows.length);
     const pageCount = Math.max(1, Math.ceil(totalCount / this.pagination.pageSize));
+    const pendingSortSet = new Set(this.pendingSortIds);
+    const dirtyRowSet = new Set(this.dirtyRowIds);
+    const columnStatsCache = new Map<string, BeColumnStats | undefined>();
+    const getColStats = (col: BeTableColumn<TData>): BeColumnStats | undefined => {
+      if (!columnStatsCache.has(col.id)) {
+        columnStatsCache.set(col.id, this.computeColumnStats(col));
+      }
+      return columnStatsCache.get(col.id);
+    };
+    const expandColLeft = this.selectable ? SELECT_COL_WIDTH : 0;
+    const reorderColLeft = expandColLeft + (this.renderSubRow ? EXPAND_COL_WIDTH : 0);
 
     return html`
       ${this.hideToolbar
@@ -1226,6 +1627,23 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                   />
                 </label>
                 <slot name="toolbar-start"></slot>
+                ${this.pendingSortIds.length > 0
+                  ? html`
+                      <slot name="sort-stale">
+                        <button
+                          class="sort-stale-btn"
+                          type="button"
+                          title="Re-sort rows to reflect recent edits (Shortcut: R)"
+                          @click=${() => this.applySort()}
+                        >
+                          ${unsafeSVG(getChromeIconSvgString('refresh-cw', 12))}
+                          <span class="be-tabular">
+                            Re-sort (${this.pendingSortIds.length} updated)
+                          </span>
+                        </button>
+                      </slot>
+                    `
+                  : nothing}
               </div>
               <div class="toolbar-right">
                 <slot name="toolbar-end"></slot>
@@ -1382,12 +1800,28 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       class="th pinned-left"
                       role="columnheader"
                       aria-label="Expand row"
-                      style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"
+                      style="width:${EXPAND_COL_WIDTH}px;left:${expandColLeft}px"
+                    ></div>
+                  `
+                : nothing}
+              ${this.reorderable
+                ? html`
+                    <div
+                      class="th pinned-left align-center"
+                      role="columnheader"
+                      aria-label="Reorder row"
+                      style="width:${REORDER_COL_WIDTH}px;left:${reorderColLeft}px"
                     ></div>
                   `
                 : nothing}
               ${orderedCols.map((col) => {
                 const sortEntry = this.sorting.find((s) => s.id === col.id);
+                const sortDirection: 'asc' | 'desc' | false = sortEntry
+                  ? sortEntry.desc
+                    ? 'desc'
+                    : 'asc'
+                  : false;
+                const isColStale = Boolean(sortEntry) && this.pendingSortIds.length > 0;
                 const ariaSort = sortEntry
                   ? sortEntry.desc
                     ? 'descending'
@@ -1416,27 +1850,40 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                     style=${colStyle}
                   >
                     <div class="th-content ${align === 'right' ? 'align-right' : ''}">
-                      ${col.sortable === false
-                        ? html`<span>${col.header}</span>`
-                        : html`
-                            <button
-                              class="sort-btn"
-                              type="button"
-                              @click=${(e: MouseEvent) => this.toggleSort(col, e.shiftKey)}
-                            >
-                              <span>${col.header}</span>
-                              ${unsafeSVG(
-                                getChromeIconSvgString(
-                                  sortEntry
-                                    ? sortEntry.desc
-                                      ? 'arrow-down'
-                                      : 'arrow-up'
-                                    : 'arrow-up-down',
-                                  13,
-                                ),
-                              )}
-                            </button>
-                          `}
+                      ${col.headerCell
+                        ? col.headerCell({
+                            column: col,
+                            sorting: this.sorting,
+                            sortDirection,
+                            isStale: isColStale,
+                          })
+                        : col.sortable === false
+                          ? html`<span>${col.header}</span>`
+                          : html`
+                              <button
+                                class="sort-btn"
+                                type="button"
+                                @click=${(e: MouseEvent) => this.toggleSort(col, e.shiftKey)}
+                              >
+                                <span>${col.header}</span>
+                                ${unsafeSVG(
+                                  getChromeIconSvgString(
+                                    sortEntry
+                                      ? sortEntry.desc
+                                        ? 'arrow-down'
+                                        : 'arrow-up'
+                                      : 'arrow-up-down',
+                                    13,
+                                  ),
+                                )}
+                                ${isColStale
+                                  ? html`<span
+                                      class="sort-stale-dot"
+                                      title="Sort order has pending updates"
+                                    ></span>`
+                                  : nothing}
+                              </button>
+                            `}
                     </div>
                     ${col.resizable === false
                       ? nothing
@@ -1464,7 +1911,10 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${SELECT_COL_WIDTH}px;left:0px"></div>`
                       : nothing}
                     ${this.renderSubRow
-                      ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"></div>`
+                      ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${EXPAND_COL_WIDTH}px;left:${expandColLeft}px"></div>`
+                      : nothing}
+                    ${this.reorderable
+                      ? html`<div class="filter-cell pinned-left" role="gridcell" style="width:${REORDER_COL_WIDTH}px;left:${reorderColLeft}px"></div>`
                       : nothing}
                     ${orderedCols.map((col) => {
                       const curVal = String(
@@ -1546,6 +1996,9 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                       const isExpanded = row.getIsExpanded();
                       const isSelected = Boolean(this.rowSelection[row.id]);
                       const isActive = this.activeRowId !== '' && this.activeRowId === row.id;
+                      const isStale = pendingSortSet.has(row.id);
+                      const isDirty = dirtyRowSet.has(row.id);
+                      const isDragOver = this.dragOverRowId === row.id && this.draggingRowId !== row.id;
                       const rowTone = this.getRowTone?.(row.original);
 
                       return html`
@@ -1565,7 +2018,44 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                             data-selected=${isSelected ? 'true' : 'false'}
                             data-odd=${vItem.index % 2 === 1 ? 'true' : 'false'}
                             data-tone=${rowTone ?? nothing}
-                            @click=${() => {
+                            data-sort-stale=${isStale ? 'true' : nothing}
+                            data-dirty=${isDirty ? 'true' : nothing}
+                            data-drag-over=${isDragOver ? 'true' : nothing}
+                            draggable=${this.reorderable ? 'true' : 'false'}
+                            @dragstart=${(e: DragEvent) => {
+                              if (!this.reorderable) return;
+                              this.draggingRowId = row.id;
+                              e.dataTransfer?.setData('text/plain', String(vItem.index));
+                              if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                            }}
+                            @dragover=${(e: DragEvent) => {
+                              if (!this.reorderable || !this.draggingRowId) return;
+                              e.preventDefault();
+                              if (this.dragOverRowId !== row.id) {
+                                this.dragOverRowId = row.id;
+                              }
+                            }}
+                            @dragleave=${() => {
+                              if (this.dragOverRowId === row.id) {
+                                this.dragOverRowId = null;
+                              }
+                            }}
+                            @drop=${(e: DragEvent) => {
+                              if (!this.reorderable || !this.draggingRowId) return;
+                              e.preventDefault();
+                              const fromIdx = rows.findIndex((r) => r.id === this.draggingRowId);
+                              this.draggingRowId = null;
+                              this.dragOverRowId = null;
+                              if (fromIdx !== -1 && fromIdx !== vItem.index) {
+                                this.performRowReorder(fromIdx, vItem.index);
+                              }
+                            }}
+                            @dragend=${() => {
+                              this.draggingRowId = null;
+                              this.dragOverRowId = null;
+                            }}
+                            @click=${(e: MouseEvent) => {
+                              if (this.isInteractiveRowClickTarget(e)) return;
                               emitEvent<BeRowClickDetail<TData>>(this, 'be-row-click', {
                                 row: row.original,
                                 rowId: row.id,
@@ -1599,7 +2089,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                   <div
                                     class="td pinned-left align-center"
                                     role="gridcell"
-                                    style="width:${EXPAND_COL_WIDTH}px;left:${this.selectable ? SELECT_COL_WIDTH : 0}px"
+                                    style="width:${EXPAND_COL_WIDTH}px;left:${expandColLeft}px"
                                     @click=${(e: Event) => e.stopPropagation()}
                                   >
                                     <button
@@ -1622,6 +2112,26 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                 `
                               : nothing}
 
+                            ${this.reorderable
+                              ? html`
+                                  <div
+                                    class="td pinned-left align-center"
+                                    role="gridcell"
+                                    style="width:${REORDER_COL_WIDTH}px;left:${reorderColLeft}px"
+                                    @click=${(e: Event) => e.stopPropagation()}
+                                  >
+                                    <button
+                                      class="drag-handle"
+                                      type="button"
+                                      aria-label="Reorder row ${row.id} (drag or Alt+Up/Down)"
+                                      title="Drag to reorder or press Alt+Up/Down"
+                                    >
+                                      ${unsafeSVG(getChromeIconSvgString('grip-vertical', 14))}
+                                    </button>
+                                  </div>
+                                `
+                              : nothing}
+
                             ${orderedCols.map((col, colIdx) => {
                               const rawVal = row.getValue(col.id);
                               const cellCtx = {
@@ -1630,6 +2140,7 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                                 rowIndex: vItem.index,
                                 columnId: col.id,
                                 value: rawVal,
+                                columnStats: col.cell ? getColStats(col) : undefined,
                               };
                               const rendered = col.cell ? col.cell(cellCtx) : (rawVal ?? '');
                               const cellTone = col.cellTone?.(cellCtx);
@@ -1688,11 +2199,59 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
         ${this.paginated
           ? html`
               <div class="pager">
+                ${this.pageSizeOptions.length > 1
+                  ? html`
+                      <label style="display:inline-flex;align-items:center;gap:0.375rem">
+                        <span>Rows</span>
+                        <select
+                          aria-label="Rows per page"
+                          .value=${String(this.pagination.pageSize)}
+                          @change=${(e: Event) => {
+                            const nextSize = Number((e.target as HTMLSelectElement).value);
+                            if (Number.isFinite(nextSize) && nextSize > 0) {
+                              if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                                this.captureSortSnapshots();
+                                this.recomputePendingSort();
+                              }
+                              this.pagination = { pageIndex: 0, pageSize: nextSize };
+                              this.emitTableState();
+                            }
+                          }}
+                        >
+                          ${Array.from(
+                            new Set([...this.pageSizeOptions, this.pagination.pageSize]),
+                          )
+                            .sort((a, b) => a - b)
+                            .map((sz) => html`<option value=${String(sz)}>${sz}</option>`)}
+                        </select>
+                      </label>
+                    `
+                  : nothing}
+                <button
+                  class="tb-btn"
+                  type="button"
+                  aria-label="First page"
+                  ?disabled=${this.pagination.pageIndex <= 0}
+                  @click=${() => {
+                    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                      this.captureSortSnapshots();
+                      this.recomputePendingSort();
+                    }
+                    this.pagination = { ...this.pagination, pageIndex: 0 };
+                    this.emitTableState();
+                  }}
+                >
+                  ${unsafeSVG(getChromeIconSvgString('chevrons-left', 13))}
+                </button>
                 <button
                   class="tb-btn"
                   type="button"
                   ?disabled=${this.pagination.pageIndex <= 0}
                   @click=${() => {
+                    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                      this.captureSortSnapshots();
+                      this.recomputePendingSort();
+                    }
                     this.pagination = {
                       ...this.pagination,
                       pageIndex: Math.max(0, this.pagination.pageIndex - 1),
@@ -1702,14 +2261,38 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                 >
                   Previous
                 </button>
-                <span class="be-tabular">
-                  Page ${this.pagination.pageIndex + 1} of ${pageCount}
+                <span class="be-tabular" style="display:inline-flex;align-items:center;gap:0.375rem">
+                  <span>Page ${this.pagination.pageIndex + 1} of ${pageCount}</span>
+                  <input
+                    type="number"
+                    aria-label="Jump to page"
+                    title="Jump to page"
+                    min="1"
+                    max=${String(pageCount)}
+                    .value=${String(this.pagination.pageIndex + 1)}
+                    @change=${(e: Event) => {
+                      const raw = Number((e.target as HTMLInputElement).value);
+                      if (Number.isFinite(raw)) {
+                        const target = Math.max(0, Math.min(pageCount - 1, Math.floor(raw) - 1));
+                        if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                          this.captureSortSnapshots();
+                          this.recomputePendingSort();
+                        }
+                        this.pagination = { ...this.pagination, pageIndex: target };
+                        this.emitTableState();
+                      }
+                    }}
+                  />
                 </span>
                 <button
                   class="tb-btn"
                   type="button"
                   ?disabled=${this.pagination.pageIndex + 1 >= pageCount}
                   @click=${() => {
+                    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                      this.captureSortSnapshots();
+                      this.recomputePendingSort();
+                    }
                     this.pagination = {
                       ...this.pagination,
                       pageIndex: Math.min(pageCount - 1, this.pagination.pageIndex + 1),
@@ -1718,6 +2301,22 @@ export class BeDataTable<TData extends RowData = Record<string, unknown>> extend
                   }}
                 >
                   Next
+                </button>
+                <button
+                  class="tb-btn"
+                  type="button"
+                  aria-label="Last page"
+                  ?disabled=${this.pagination.pageIndex + 1 >= pageCount}
+                  @click=${() => {
+                    if (this.autoFlushSortOnNavigate && this.pendingSortIds.length > 0) {
+                      this.captureSortSnapshots();
+                      this.recomputePendingSort();
+                    }
+                    this.pagination = { ...this.pagination, pageIndex: pageCount - 1 };
+                    this.emitTableState();
+                  }}
+                >
+                  ${unsafeSVG(getChromeIconSvgString('chevrons-right', 13))}
                 </button>
               </div>
             `
