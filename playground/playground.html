@@ -571,6 +571,140 @@
 
         <be-command-palette id="demo-palette"></be-command-palette>
       </section>
+
+      <section class="pg-card" aria-labelledby="v17-table-heading">
+        <div class="pg-card-head">
+          <div>
+            <h2 id="v17-table-heading">Interactive Data Table: Data Bars, Sparklines, Deferred Sort &amp; Reorder</h2>
+            <p class="pg-subtitle">
+              Click <strong>+1</strong> in any row to mutate its score without jumping the row — then click <strong>Re-sort</strong> (or press <be-kbd>R</be-kbd>) to commit. Toggle <strong>Reorder Mode</strong> to drag rows or press <be-kbd>Alt</be-kbd>+<be-kbd>↑</be-kbd>/<be-kbd>↓</be-kbd>.
+            </p>
+          </div>
+          <div class="pg-actions">
+            <be-button id="v17-toggle-reorder" size="sm" variant="secondary">Enable Reorder Mode</be-button>
+          </div>
+        </div>
+
+        <be-data-table
+          id="demo-v17-table"
+          label="Interactive evaluation benchmarks table"
+          defer-sort-on-update
+          paginated
+          page-size="5"
+          striped
+          export-filename="be-kit-benchmarks"
+        ></be-data-table>
+
+        <p id="v17-table-status" class="pg-subtitle" style="margin-top: var(--be-space-3)">
+          Sorted by Score (desc) · 0 pending updates
+        </p>
+      </section>
+
+      <section class="pg-card" aria-labelledby="v17-controls-heading">
+        <div class="pg-card-head">
+          <div>
+            <h2 id="v17-controls-heading">Navigation, Disclosure, Overlays &amp; Form Controls</h2>
+            <p class="pg-subtitle">
+              New primitives for consoles, admin dashboards, and multi-step evaluation workflows.
+            </p>
+          </div>
+          <div class="pg-actions">
+            <be-popover trigger="hover" close-delay="350">
+              <be-button slot="trigger" size="sm" variant="secondary">Hover Popover (Click to Pin)</be-button>
+              <div style="max-width: 16rem; font-size: var(--be-text-xs);">
+                <strong>Hover + Grace Period</strong>
+                <p style="margin: 0.25rem 0 0; color: var(--be-text-secondary);">
+                  Move your cursor into this card without closing. Click the trigger to pin it open.
+                </p>
+              </div>
+            </be-popover>
+            <be-button id="v17-open-max-dialog" size="sm" variant="primary">Open Maximizable Dialog</be-button>
+          </div>
+        </div>
+
+        <div class="pg-stack">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--be-space-3);">
+            <be-breadcrumbs>
+              <be-breadcrumb-item href="#showcase">Studio</be-breadcrumb-item>
+              <be-breadcrumb-item href="#showcase">Collections</be-breadcrumb-item>
+              <be-breadcrumb-item current>Benchmarks</be-breadcrumb-item>
+            </be-breadcrumbs>
+
+            <be-segmented-control id="v17-segmented" value="all" label="Filter by status">
+              <be-segment value="all" count="24">All</be-segment>
+              <be-segment value="published" count="18">Published</be-segment>
+              <be-segment value="draft" count="4">Draft</be-segment>
+              <be-segment value="archived" count="2">Archived</be-segment>
+            </be-segmented-control>
+          </div>
+
+          <div style="border: 1px solid var(--be-border-subtle); border-radius: var(--be-radius-md); overflow: hidden; height: 7.5rem;">
+            <be-app-shell hide-sidebar style="--be-topbar-height: 2.75rem; --be-main-padding: 0.75rem 1rem;">
+              <div slot="topbar" style="display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: var(--be-text-xs);">
+                <strong>&lt;be-app-shell hide-sidebar&gt;</strong>
+                <be-badge tone="info" size="sm">Top-nav only</be-badge>
+              </div>
+              <p class="pg-subtitle" style="margin: 0;">Single-column topbar + main layout without a left rail.</p>
+            </be-app-shell>
+          </div>
+
+          <be-stepper id="v17-stepper" active="1">
+            <be-step value="bull" label="Bull Case" description="Upside thesis"></be-step>
+            <be-step value="bear" label="Bear Case" description="Key risks"></be-step>
+            <be-step value="synthesis" label="Synthesis" description="Weighted score"></be-step>
+            <be-step value="verdict" label="Verdict" description="Attestation"></be-step>
+          </be-stepper>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--be-space-4);">
+            <div class="pg-stack">
+              <be-slider id="v17-slider-rigor" label="Scientific Rigor" min="1" max="5" step="0.1" value="4.2" tone="success" hint="Calibrated 1.0 – 5.0 scale"></be-slider>
+              <be-slider id="v17-slider-ai" label="AI Assistance Share" min="0" max="100" step="5" value="25" unit="%" tone="accent"></be-slider>
+              <be-combobox id="v17-combobox" label="Investment Stages (Multi-Select)" multiple placeholder="Filter stages..."></be-combobox>
+            </div>
+
+            <div class="pg-stack">
+              <be-radio-group id="v17-radio-group" label="Editor Mode" variant="card" orientation="horizontal" value="markdown">
+                <be-radio value="markdown" description="Zero-CDN lightweight toolbar">Markdown</be-radio>
+                <be-radio value="richtext" description="WYSIWYG rich-text editor">Rich Text</be-radio>
+              </be-radio-group>
+
+              <be-file-upload id="v17-file-upload" label="Upload Assets" accept="image/*,.json,.md" multiple max-size="2097152"></be-file-upload>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--be-space-2);">
+              <strong style="font-size: var(--be-text-xs); color: var(--be-text-secondary);">Collapsible Accordion (&lt;be-accordion&gt; + &lt;be-disclosure&gt;)</strong>
+              <div class="pg-actions">
+                <be-button id="v17-acc-expand" size="sm" variant="secondary">Expand All</be-button>
+                <be-button id="v17-acc-collapse" size="sm" variant="secondary">Collapse All</be-button>
+              </div>
+            </div>
+            <be-accordion id="v17-accordion">
+              <be-disclosure heading="Filter Facets &amp; Lifecycle" open>
+                <be-badge slot="actions" tone="accent" size="sm">3 active</be-badge>
+                Expandable filter tray content with semantic tokens and accessible keyboard toggle.
+              </be-disclosure>
+              <be-disclosure heading="Model Schema Contract (posts)">
+                <be-badge slot="actions" tone="neutral" size="sm">6 fields</be-badge>
+                Read-only schema definition preview for CMS collection models.
+              </be-disclosure>
+            </be-accordion>
+          </div>
+
+          <p id="v17-controls-status" class="pg-subtitle">Last control event: none</p>
+        </div>
+
+        <be-dialog id="v17-max-dialog" heading="Entity Dossier (XL + Maximizable)" size="xl" maximizable>
+          <p style="margin-top: 0;">
+            Click the maximize icon in the dialog header to toggle between <code>size="xl"</code> and full-viewport mode.
+          </p>
+          <be-data-bar value="84" max="100" label="84% confidence" tone="success" variant="inline"></be-data-bar>
+          <div slot="footer">
+            <be-button id="v17-close-max-dialog" variant="primary" size="sm">Done</be-button>
+          </div>
+        </be-dialog>
+      </section>
       </div>
 
       <div id="view-studio" class="pg-view-panel" role="tabpanel" aria-labelledby="view-tab-studio" hidden>

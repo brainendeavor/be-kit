@@ -30,5 +30,16 @@ export * from './components/menu/index.js';
 export * from './components/toast/index.js';
 export * from './components/notification-center/index.js';
 
-// Phase 3: The Killer Data Table (auto-registering)
+// Phase 3: The Killer Data Table & Inline Data Bar (auto-registering)
 export * from './components/data-table/index.js';
+export * from './components/data-bar/index.js';
+
+// Phase 4: Navigation, Disclosure & Form Controls (auto-registering)
+export * from './components/segmented-control/index.js';
+export * from './components/accordion/index.js';
+export * from './components/breadcrumbs/index.js';
+export * from './components/slider/index.js';
+export * from './components/radio-group/index.js';
+export * from './components/combobox/index.js';
+export * from './components/stepper/index.js';
+export * from './components/file-upload/index.js';

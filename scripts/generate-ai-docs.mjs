@@ -41,7 +41,19 @@ const OBSERVABILITY_DIRS = new Set([
   'flow',
 ]);
 
-const FORM_DIRS = new Set(['button', 'input', 'textarea', 'checkbox', 'switch', 'select']);
+const FORM_DIRS = new Set([
+  'button',
+  'input',
+  'textarea',
+  'checkbox',
+  'switch',
+  'select',
+  'segmented-control',
+  'slider',
+  'radio-group',
+  'combobox',
+  'file-upload',
+]);
 const OVERLAY_DIRS = new Set([
   'dialog',
   'drawer',
@@ -53,7 +65,7 @@ const OVERLAY_DIRS = new Set([
 ]);
 
 function categoryForDir(dir) {
-  if (dir === 'data-table') return 'Data Table';
+  if (dir === 'data-table' || dir === 'data-bar') return 'Data Table';
   if (OBSERVABILITY_DIRS.has(dir)) return 'Developer & Observability Pack';
   if (FORM_DIRS.has(dir)) return 'Form Controls';
   if (OVERLAY_DIRS.has(dir)) return 'Overlays, Menus & Feedback';
@@ -262,7 +274,7 @@ for (const cat of CATEGORY_ORDER) {
   if (!group.length) continue;
   llmsLines.push(`### ${cat}`);
   for (const c of group) {
-    llmsLines.push(`- \`<${c.tagName}>\` (\`${c.importPath}\`): ${c.summary}`);
+    llmsLines.push(`- \`<${c.tagName}>\` (\`./components/${c.dir}\`): ${c.summary}`);
   }
   llmsLines.push('');
 }

@@ -24,15 +24,29 @@ import {
   setThemeMode,
   toast,
   validateThemeSpec,
+  type BeAccordion,
+  type BeCombobox,
+  type BeComboboxChangeDetail,
+  type BeDataTable,
   type BeDensityMode,
+  type BeDialog,
+  type BeDrawer,
+  type BeFileUpload,
+  type BeFilesChangeDetail,
+  type BeRadioGroup,
   type BeRadiusPreset,
+  type BeRowReorderDetail,
+  type BeSegmentedControl,
+  type BeSlider,
+  type BeSortAppliedDetail,
+  type BeSortStaleChangeDetail,
+  type BeStepper,
   type BeTableColumn,
   type BeThemeMode,
   type BeThemePresetId,
   type BeThemeSpec,
-  type BeDataTable,
-  type BeDrawer,
 } from '@brainendeavor/be-kit';
+import { html } from 'lit';
 
 let currentSpec: BeThemeSpec = { ...DEFAULT_THEME_SPEC };
 let activePresetId: BeThemePresetId | 'custom' = 'cobalt';
@@ -753,6 +767,190 @@ if (demoSplit) {
   syncSplitOrientation(splitMq.matches);
   splitMq.addEventListener('change', (e) => syncSplitOrientation(e.matches));
 }
+
+// v1.7 Interactive Data Table (Data Bars, Sparklines, Deferred Sort & Reorder)
+interface BenchmarkRow {
+  id: string;
+  name: string;
+  stage: string;
+  score: number;
+  latencyMs: number;
+  trend: number[];
+}
+
+const v17Table = document.querySelector<BeDataTable<BenchmarkRow>>('#demo-v17-table');
+const v17TableStatus = document.querySelector<HTMLElement>('#v17-table-status');
+const v17ToggleReorder = document.querySelector<HTMLElement>('#v17-toggle-reorder');
+
+if (v17Table) {
+  let benchmarkRows: BenchmarkRow[] = [
+    { id: 'b1', name: 'Helix Therapeutics', stage: 'Series B', score: 42, latencyMs: 184, trend: [28, 31, 35, 34, 39, 42] },
+    { id: 'b2', name: 'FoldBridge Bio', stage: 'Series A', score: 38, latencyMs: 92, trend: [22, 26, 29, 33, 36, 38] },
+    { id: 'b3', name: 'Covalent Labs', stage: 'Seed', score: 31, latencyMs: 146, trend: [18, 21, 20, 25, 29, 31] },
+    { id: 'b4', name: 'Aether Genomics', stage: 'Public', score: 27, latencyMs: 54, trend: [30, 29, 28, 26, 27, 27] },
+    { id: 'b5', name: 'Strata Proteomics', stage: 'Series A', score: 24, latencyMs: 118, trend: [14, 16, 19, 21, 23, 24] },
+    { id: 'b6', name: 'Lumen Assay', stage: 'Seed', score: 19, latencyMs: 210, trend: [12, 13, 15, 16, 18, 19] },
+    { id: 'b7', name: 'Quanta Cell', stage: 'Series B', score: 15, latencyMs: 76, trend: [10, 11, 12, 14, 14, 15] },
+  ];
+  const dirtyIds = new Set<string>();
+
+  const upvoteRow = (rowId: string) => {
+    benchmarkRows = benchmarkRows.map((r) =>
+      r.id === rowId ? { ...r, score: r.score + 5, trend: [...r.trend.slice(1), r.score + 5] } : r,
+    );
+    v17Table.data = benchmarkRows;
+  };
+
+  v17Table.sorting = [{ id: 'score', desc: true }];
+  v17Table.pageSizeOptions = [5, 10, 25];
+  v17Table.getRowId = (r) => r.id;
+  v17Table.columns = [
+    { id: 'name', header: 'Entity', accessorKey: 'name', width: 180, grow: 1, pin: 'left' },
+    { id: 'stage', header: 'Stage', accessorKey: 'stage', width: 110 },
+    {
+      id: 'score',
+      header: 'Score',
+      accessorKey: 'score',
+      width: 145,
+      numeric: true,
+      cell: ({ row, value }) => html`
+        <span class="be-tabular" style="font-weight:600">${value}</span>
+        <button
+          type="button"
+          style="padding:0.125rem 0.5rem;border:1px solid var(--be-border-strong);border-radius:var(--be-radius-subtle);background:var(--be-surface-raised);color:var(--be-text-primary);font-size:0.75rem;cursor:pointer;"
+          @click=${() => upvoteRow(row.id)}
+        >
+          +5
+        </button>
+      `,
+    },
+    {
+      id: 'latencyMs',
+      header: 'Timing (ms)',
+      accessorKey: 'latencyMs',
+      width: 170,
+      numeric: true,
+      cell: ({ value, columnStats }) => {
+        const ms = Number(value);
+        const tone = ms > 160 ? 'danger' : ms > 110 ? 'warn' : 'success';
+        return html`
+          <be-data-bar
+            .value=${ms}
+            .max=${columnStats?.max ?? 220}
+            label="${ms} ms"
+            tone=${tone}
+            variant="fill"
+          ></be-data-bar>
+        `;
+      },
+    },
+    {
+      id: 'trend',
+      header: 'Trend',
+      accessorKey: 'score',
+      sortable: false,
+      width: 120,
+      cell: ({ row }) => html`
+        <be-sparkline .values=${row.trend} width="96" height="22" label="${row.name} trend"></be-sparkline>
+      `,
+    },
+  ];
+  v17Table.data = benchmarkRows;
+
+  v17Table.addEventListener('be-sort-stale-change', (e) => {
+    const detail = (e as CustomEvent<BeSortStaleChangeDetail>).detail;
+    if (v17TableStatus) {
+      v17TableStatus.textContent =
+        detail.count > 0
+          ? `Order frozen · ${detail.count} pending ${detail.count === 1 ? 'update' : 'updates'} — click Re-sort or press R`
+          : 'Sorted by Score (desc) · 0 pending updates';
+    }
+  });
+
+  v17Table.addEventListener('be-sort-applied', (e) => {
+    const detail = (e as CustomEvent<BeSortAppliedDetail>).detail;
+    if (v17TableStatus) {
+      v17TableStatus.textContent = `Re-sorted table (${detail.updatedCount} rows committed)`;
+    }
+  });
+
+  v17Table.addEventListener('be-row-reorder', (e) => {
+    const detail = (e as CustomEvent<BeRowReorderDetail<BenchmarkRow>>).detail;
+    dirtyIds.add(detail.rowId);
+    v17Table.dirtyRowIds = Array.from(dirtyIds);
+    if (v17TableStatus) {
+      v17TableStatus.textContent = `Reordered ${detail.row.name} to position ${detail.toIndex + 1}`;
+    }
+  });
+
+  v17ToggleReorder?.addEventListener('click', () => {
+    v17Table.reorderable = !v17Table.reorderable;
+    v17ToggleReorder.textContent = v17Table.reorderable ? 'Disable Reorder Mode' : 'Enable Reorder Mode';
+  });
+}
+
+// v1.7 Navigation, Disclosure, Overlays & Form Controls
+const v17ControlsStatus = document.querySelector<HTMLElement>('#v17-controls-status');
+const setV17Status = (msg: string) => {
+  if (v17ControlsStatus) v17ControlsStatus.textContent = `Last control event: ${msg}`;
+};
+
+const v17Segmented = document.querySelector<BeSegmentedControl>('#v17-segmented');
+v17Segmented?.addEventListener('be-change', (e) => {
+  setV17Status(`segmented=${(e as CustomEvent<{ value: string }>).detail.value}`);
+});
+
+const v17Stepper = document.querySelector<BeStepper>('#v17-stepper');
+v17Stepper?.addEventListener('be-step-change', (e) => {
+  const d = (e as CustomEvent<{ index: number; value: string }>).detail;
+  setV17Status(`step=${d.index + 1} (${d.value})`);
+});
+
+const v17SliderRigor = document.querySelector<BeSlider>('#v17-slider-rigor');
+v17SliderRigor?.addEventListener('be-change', (e) => {
+  setV17Status(`rigor=${(e as CustomEvent<{ value: number }>).detail.value}`);
+});
+
+const v17SliderAi = document.querySelector<BeSlider>('#v17-slider-ai');
+v17SliderAi?.addEventListener('be-change', (e) => {
+  setV17Status(`aiShare=${(e as CustomEvent<{ value: number }>).detail.value}%`);
+});
+
+const v17Combobox = document.querySelector<BeCombobox>('#v17-combobox');
+if (v17Combobox) {
+  v17Combobox.options = ['Seed', 'Series A', 'Series B', 'Bootstrapped', 'Public'];
+  v17Combobox.values = ['Seed', 'Series A'];
+  v17Combobox.addEventListener('be-change', (e) => {
+    const d = (e as CustomEvent<BeComboboxChangeDetail>).detail;
+    setV17Status(`stages=[${d.values.join(', ')}]`);
+  });
+}
+
+const v17RadioGroup = document.querySelector<BeRadioGroup>('#v17-radio-group');
+v17RadioGroup?.addEventListener('be-change', (e) => {
+  setV17Status(`editorMode=${(e as CustomEvent<{ value: string }>).detail.value}`);
+});
+
+const v17FileUpload = document.querySelector<BeFileUpload>('#v17-file-upload');
+v17FileUpload?.addEventListener('be-files-change', (e) => {
+  const d = (e as CustomEvent<BeFilesChangeDetail>).detail;
+  setV17Status(`files=${d.files.length}, rejected=${d.rejected.length}`);
+});
+
+const v17Accordion = document.querySelector<BeAccordion>('#v17-accordion');
+document.querySelector('#v17-acc-expand')?.addEventListener('click', () => v17Accordion?.expandAll());
+document.querySelector('#v17-acc-collapse')?.addEventListener('click', () => v17Accordion?.collapseAll());
+
+const v17MaxDialog = document.querySelector<BeDialog>('#v17-max-dialog');
+document.querySelector('#v17-open-max-dialog')?.addEventListener('click', () => {
+  if (v17MaxDialog) v17MaxDialog.open = true;
+});
+document.querySelector('#v17-close-max-dialog')?.addEventListener('click', () => {
+  if (v17MaxDialog) v17MaxDialog.open = false;
+});
+v17MaxDialog?.addEventListener('be-maximize-change', (e) => {
+  setV17Status(`dialog maximized=${(e as CustomEvent<{ maximized: boolean }>).detail.maximized}`);
+});
 
 const usedTags = new Set(
   [...document.querySelectorAll('*')]

@@ -4,6 +4,34 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-18
+
+### Added
+- **Inline metric bar `<be-data-bar>`** (`@brainendeavor/be-kit/components/data-bar`, core barrel & autoloader): compact proportional bar (`variant="inline" | "fill"`) with tabular value readout, `min`/`max`/`value`/`label`/`tone`/`align`, and accessible `role="meter"` semantics for timing, latency, and score cells.
+- **`<be-data-table>` cell visualization, deferred sort, pagination & reordering upgrades**:
+  - Widened `BeCellValue` to accept `Node` (including `SVGElement` and `DocumentFragment`) and `SVGTemplateResult`, improved `.td` flex layout for mixed SVG/sparkline/text cells, and added lazily computed `columnStats` (`{ min, max, sum, count }`) to `BeCellContext`.
+  - **Deferred sort-on-update**: `defer-sort-on-update` (`deferSortOnUpdate`), `auto-flush-sort-on-navigate`, `pendingSortCount`, `pendingSortRowIds`, `applySort()`, `data-sort-stale="true"` row attribute, sorted-header stale indicator dot, toolbar **"Re-sort (N updated)"** button + `sort-stale` slot, `R` keyboard shortcut, and `be-sort-stale-change` / `be-sort-applied` events.
+  - Exposed public controlled `sorting` property and custom `BeTableColumn.headerCell` renderer.
+  - Guarded `be-row-click` against clicks originating inside interactive descendants (`button`, `a`, `input`, `select`, `textarea`, `label`, `[data-no-row-click]`).
+  - Enhanced pagination footer with `pageSizeOptions` rows-per-page selector, First/Last page buttons, and interactive page-number jumper.
+  - **Row reordering**: `reorderable` mode with pinned drag-handle column, HTML5 drag-and-drop, keyboard `Alt+ArrowUp`/`Alt+ArrowDown`, cancelable `be-row-reorder` event, and `dirtyRowIds` (`data-dirty="true"`) row highlighting.
+- **Layout, overlay & navigation upgrades**:
+  - `<be-app-shell hide-sidebar>`: single-column topbar + main layout for top-navigation consoles.
+  - `<be-popover trigger="hover">`: hover trigger with configurable `hover-delay`, `close-delay` grace period, and click-to-pin behavior.
+  - `<be-dialog size="sm | md | lg | xl | full" maximizable maximized>`: width presets, maximize/restore header control, and cancelable `be-maximize-change`.
+- **Navigation, disclosure & form primitives** (all exported via `@brainendeavor/be-kit/components/<name>`, core barrel, and autoloader):
+  - `<be-segmented-control>` & `<be-segment>`: pill/segment radiogroup with optional `count` badges and arrow-key navigation.
+  - `<be-accordion>` & `<be-disclosure>`: accessible collapsible panels with `multiple`, `expandAll()`, `collapseAll()`, and cancelable `be-toggle`.
+  - `<be-breadcrumbs>` & `<be-breadcrumb-item>`: semantic `<nav aria-label="Breadcrumb">` trail with `aria-current="page"`.
+  - `<be-slider>`: calibrated range input with live tabular readout, `unit`, `tone`, `be-input`, and cancelable `be-change`.
+  - `<be-radio-group>` & `<be-radio>`: standard and `variant="card"` radio groups with roving keyboard navigation.
+  - `<be-combobox>`: searchable single- and multi-select combobox with removable chips and Backspace removal.
+  - `<be-stepper>` & `<be-step>`: multi-step wizard progress bar with `linear` guard and cancelable `be-step-change`.
+  - `<be-file-upload>`: drag-and-drop file dropzone + native picker with `max-size` validation and removable file list.
+
+### Changed
+- Compacted component subpath formatting in `dist/llms.txt` (`./components/<name>`) so the generated AI index stays under 16 KB across all 61 custom elements.
+
 ## [1.6.0] - 2026-12-18
 
 ### Added
