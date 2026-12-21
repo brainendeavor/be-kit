@@ -5,12 +5,22 @@ import { beBaseStyles } from '../../styles/reset.js';
 
 export type BeStatTone = 'neutral' | 'success' | 'warn' | 'danger' | 'info';
 export type BeStatTrend = 'up' | 'down' | 'flat';
+export type BeStatLayout = 'stacked' | 'horizontal';
 
 /**
  * `<be-stat>` renders a compact KPI metric tile with `tabular-nums` value,
  * optional unit, trend/delta indicator, status tone, and sparkline slot.
  *
- * @slot - Optional trailing/bottom visualization (e.g., `<be-sparkline>`).
+ * Supports `layout="stacked"` (default two-row KPI card) and
+ * `layout="horizontal"` (compact single-row metric strip).
+ *
+ * @slot - Optional trailing/bottom visualization (e.g., `<be-sparkline>` or `<be-progress>`).
+ *
+ * @csspart base - Outer stat container.
+ * @csspart label - Metric label text.
+ * @csspart value - Primary numeric/value text.
+ * @csspart unit - Optional unit or secondary descriptor text.
+ * @csspart delta - Optional trend arrow and delta indicator.
  */
 export class BeStat extends LitElement {
   static override styles = [
@@ -89,6 +99,42 @@ export class BeStat extends LitElement {
       .delta[data-tone='info'] {
         color: var(--be-status-info);
       }
+
+      :host([layout='horizontal']) .stat {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--be-space-2, 0.5rem) var(--be-space-3, 0.75rem);
+        padding: var(--be-space-2, 0.5rem) var(--be-space-3, 0.75rem);
+      }
+
+      :host([layout='horizontal']) .top {
+        display: contents;
+      }
+
+      :host([layout='horizontal']) .label {
+        order: 1;
+        margin-inline-end: auto;
+      }
+
+      :host([layout='horizontal']) .value-row {
+        order: 2;
+        min-width: 0;
+      }
+
+      :host([layout='horizontal']) .value {
+        font-size: var(--be-text-base, 1rem);
+      }
+
+      :host([layout='horizontal']) .delta {
+        order: 3;
+      }
+
+      :host([layout='horizontal']) ::slotted(*) {
+        order: 4;
+        flex: 1 0 100%;
+      }
     `,
   ];
 
@@ -110,21 +156,25 @@ export class BeStat extends LitElement {
   @property({ type: String })
   tone: BeStatTone = 'neutral';
 
+  /** Card layout direction (`'stacked'` two-row KPI tile or `'horizontal'` compact single-row strip). */
+  @property({ type: String, reflect: true })
+  layout: BeStatLayout = 'stacked';
+
   override render() {
     const arrow = this.trend === 'up' ? '▲' : this.trend === 'down' ? '▼' : '•';
     return html`
       <div part="base" class="stat">
         <div class="top">
-          <span class="label">${this.label}</span>
+          <span part="label" class="label">${this.label}</span>
           ${this.delta
-            ? html`<span class="delta" data-tone=${this.tone}>
+            ? html`<span part="delta" class="delta" data-tone=${this.tone}>
                 <span aria-hidden="true">${arrow}</span> ${this.delta}
               </span>`
             : null}
         </div>
         <div class="value-row">
-          <span class="value">${this.value}</span>
-          ${this.unit ? html`<span class="unit">${this.unit}</span>` : null}
+          <span part="value" class="value">${this.value}</span>
+          ${this.unit ? html`<span part="unit" class="unit">${this.unit}</span>` : null}
         </div>
         <slot></slot>
       </div>
