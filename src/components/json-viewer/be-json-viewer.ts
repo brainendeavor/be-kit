@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { copyTextToClipboard } from '../../internal/clipboard.js';
 import { defineElement } from '../../internal/define.js';
 import { emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
@@ -51,7 +52,7 @@ export interface BeJsonCopyDetail {
  * @csspart tree - Interactive collapsible tree container.
  * @csspart raw - Raw pretty-printed `<pre>` container.
  *
- * @cssprop --be-json-max-height - Maximum scrollable height of the viewer body (default `28rem`).
+ * @cssprop --be-json-max-height - Maximum scrollable height of the viewer body when `fill` is not set (default `28rem`).
  * @cssprop --be-json-key - Syntax color for JSON object keys.
  * @cssprop --be-json-string - Syntax color for JSON strings.
  * @cssprop --be-json-number - Syntax color for JSON numbers.
@@ -68,6 +69,15 @@ export class BeJsonViewer extends LitElement {
         display: block;
       }
 
+      :host([fill]) {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+
       .frame {
         display: flex;
         flex-direction: column;
@@ -78,7 +88,14 @@ export class BeJsonViewer extends LitElement {
         overflow: hidden;
       }
 
+      :host([fill]) .frame {
+        flex: 1 1 0;
+        min-height: 0;
+        height: 100%;
+      }
+
       .toolbar {
+        flex-shrink: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -201,6 +218,7 @@ export class BeJsonViewer extends LitElement {
       }
 
       .query-bar {
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         gap: var(--be-space-2, 0.5rem);
@@ -243,6 +261,7 @@ export class BeJsonViewer extends LitElement {
       }
 
       .query-error {
+        flex-shrink: 0;
         padding: var(--be-space-1, 0.25rem) var(--be-space-3, 0.75rem);
         background: var(--be-status-danger-bg);
         color: var(--be-status-danger);
@@ -259,6 +278,13 @@ export class BeJsonViewer extends LitElement {
         font-size: var(--be-text-xs, 0.75rem);
         line-height: 1.55;
         color: var(--be-text-primary);
+      }
+
+      :host([fill]) .body {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        overflow: auto;
       }
 
       .raw-pre {
@@ -389,6 +415,13 @@ export class BeJsonViewer extends LitElement {
   /** Accessible label for the viewer region. */
   @property({ type: String })
   label = 'JSON viewer';
+
+  /**
+   * Expands the viewer to fill its parent flex/grid container height so
+   * scrolling stays locked inside `.body` instead of scrolling the outer page.
+   */
+  @property({ type: Boolean, reflect: true })
+  fill = false;
 
   /**
    * Optional pluggable query engine (e.g. `jq-web`, `jsonata`, `jmespath`).
@@ -545,13 +578,9 @@ export class BeJsonViewer extends LitElement {
   }
 
   private async copyPath(path: string, val: unknown): Promise<void> {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(path);
-      }
-    } catch {
-      // Ignore clipboard permission errors
-    }
+    const ok = await copyTextToClipboard(path);
+    if (!ok) return;
+
     this.lastCopiedPath = path;
     emitEvent<BeJsonCopyDetail>(this, 'be-copy', {
       path,

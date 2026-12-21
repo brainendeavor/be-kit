@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../src/components/code-block/index.js';
 import '../../src/components/json-viewer/index.js';
 import '../../src/components/data-table/index.js';
@@ -81,15 +81,53 @@ describe('<be-json-viewer>', () => {
     viewer.mode = 'tree';
     await viewer.updateComplete;
 
-    const copyEvents: BeJsonCopyDetail[] = [];
-    viewer.addEventListener('be-copy', (e) =>
-      copyEvents.push((e as CustomEvent<BeJsonCopyDetail>).detail),
-    );
-    const pathBtn = viewer.shadowRoot?.querySelector<HTMLButtonElement>('.path-btn');
-    pathBtn?.click();
-    await new Promise((r) => setTimeout(r, 5));
-    expect(copyEvents.length).toBe(1);
-    expect(copyEvents[0]?.path).toBe('.');
+    const origExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand');
+    Object.defineProperty(document, 'execCommand', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockReturnValue(true),
+    });
+
+    try {
+      const copyEvents: BeJsonCopyDetail[] = [];
+      viewer.addEventListener('be-copy', (e) =>
+        copyEvents.push((e as CustomEvent<BeJsonCopyDetail>).detail),
+      );
+      const pathBtn = viewer.shadowRoot?.querySelector<HTMLButtonElement>('.path-btn');
+      pathBtn?.click();
+      await new Promise((r) => setTimeout(r, 5));
+      expect(copyEvents.length).toBe(1);
+      expect(copyEvents[0]?.path).toBe('.');
+    } finally {
+      if (origExecCommand) {
+        Object.defineProperty(document, 'execCommand', origExecCommand);
+      } else {
+        Reflect.deleteProperty(document, 'execCommand');
+      }
+    }
+  });
+
+  it('supports reflected fill attribute and viewport-locked flex layout styles', async () => {
+    const viewer = document.createElement('be-json-viewer') as BeJsonViewer;
+    viewer.data = payload;
+    document.body.appendChild(viewer);
+    await viewer.updateComplete;
+
+    expect(viewer.fill).toBe(false);
+    expect(viewer.hasAttribute('fill')).toBe(false);
+
+    viewer.fill = true;
+    await viewer.updateComplete;
+    expect(viewer.hasAttribute('fill')).toBe(true);
+
+    const cssText = (viewer.constructor as typeof BeJsonViewer).styles
+      .map((s) => (typeof s === 'string' ? s : s.cssText))
+      .join('\n');
+    expect(cssText).toContain(':host([fill])');
+    expect(cssText).toContain(':host([fill]) .frame');
+    expect(cssText).toContain(':host([fill]) .body');
+    expect(cssText).toContain('max-height: none');
+    expect(cssText).toContain('var(--be-json-max-height, 28rem)');
   });
 
   it('supports a pluggable async queryEngine', async () => {
