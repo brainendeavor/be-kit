@@ -4,6 +4,20 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-21
+
+### Added
+- **`<be-json-viewer fill>` viewport-locked scrolling mode** (`@brainendeavor/be-kit/components/json-viewer`, `@brainendeavor/be-kit/observability`, core barrel):
+  - Added reflected `fill` boolean attribute that expands `<be-json-viewer>` to fill its parent flex/grid container height so scrolling stays contained inside `.body` (`flex: 1 1 0; min-height: 0; max-height: none; overflow: auto`) while keeping chrome bars non-shrinking and preserving `--be-json-max-height` when `fill` is unset.
+- **`<be-tabs>` trailing `actions` slot** (`@brainendeavor/be-kit/components/tabs`, core barrel):
+  - Added optional right-aligned `<slot name="actions">` (`part="actions"`) inside the bottom-bordered `.tablist` bar so secondary controls (dropdowns, filter buttons) share a continuous tablist divider.
+  - Isolated `role="tablist"` onto the inner `.tabs-track` wrapping `<slot name="tab">` for `axe-core` `aria-required-children` compliance, added a `shouldHandleKeyDown` guard to `RovingTabindexController` so keyboard input in `slot="actions"` never triggers roving tabindex or `be-tab-change`, and omitted dangling `aria-controls` in filter-only mode without `<be-tab-panel>` children.
+
+### Fixed
+- **Reliable clipboard copy on non-HTTPS (HTTP) origins** (`<be-copy-button>`, `<be-kv-item>`, `<be-json-viewer>`):
+  - Added shared `copyTextToClipboard()` utility (`src/internal/clipboard.ts`) that uses `navigator.clipboard.writeText()` in secure contexts and falls back to an off-screen `readOnly` `<textarea>` + `document.execCommand('copy')` on plain HTTP origins or when Clipboard API rejects.
+  - Gated copied visual state, `be-copy` event emission, and screen-reader announcements on actual copy success across all clipboard call sites, with unit tests in `tests/unit/clipboard.test.ts`.
+
 ## [1.9.0] - 2026-12-21
 
 ### Added
