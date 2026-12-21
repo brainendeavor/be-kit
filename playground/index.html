@@ -39,33 +39,26 @@
         <img class="pg-logo" src="./brand/mark.svg" width="36" height="36" alt="" aria-hidden="true" />
         <div>
           <span class="pg-brand-title">be-kit</span>
-          <p class="pg-subtitle">BrainEndeavor Web Components · v1.3</p>
+          <p class="pg-subtitle">
+            BrainEndeavor Web Components · <span id="be-kit-version">v%BE_KIT_VERSION%</span>
+          </p>
         </div>
       </a>
 
       <nav class="pg-links" aria-label="Site navigation">
         <a href="./" aria-current="page">Overview</a>
         <a href="./playground.html">Playground &amp; Theme Studio</a>
-        <a href="./llms.txt">llms.txt</a>
-        <a href="./llms-full.txt">llms-full.txt</a>
         <a href="https://github.com/brainendeavor/be-kit" target="_blank" rel="noopener">GitHub</a>
         <a href="https://brainendeavor.com" target="_blank" rel="noopener">BrainEndeavor</a>
       </nav>
 
-      <div class="pg-controls" role="group" aria-label="Theme mode and density controls">
+      <div class="pg-controls" role="group" aria-label="Theme mode controls">
         <label class="pg-inline-field">
           <span>Mode</span>
           <select id="landing-mode-select" aria-label="Color mode">
             <option value="system">System</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
-          </select>
-        </label>
-        <label class="pg-inline-field">
-          <span>Density</span>
-          <select id="landing-density-select" aria-label="UI density">
-            <option value="comfortable">Comfortable</option>
-            <option value="compact">Compact</option>
           </select>
         </label>
       </div>
@@ -121,9 +114,10 @@
           <p class="lp-lead">
             <code>@brainendeavor/be-kit</code> is a framework-agnostic <code>be-*</code> UI suite
             built with <strong>Lit 3</strong>, <strong>Strict TypeScript</strong>, an
-            <strong>AI-ready OKLCH + <code>light-dark()</code> theme engine</strong>, and a
-            100k-row virtualized <code>&lt;be-data-table&gt;</code>. Use it seamlessly in Vanilla
-            HTML, React 19, Vue 3, or Svelte 5.
+            <strong>AI-ready <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch" target="_blank" rel="noopener" title="Perceptually uniform CSS color space">OKLCH</a> + <code>light-dark()</code> theme engine</strong>,
+            <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/Understanding_WCAG" target="_blank" rel="noopener" title="Web Content Accessibility Guidelines 2.2 Level AA">WCAG 2.2 AA</a>
+            accessibility, and a 100k-row virtualized <code>&lt;be-data-table&gt;</code>. Use it
+            seamlessly in Vanilla HTML, React 19, Vue 3, or Svelte 5.
           </p>
 
           <div class="lp-cta-row">
@@ -204,9 +198,12 @@
           <be-card>
             <strong slot="header">AI-Ready OKLCH Theme Engine</strong>
             <p class="lp-card-body">
-              Pass a compact JSON <code>BeThemeSpec</code> and automatically compile 50–950 OKLCH
+              Pass a compact JSON <code>BeThemeSpec</code> and automatically compile 50–950
+              <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch" target="_blank" rel="noopener" title="Perceptually uniform CSS color space">OKLCH</a>
               ramps, sRGB gamut clamping, <code>light-dark()</code> modes, chamfered <code>cut</code>
-              corners, 6 chart colors, and WCAG 2.2 AA contrast enforcement.
+              corners, 6 chart colors, and
+              <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/Understanding_WCAG" target="_blank" rel="noopener" title="Web Content Accessibility Guidelines 2.2 Level AA">WCAG 2.2 AA</a>
+              contrast enforcement.
             </p>
           </be-card>
 

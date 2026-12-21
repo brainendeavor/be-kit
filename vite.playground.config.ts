@@ -1,6 +1,17 @@
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+  version: string;
+};
+
+const injectVersionPlugin = {
+  name: 'be-kit-inject-version',
+  transformIndexHtml(html: string) {
+    return html.replaceAll('%BE_KIT_VERSION%', pkg.version);
+  },
+};
 
 const copyAiDocsPlugin = {
   name: 'be-kit-copy-ai-docs',
@@ -19,7 +30,7 @@ export default defineConfig({
   base: './',
   root: resolve(__dirname, 'playground'),
   publicDir: resolve(__dirname, 'assets'),
-  plugins: [copyAiDocsPlugin],
+  plugins: [injectVersionPlugin, copyAiDocsPlugin],
   resolve: {
     alias: {
       '@brainendeavor/be-kit/observability': resolve(__dirname, 'src/observability/index.ts'),

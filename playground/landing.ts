@@ -5,25 +5,39 @@ import type { BeCodeBlock, BeSparkline } from '@brainendeavor/be-kit/observabili
 import {
   THEME_PRESETS,
   applyTheme,
-  setThemeDensity,
   setThemeMode,
   toast,
-  type BeDensityMode,
   type BeDrawer,
   type BeThemeMode,
   type BeThemePresetId,
 } from '@brainendeavor/be-kit';
 
 const modeSelect = document.querySelector<HTMLSelectElement>('#landing-mode-select');
-const densitySelect = document.querySelector<HTMLSelectElement>('#landing-density-select');
 
 modeSelect?.addEventListener('change', () => {
   setThemeMode(modeSelect.value as BeThemeMode);
 });
 
-densitySelect?.addEventListener('change', () => {
-  setThemeDensity(densitySelect.value as BeDensityMode);
-});
+// Background fetch of latest published npm version (keeps build-time package.json version as fallback)
+const versionEl = document.querySelector<HTMLElement>('#be-kit-version');
+if (versionEl && typeof fetch === 'function') {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 3000);
+  fetch('https://registry.npmjs.org/@brainendeavor/be-kit/latest', {
+    signal: controller.signal,
+    headers: { Accept: 'application/json' },
+  })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: { version?: unknown } | null) => {
+      if (typeof data?.version === 'string' && /^\d+\.\d+\.\d+/.test(data.version)) {
+        versionEl.textContent = `v${data.version}`;
+      }
+    })
+    .catch(() => {
+      // Keep build-time package.json version on offline/network errors
+    })
+    .finally(() => window.clearTimeout(timeout));
+}
 
 const presetButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-landing-preset]')];
 
