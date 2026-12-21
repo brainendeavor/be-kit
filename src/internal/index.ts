@@ -1,3 +1,4 @@
+export { copyTextToClipboard } from './clipboard.js';
 export { defineElement } from './define.js';
 export { emitEvent, emitCancelableEvent } from './events.js';
 export type { BeEventOptions } from './events.js';

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../src/components/app-shell/index.js';
 import '../../src/components/data-table/index.js';
 import '../../src/components/page-header/index.js';
@@ -217,18 +217,33 @@ describe('<be-kv-list> and <be-kv-item>', () => {
     expect(item.shadowRoot?.querySelector('[part="label"]')?.textContent?.trim()).toBe('Trace ID');
     expect(item.shadowRoot?.querySelector('[part="value"]')?.textContent?.trim()).toBe('tr_12345');
 
-    const copied: BeKvCopyDetail[] = [];
-    item.addEventListener('be-copy', (e) => {
-      copied.push((e as CustomEvent<BeKvCopyDetail>).detail);
+    const origExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand');
+    Object.defineProperty(document, 'execCommand', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockReturnValue(true),
     });
 
-    const copyBtn = item.shadowRoot?.querySelector<HTMLButtonElement>('[part="copy-button"]');
-    expect(copyBtn).toBeTruthy();
-    copyBtn?.click();
-    await new Promise((r) => setTimeout(r, 10));
-    await item.updateComplete;
+    try {
+      const copied: BeKvCopyDetail[] = [];
+      item.addEventListener('be-copy', (e) => {
+        copied.push((e as CustomEvent<BeKvCopyDetail>).detail);
+      });
 
-    expect(copied).toEqual([{ label: 'Trace ID', value: 'tr_12345' }]);
-    expect(copyBtn?.getAttribute('data-copied')).toBe('true');
+      const copyBtn = item.shadowRoot?.querySelector<HTMLButtonElement>('[part="copy-button"]');
+      expect(copyBtn).toBeTruthy();
+      copyBtn?.click();
+      await new Promise((r) => setTimeout(r, 10));
+      await item.updateComplete;
+
+      expect(copied).toEqual([{ label: 'Trace ID', value: 'tr_12345' }]);
+      expect(copyBtn?.getAttribute('data-copied')).toBe('true');
+    } finally {
+      if (origExecCommand) {
+        Object.defineProperty(document, 'execCommand', origExecCommand);
+      } else {
+        Reflect.deleteProperty(document, 'execCommand');
+      }
+    }
   });
 });

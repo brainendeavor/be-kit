@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { copyTextToClipboard } from '../../internal/clipboard.js';
 import { emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
@@ -98,13 +99,8 @@ export class BeCopyButton extends LitElement {
 
   private async handleCopy(): Promise<void> {
     if (!this.value) return;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(this.value);
-      }
-    } catch {
-      // Ignore clipboard permission errors in restricted contexts
-    }
+    const ok = await copyTextToClipboard(this.value);
+    if (!ok) return;
 
     this.copied = true;
     emitEvent<BeCopyDetail>(this, 'be-copy', { value: this.value });

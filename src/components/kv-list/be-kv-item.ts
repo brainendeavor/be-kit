@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { copyTextToClipboard } from '../../internal/clipboard.js';
 import { emitEvent } from '../../internal/events.js';
 import { getChromeIconSvgString } from '../../internal/icons-chrome.js';
 import { announce } from '../../internal/live-announcer.js';
@@ -153,13 +154,8 @@ export class BeKvItem extends LitElement {
     const text = this.getCopyValue();
     if (!text) return;
 
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      }
-    } catch {
-      // Ignore clipboard permission errors in restricted contexts
-    }
+    const ok = await copyTextToClipboard(text);
+    if (!ok) return;
 
     this.copied = true;
     emitEvent<BeKvCopyDetail>(this, 'be-copy', { label: this.label, value: text });
