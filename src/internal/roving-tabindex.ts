@@ -15,6 +15,8 @@ export interface RovingTabindexOptions {
   isFocusable?: (el: HTMLElement) => boolean;
   /** Callback invoked whenever the active item changes via keyboard. */
   onActiveChange?: (el: HTMLElement, index: number) => void;
+  /** Optional guard to ignore keydown events originating outside the roving items. */
+  shouldHandleKeyDown?: (event: KeyboardEvent) => boolean;
 }
 
 const DEFAULT_IS_FOCUSABLE = (el: HTMLElement): boolean => {
@@ -113,6 +115,10 @@ export class RovingTabindexController implements ReactiveController {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (this.options.shouldHandleKeyDown && !this.options.shouldHandleKeyDown(event)) {
+      return;
+    }
+
     const items = this.getFocusableItems();
     if (items.length === 0) return;
 

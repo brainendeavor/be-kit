@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { createUniqueId } from '../../internal/aria.js';
 import { emitCancelableEvent } from '../../internal/events.js';
 import { RovingTabindexController } from '../../internal/roving-tabindex.js';
@@ -17,11 +17,13 @@ export interface BeTabChangeDetail {
  * automatic or manual keyboard activation, and Flux-friendly controlled state.
  *
  * @slot tab - `<be-tab>` elements.
+ * @slot actions - Optional trailing controls (e.g. dropdowns, buttons) right-aligned in the tablist bar.
  * @slot - `<be-tab-panel>` elements.
  *
  * @fires {CustomEvent<BeTabChangeDetail>} be-tab-change - Cancelable event emitted when the active tab changes.
  *
- * @csspart tablist - The horizontal tab strip (`role="tablist"`).
+ * @csspart tablist - The horizontal tablist bar container (includes tabs and optional trailing actions).
+ * @csspart actions - Wrapper for the optional trailing `actions` slot.
  * @csspart panels - Container for `<be-tab-panel>` children.
  */
 export class BeTabs extends LitElement {
@@ -35,9 +37,28 @@ export class BeTabs extends LitElement {
       .tablist {
         display: flex;
         align-items: center;
-        gap: var(--be-space-1, 0.25rem);
+        gap: var(--be-space-2, 0.5rem);
         border-bottom: 1px solid var(--be-border-subtle);
+      }
+
+      .tabs-track {
+        display: flex;
+        align-items: center;
+        gap: var(--be-space-1, 0.25rem);
+        min-width: 0;
         overflow-x: auto;
+      }
+
+      .actions {
+        margin-inline-start: auto;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--be-space-2, 0.5rem);
+      }
+
+      .actions[hidden] {
+        display: none;
       }
 
       .panels {
@@ -58,6 +79,9 @@ export class BeTabs extends LitElement {
   @property({ type: String })
   label = 'Tabs';
 
+  @state()
+  private hasActions = false;
+
   private readonly roving: RovingTabindexController;
 
   constructor() {
@@ -66,6 +90,14 @@ export class BeTabs extends LitElement {
       getItems: () => this.getTabs(),
       orientation: 'horizontal',
       loop: true,
+      shouldHandleKeyDown: (event) => {
+        const target = (event.target as HTMLElement | null)?.closest('be-tab') as BeTab | null;
+        return Boolean(
+          target &&
+            target.parentElement === this &&
+            (target.getAttribute('slot') === 'tab' || !target.hasAttribute('slot')),
+        );
+      },
       onActiveChange: (el) => {
         if (this.activation === 'auto') {
           const tab = el as BeTab;
@@ -97,7 +129,9 @@ export class BeTabs extends LitElement {
 
   private getTabs(): BeTab[] {
     return Array.from(this.children).filter(
-      (el): el is BeTab => el.tagName.toLowerCase() === 'be-tab',
+      (el): el is BeTab =>
+        el.tagName.toLowerCase() === 'be-tab' &&
+        (el.getAttribute('slot') === 'tab' || !el.hasAttribute('slot')),
     );
   }
 
@@ -109,6 +143,11 @@ export class BeTabs extends LitElement {
 
   private handleSlotChange(): void {
     this.syncTabsAndPanels();
+  }
+
+  private handleActionsSlotChange(event: Event): void {
+    const slot = event.target as HTMLSlotElement;
+    this.hasActions = slot.assignedElements({ flatten: true }).length > 0;
   }
 
   private syncTabsAndPanels(): void {
@@ -140,6 +179,8 @@ export class BeTabs extends LitElement {
       if (matchingPanel) {
         tab.setAttribute('aria-controls', matchingPanel.id);
         matchingPanel.setAttribute('aria-labelledby', tab.id);
+      } else {
+        tab.removeAttribute('aria-controls');
       }
     }
 
@@ -172,7 +213,14 @@ export class BeTabs extends LitElement {
 
   private readonly handleClick = (event: MouseEvent): void => {
     const target = (event.target as HTMLElement | null)?.closest('be-tab') as BeTab | null;
-    if (!target || target.parentElement !== this || target.disabled) return;
+    if (
+      !target ||
+      target.parentElement !== this ||
+      target.disabled ||
+      (target.hasAttribute('slot') && target.getAttribute('slot') !== 'tab')
+    ) {
+      return;
+    }
     this.roving.setActiveElement(target, false);
     this.requestTabChange(target.panel);
   };
@@ -180,15 +228,27 @@ export class BeTabs extends LitElement {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const target = (event.target as HTMLElement | null)?.closest('be-tab') as BeTab | null;
-    if (!target || target.parentElement !== this || target.disabled) return;
+    if (
+      !target ||
+      target.parentElement !== this ||
+      target.disabled ||
+      (target.hasAttribute('slot') && target.getAttribute('slot') !== 'tab')
+    ) {
+      return;
+    }
     event.preventDefault();
     this.requestTabChange(target.panel);
   };
 
   override render() {
     return html`
-      <div part="tablist" class="tablist" role="tablist" aria-label=${this.label}>
-        <slot name="tab" @slotchange=${this.handleSlotChange}></slot>
+      <div part="tablist" class="tablist">
+        <div class="tabs-track" role="tablist" aria-label=${this.label}>
+          <slot name="tab" @slotchange=${this.handleSlotChange}></slot>
+        </div>
+        <div part="actions" class="actions" ?hidden=${!this.hasActions}>
+          <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
+        </div>
       </div>
       <div part="panels" class="panels">
         <slot @slotchange=${this.handleSlotChange}></slot>
