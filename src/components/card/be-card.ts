@@ -27,6 +27,7 @@ export class BeCard extends LitElement {
       .card {
         display: flex;
         flex-direction: column;
+        height: 100%;
         background: var(--be-surface-raised);
         border: 1px solid var(--be-border-subtle);
         border-radius: var(--be-radius-lg, 0.75rem);

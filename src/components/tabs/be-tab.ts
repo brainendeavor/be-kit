@@ -21,7 +21,6 @@ export class BeTab extends LitElement {
         min-height: var(--be-control-height-md, 2.25rem);
         padding: 0 var(--be-space-3, 0.75rem);
         border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
         color: var(--be-text-secondary);
         font-size: var(--be-text-sm, 0.875rem);
         font-weight: 500;

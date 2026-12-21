@@ -38,7 +38,7 @@ export class BeTabs extends LitElement {
         display: flex;
         align-items: center;
         gap: var(--be-space-2, 0.5rem);
-        border-bottom: 1px solid var(--be-border-subtle);
+        box-shadow: inset 0 -1px 0 var(--be-border-subtle);
       }
 
       .tabs-track {
@@ -47,6 +47,12 @@ export class BeTabs extends LitElement {
         gap: var(--be-space-1, 0.25rem);
         min-width: 0;
         overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+      }
+
+      .tabs-track::-webkit-scrollbar {
+        display: none;
       }
 
       .actions {
