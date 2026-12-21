@@ -4,6 +4,20 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.1] - 2026-12-21
+
+### Fixed
+- **`<be-card>` grid/flex height fill** (`@brainendeavor/be-kit/components/card`, core barrel):
+  - Added `height: 100%` to `.card` so `<be-card>` surfaces stretch evenly when placed inside CSS Grid or flex containers.
+- **`<be-tabs>` tablist scrollbar bleed** (`@brainendeavor/be-kit/components/tabs`, core barrel):
+  - Replaced `.tablist` bottom border with `box-shadow: inset 0 -1px 0 var(--be-border-subtle)`, removed `<be-tab>`'s `-1px` bottom margin bleed, and set `overflow-y: hidden` + hidden horizontal scrollbar chrome on `.tabs-track` so scrollbars no longer appear under the tab bar.
+
+### Changed
+- **Website & Playground**:
+  - Tracked the published npm version dynamically on the landing page via build-time `package.json` injection plus a background client-side `registry.npmjs.org` check.
+  - Made all "Why `be-kit`?" feature cards equal height (`grid-auto-rows: 1fr`), added MDN links for `OKLCH` and `WCAG 2.2 AA`, removed `llms.txt` / `llms-full.txt` from the top bar, and removed the `Density` selector from the landing page header (retaining it in the Playground).
+  - Updated the GitHub Pages workflow (`.github/workflows/deploy-playground.yml`) to redeploy on `v*` release tags as well as pushes to `main`.
+
 ## [1.10.0] - 2026-12-21
 
 ### Added
