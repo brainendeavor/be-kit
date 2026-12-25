@@ -93,6 +93,10 @@ export default defineConfig({
           resolve(__dirname, 'src/theme/tokens.css'),
           resolve(__dirname, 'dist/tokens.css'),
         );
+        copyFileSync(
+          resolve(__dirname, 'src/theme/base.css'),
+          resolve(__dirname, 'dist/base.css'),
+        );
       },
     },
   ],

@@ -94,7 +94,7 @@ describe('Theme schema & WCAG 2.2 AA generator', () => {
 
   it('compiles all built-in THEME_PRESETS with 100% WCAG 2.2 AA contrast pass rate', () => {
     expect(THEME_PRESET_IDS).toEqual(
-      expect.arrayContaining(['cobalt', 'emerald', 'amber', 'violet', 'spectra', 'crimson']),
+      expect.arrayContaining(['cobalt', 'emerald', 'amber', 'violet', 'spectra', 'crimson', 'ink']),
     );
 
     for (const id of THEME_PRESET_IDS) {

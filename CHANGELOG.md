@@ -4,6 +4,20 @@ All notable changes to `@brainendeavor/be-kit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-25
+
+### Added
+- **`<be-sparkline>` grid micro-visualization upgrades** (`@brainendeavor/be-kit/components/sparkline`, `@brainendeavor/be-kit/observability`):
+  - Added `variant="line" | "bar" | "win-loss"` (`BeSparklineVariant`), `min` / `max` explicit y-axis domain bounds (for consistent scaling across `<be-data-table>` rows), `reference-value` dashed threshold/SLO baseline, `show-last-dot` final-sample marker, and reflected `inline` (`1em` baseline-aligned) mode for prose and dense table cells.
+  - Exposed and documented CSS parts (`svg`, `area`, `line`, `bar`, `reference`, `last-dot`) and custom properties (`--be-sparkline-color`, `--be-sparkline-positive`, `--be-sparkline-negative`, `--be-sparkline-reference`), with unit tests in `tests/unit/sparkline.test.ts`.
+- **Opt-in semantic HTML base stylesheet** (`@brainendeavor/be-kit/base.css`):
+  - Added `src/theme/base.css` (built to `dist/base.css`), wrapped in `@layer be-base` so consumer stylesheets and utility frameworks override cleanly while giving Light-DOM prose (`h1`–`h6`, `p`, `a`, `code`, `pre`, `blockquote`, `hr`, `dl`, native `table`) cohesive `--be-*` token styling.
+- **`"ink"` monochrome theme preset** (`@brainendeavor/be-kit/theme`, core barrel):
+  - Added `THEME_PRESETS.ink` (`Ink Minimal`), a near-monochrome paper/ink preset with subtle radii and Geist typography, verified 100% WCAG 2.2 AA contrast compliant across light and dark modes, and wired into the Playground Theme Studio and landing page.
+
+### Changed
+- **Contributor guidelines**: Documented the **Dependency & Build-vs-Buy Policy** ("Web Platform First", "TanStack Rule" headless-core outsourcing, no styled UI wrappers, and license/attribution hygiene) in `AGENTS.md`.
+
 ## [1.10.1] - 2026-12-21
 
 ### Fixed

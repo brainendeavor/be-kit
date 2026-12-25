@@ -6,7 +6,8 @@ export type BeThemePresetId =
   | 'amber'
   | 'violet'
   | 'spectra'
-  | 'crimson';
+  | 'crimson'
+  | 'ink';
 
 /**
  * Built-in WCAG 2.2 AA theme presets shipped with `@brainendeavor/be-kit`.
@@ -50,6 +51,14 @@ export const THEME_PRESETS: Record<BeThemePresetId, BeThemeSpec> = {
     neutral: { hue: 18, chroma: 0.008 },
     radius: 'sm',
     fontPreset: 'source',
+  },
+  ink: {
+    ...DEFAULT_THEME_SPEC,
+    name: 'Ink Minimal',
+    accent: '#18181b',
+    neutral: { hue: 240, chroma: 0.003 },
+    radius: 'sm',
+    fontPreset: 'geist',
   },
 };
 

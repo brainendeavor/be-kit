@@ -81,6 +81,7 @@
             <option value="violet">Violet Console</option>
             <option value="spectra">Spectra Cut</option>
             <option value="crimson">Crimson Forge</option>
+            <option value="ink">Ink Minimal</option>
             <option value="custom" hidden>Custom Theme</option>
           </select>
         </label>
@@ -489,10 +490,10 @@
 
           <div class="pg-kpi-row">
             <be-stat label="Ingest Throughput" value="142.8k" unit="msg/s" delta="+8.4%" trend="up" tone="success">
-              <be-sparkline id="demo-sparkline-1" label="Throughput trend"></be-sparkline>
+              <be-sparkline id="demo-sparkline-1" label="Throughput trend" show-last-dot></be-sparkline>
             </be-stat>
             <be-stat label="Query P99 Latency" value="18.4" unit="ms" delta="-12%" trend="down" tone="info">
-              <be-sparkline id="demo-sparkline-2" label="Latency trend" style="color: var(--be-chart-2)"></be-sparkline>
+              <be-sparkline id="demo-sparkline-2" variant="bar" label="Latency trend" style="color: var(--be-chart-2)"></be-sparkline>
             </be-stat>
             <be-stat label="Queue Saturation" value="76" unit="%" delta="+4%" trend="up" tone="warn">
               <be-progress value="76" tone="warn" label="Queue saturation" show-value></be-progress>
@@ -806,6 +807,7 @@
             <button type="button" class="pg-btn" data-preset="violet">Violet Console</button>
             <button type="button" class="pg-btn" data-preset="spectra">Spectra Cut</button>
             <button type="button" class="pg-btn" data-preset="crimson">Crimson Forge</button>
+            <button type="button" class="pg-btn" data-preset="ink">Ink Minimal</button>
           </div>
         </section>
 

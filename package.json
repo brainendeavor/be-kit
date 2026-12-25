@@ -255,6 +255,7 @@
       "import": "./dist/components/flow/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
+    "./base.css": "./dist/base.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.txt": "./dist/llms.txt",
     "./llms-full.txt": "./dist/llms-full.txt",
