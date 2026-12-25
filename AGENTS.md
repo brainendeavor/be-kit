@@ -35,6 +35,18 @@
 5. **Exports**:
    - Add new component subpaths to `package.json` `"exports"`, `vite.config.ts`, `src/autoloader.ts`, and `src/index.ts` (or `src/observability/index.ts`).
 
+## Dependency & Build-vs-Buy Policy
+
+1. **Web Platform First**: Prefer native platform primitives (`<dialog>`, Popover API, CSS Anchor Positioning, `ElementInternals`, inline SVG, CSS `light-dark()` + OKLCH) over runtime libraries whenever the platform covers the core behavior.
+2. **Headless-Core Outsourcing ("TanStack Rule")**: Adopt a focused, zero-DOM headless engine only when algorithmic or spec complexity is high (roughly > 1,500 LOC or non-trivial specs like data grids, virtualization, binary formats, or calendar math) AND the package is:
+   - Permissively licensed (`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, or `Apache-2.0`),
+   - Framework-agnostic and tree-shakeable (passes `npm run check:bundle` budgets).
+3. **No Styled UI Wrappers**: Do not adopt an opinionated styled component library (e.g., Light-DOM CSS kits or competing WC suites) as a runtime dependency—take clean-room design and ergonomic inspiration instead, re-implemented natively in `be-kit`'s `--be-*` token and Lit conventions.
+4. **License & Attribution Hygiene**:
+   - Every runtime/build dependency and font asset must be documented in `THIRD_PARTY_NOTICES.md`.
+   - Avoid `GPL`, `AGPL`, `LGPL`, `CC-BY-NC`, and proprietary/source-available kits.
+   - Never copy third-party code or CSS verbatim without preserving required license notices; credit closely modeled open-source inspirations in `THIRD_PARTY_NOTICES.md`.
+
 ## Commands & Verification
 
 ```bash
